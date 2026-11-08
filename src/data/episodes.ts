@@ -18,6 +18,35 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-11-08",
+    title: "Jesu li 24 riječi dovoljne za backup? | DvadesetJedan Uživo #223",
+    summary:
+      "Bitcoin Core ili hardverski novčanik: gdje nastaje povjerenje i što je potrebno za backup i oporavak novčanika? Pavao, BTC Hodler i Arvin razgovaraju o samostalnom čuvanju bitcoina, privatnosti vlastitog čvora i Lightning plaćanjima. Na početku su cijena bitcoina, tržišni strah i dugoročni trend, a u razgovoru i BIP 110, Binance, Tether te sigurnost u doba AI-ja.",
+    description:
+      "Bitcoin Core ili hardverski novčanik: gdje nastaje povjerenje i što je potrebno za backup i oporavak novčanika? Pavao, BTC Hodler i Arvin razgovaraju o samostalnom čuvanju bitcoina, privatnosti vlastitog čvora i Lightning plaćanjima. Na početku su cijena bitcoina, tržišni strah i dugoročni trend, a u razgovoru i BIP 110, Binance, Tether te sigurnost u doba AI-ja.\n\n00:00 Uvod\n01:39 Cijena bitcoina i tjedni pregled\n05:57 Strah, pohlepa i dugoročni trend\n20:45 BTC Hodler se pridružuje\n26:45 Ledger i samostalno čuvanje bitcoina\n40:00 Bitcoin Core i rizici hardverskih novčanika\n1:09:26 BIP 110: soft fork i hard fork\n1:19:55 Arvin i dojmovi iz Sofije\n1:29:06 Binance i društveni inženjering\n1:48:38 Rizici mjenjačnica i uloga Binancea\n2:14:53 Tether, dolar i financijske institucije\n2:40:35 Nova rasprava o hardverskim novčanicima\n2:51:50 Backup i oporavak novčanika u Bitcoin Coreu\n3:00:15 Sinkronizacija vlastitog čvora i privatnost\n3:23:39 Lightning i svakodnevna plaćanja\n3:38:24 Odjava\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=j1kOGDmFvDY",
+    publishedAt: "2026-11-08",
+    chapters: [
+      { time: "00:00", title: "Uvod" },
+      { time: "01:39", title: "Cijena bitcoina i tjedni pregled" },
+      { time: "05:57", title: "Strah, pohlepa i dugoročni trend" },
+      { time: "20:45", title: "BTC Hodler se pridružuje" },
+      { time: "26:45", title: "Ledger i samostalno čuvanje bitcoina" },
+      { time: "40:00", title: "Bitcoin Core i rizici hardverskih novčanika" },
+      { time: "1:09:26", title: "BIP 110: soft fork i hard fork" },
+      { time: "1:19:55", title: "Arvin i dojmovi iz Sofije" },
+      { time: "1:29:06", title: "Binance i društveni inženjering" },
+      { time: "1:48:38", title: "Rizici mjenjačnica i uloga Binancea" },
+      { time: "2:14:53", title: "Tether, dolar i financijske institucije" },
+      { time: "2:40:35", title: "Nova rasprava o hardverskim novčanicima" },
+      { time: "2:51:50", title: "Backup i oporavak novčanika u Bitcoin Coreu" },
+      { time: "3:00:15", title: "Sinkronizacija vlastitog čvora i privatnost" },
+      { time: "3:23:39", title: "Lightning i svakodnevna plaćanja" },
+      { time: "3:38:24", title: "Odjava" },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-11-01",
     title:
       "Bitcoin Core, šifrirani backup i offline potpisivanje | DvadesetJedan Uživo #222",
