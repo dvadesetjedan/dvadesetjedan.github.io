@@ -18,6 +18,69 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-11-15",
+    title:
+      "Ista cijena, druga priča: Bitcoin 2021. i 2026. | DvadesetJedan Uživo #224",
+    summary:
+      "Pad cijene bitcoina otvara razgovor o strahu na tržištu, usporedbi s 2021. i granicama Power Law modela. Uz AI, cijene hardvera i bankarski sustav, velik dio emisije posvećujemo samostalnom čuvanju bitcoina: Bitcoin Coreu, offline potpisivanju, backupu, seed frazama i povjerenju u hardver.",
+    description:
+      "Pad cijene bitcoina otvara razgovor o strahu na tržištu, usporedbi s 2021. i granicama Power Law modela. Uz AI, cijene hardvera i bankarski sustav, velik dio emisije posvećujemo samostalnom čuvanju bitcoina: Bitcoin Coreu, offline potpisivanju, backupu, seed frazama i povjerenju u hardver.\n\nPoglavlja:\n00:00 Uvod\n01:48 Cijena bitcoina i strah na tržištu\n05:30 Ista cijena 2021. i 2026., drugačiji kontekst\n10:53 Power Law i dugoročni trend\n37:24 Razgovor s gostima i pitanja iz chata\n48:26 Novac, dug i bankarski sustav\n56:36 Nvidia, AI i tržište čipova\n1:03:22 Umjetna inteligencija i intelektualno vlasništvo\n1:16:04 AI alati, produktivnost i troškovi\n1:25:53 Dostupnost GPU-a i cijene hardvera\n1:39:54 Bitcoin ETF-ovi i tokovi kapitala\n1:54:23 LN Markets, KYC i regulacija\n1:58:06 Gotovina, banke i zamrznuti depoziti\n2:09:09 Bitcoin Core ISO i priprema sustava\n2:13:27 Sinkronizacija čvora i backup blockchaina\n2:18:06 Enkripcija i offline potpisivanje transakcija\n2:35:00 Izolirani sustav i ekonomika napada\n2:58:21 BIP39 passphrase i zaštita seeda\n3:14:52 Offline laptop, SeedSigner i praktičan setup\n3:27:59 Multisig: složenost, backup i firmware\n3:36:47 Bitcoin Core i Electrum: sinkronizacija i praktičnost\n3:41:38 Bitcoin Core: pregled koda i mempool pravila\n4:04:20 Usvajanje bitcoina i budućnost samostalnog čuvanja\n4:08:18 Interesi iza preporuka novčanika\n4:17:41 Završne poruke\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=1r2vGM6pYCo",
+    publishedAt: "2026-11-15",
+    chapters: [
+      { time: "00:00", title: "Uvod" },
+      { time: "01:48", title: "Cijena bitcoina i strah na tržištu" },
+      {
+        time: "05:30",
+        title: "Ista cijena 2021. i 2026., drugačiji kontekst",
+      },
+      { time: "10:53", title: "Power Law i dugoročni trend" },
+      { time: "37:24", title: "Razgovor s gostima i pitanja iz chata" },
+      { time: "48:26", title: "Novac, dug i bankarski sustav" },
+      { time: "56:36", title: "Nvidia, AI i tržište čipova" },
+      {
+        time: "1:03:22",
+        title: "Umjetna inteligencija i intelektualno vlasništvo",
+      },
+      { time: "1:16:04", title: "AI alati, produktivnost i troškovi" },
+      { time: "1:25:53", title: "Dostupnost GPU-a i cijene hardvera" },
+      { time: "1:39:54", title: "Bitcoin ETF-ovi i tokovi kapitala" },
+      { time: "1:54:23", title: "LN Markets, KYC i regulacija" },
+      { time: "1:58:06", title: "Gotovina, banke i zamrznuti depoziti" },
+      { time: "2:09:09", title: "Bitcoin Core ISO i priprema sustava" },
+      {
+        time: "2:13:27",
+        title: "Sinkronizacija čvora i backup blockchaina",
+      },
+      {
+        time: "2:18:06",
+        title: "Enkripcija i offline potpisivanje transakcija",
+      },
+      { time: "2:35:00", title: "Izolirani sustav i ekonomika napada" },
+      { time: "2:58:21", title: "BIP39 passphrase i zaštita seeda" },
+      {
+        time: "3:14:52",
+        title: "Offline laptop, SeedSigner i praktičan setup",
+      },
+      { time: "3:27:59", title: "Multisig: složenost, backup i firmware" },
+      {
+        time: "3:36:47",
+        title: "Bitcoin Core i Electrum: sinkronizacija i praktičnost",
+      },
+      {
+        time: "3:41:38",
+        title: "Bitcoin Core: pregled koda i mempool pravila",
+      },
+      {
+        time: "4:04:20",
+        title: "Usvajanje bitcoina i budućnost samostalnog čuvanja",
+      },
+      { time: "4:08:18", title: "Interesi iza preporuka novčanika" },
+      { time: "4:17:41", title: "Završne poruke" },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-11-08",
     title: "Jesu li 24 riječi dovoljne za backup? | DvadesetJedan Uživo #223",
     summary:
