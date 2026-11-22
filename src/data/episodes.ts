@@ -18,6 +18,63 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-11-22",
+    title:
+      "Bitcoin na 55.000 dolara. Što taj pad znači za dugoročni trend? | DvadesetJedan Uživo #225",
+    summary:
+      "Bitcoin se nakratko spustio na oko 55.000 dolara. Pavao na grafu pokazuje zašto taj pad uspoređuje s 2010. i 2015. Prvi put nam se javlja Mihailo iz Blockstreama. Priča kako mu je plaća u bitcoinu promijenila pogled na cijenu obiteljskog putovanja kamperom i zašto za dugoročnu štednju koristi dva od tri ključa. Pavao objašnjava zašto je za isti posao odabrao Bitcoin Core.",
+    description:
+      "Bitcoin se nakratko spustio na oko 55.000 dolara. Pavao na grafu pokazuje zašto taj pad uspoređuje s 2010. i 2015. Prvi put nam se javlja Mihailo iz Blockstreama. Priča kako mu je plaća u bitcoinu promijenila pogled na cijenu obiteljskog putovanja kamperom i zašto za dugoročnu štednju koristi dva od tri ključa. Pavao objašnjava zašto je za isti posao odabrao Bitcoin Core.\n\n00:00 Bitcoin na oko 55.000 dolara i povratak iznad 60.000\n09:06 Kako čitati dugoročni trend cijene bitcoina\n16:45 Što znači pad ispod pojasa PL-3?\n42:05 Mihailov put do Blockstreama\n46:04 Gdje se u Luganu može platiti bitcoinom?\n50:15 Put kamperom kroz Španjolsku i plaća u bitcoinu\n1:12:09 Što istražuje Blockstream i na čemu Mihailo radi\n1:25:12 Što se dogodilo s cijenom bitcoina na Krakenu?\n1:31:20 Liquid i sigurnosni propust u njegovoj mreži\n1:43:10 Kako Mihailo čuva bitcoin i zašto koristi multisig\n1:59:26 Kako radi hardverski novčanik Jade\n2:22:31 Jade koji možeš sastaviti sam\n2:34:02 Vježbanje oporavka novčanika na testnetu\n2:50:01 Zašto Pavao bira Bitcoin Core\n3:09:03 Sigurnosne kopije, fizička prisila i slojevi zaštite\n3:34:28 Bitcoin bez interneta – radio i satelit\n3:47:18 Povratak na cijenu i trgovanje u kanadskim dolarima\n3:51:41 Koliko vrijede prognoze cijene?\n4:00:09 Od prodaje nekretnine do kupnje bitcoina\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=L8HUeY8c-xM",
+    publishedAt: "2026-11-22",
+    chapters: [
+      {
+        time: "00:00",
+        title: "Bitcoin na oko 55.000 dolara i povratak iznad 60.000",
+      },
+      { time: "09:06", title: "Kako čitati dugoročni trend cijene bitcoina" },
+      { time: "16:45", title: "Što znači pad ispod pojasa PL-3?" },
+      { time: "42:05", title: "Mihailov put do Blockstreama" },
+      { time: "46:04", title: "Gdje se u Luganu može platiti bitcoinom?" },
+      {
+        time: "50:15",
+        title: "Put kamperom kroz Španjolsku i plaća u bitcoinu",
+      },
+      {
+        time: "1:12:09",
+        title: "Što istražuje Blockstream i na čemu Mihailo radi",
+      },
+      {
+        time: "1:25:12",
+        title: "Što se dogodilo s cijenom bitcoina na Krakenu?",
+      },
+      {
+        time: "1:31:20",
+        title: "Liquid i sigurnosni propust u njegovoj mreži",
+      },
+      {
+        time: "1:43:10",
+        title: "Kako Mihailo čuva bitcoin i zašto koristi multisig",
+      },
+      { time: "1:59:26", title: "Kako radi hardverski novčanik Jade" },
+      { time: "2:22:31", title: "Jade koji možeš sastaviti sam" },
+      { time: "2:34:02", title: "Vježbanje oporavka novčanika na testnetu" },
+      { time: "2:50:01", title: "Zašto Pavao bira Bitcoin Core" },
+      {
+        time: "3:09:03",
+        title: "Sigurnosne kopije, fizička prisila i slojevi zaštite",
+      },
+      { time: "3:34:28", title: "Bitcoin bez interneta – radio i satelit" },
+      {
+        time: "3:47:18",
+        title: "Povratak na cijenu i trgovanje u kanadskim dolarima",
+      },
+      { time: "3:51:41", title: "Koliko vrijede prognoze cijene?" },
+      { time: "4:00:09", title: "Od prodaje nekretnine do kupnje bitcoina" },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-11-15",
     title:
       "Ista cijena, druga priča: Bitcoin 2021. i 2026. | DvadesetJedan Uživo #224",
