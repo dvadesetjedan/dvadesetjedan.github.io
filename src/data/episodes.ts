@@ -18,6 +18,71 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-11-29",
+    title:
+      "Stan ili bitcoin? Što ostaje od najamnine kad se odbiju troškovi? | DvadesetJedan Uživo #226",
+    summary:
+      "Bitcoin je ponovno ispod 60.000 dolara. Pavao na grafikonu pokazuje kako računa dugoročni trend prema visini bloka i što za njegov model znači pad ispod donjeg pojasa. Sa Stefanom raspravlja o tome slabe li četverogodišnji ciklusi i kako razlikovati dobru odluku od sretnog ishoda. Gledatelji pitaju koliko stvarno donosi stan za najam i može li bitcoin preuzeti monetarnu ulogu zlata.",
+    description:
+      "Bitcoin je ponovno ispod 60.000 dolara. Pavao na grafikonu pokazuje kako računa dugoročni trend prema visini bloka i što za njegov model znači pad ispod donjeg pojasa. Sa Stefanom raspravlja o tome slabe li četverogodišnji ciklusi i kako razlikovati dobru odluku od sretnog ishoda. Gledatelji pitaju koliko stvarno donosi stan za najam i može li bitcoin preuzeti monetarnu ulogu zlata.\n\n00:00 Pozdrav i uvod\n01:53 Bitcoin oko 60.000 dolara i indeks straha na 11\n08:56 Drži li još Power Law model?\n17:17 Današnji pad u usporedbi s ranijim ciklusima\n21:26 Što znači pad ispod donjeg pojasa PL−3?\n41:51 Pitanja gledatelja o Bitcoin standardu i rizicima\n53:02 Četverogodišnji ciklusi i valovi koji slabe\n1:02:03 Pridružuje se Stefan: što sve utječe na cijenu?\n1:10:51 Strah na tržištu i kome vjerovati na društvenim mrežama\n1:27:15 Što ako sljedeći vrh bude tek malo viši?\n1:39:05 Poker, vjerojatnost i pogađanje dna\n1:45:45 Koliki dio imovine držati u nekretnini?\n1:54:22 Koliko ostaje od najamnine nakon troškova?\n2:06:19 Što AI mijenja u radu i zašto i dalje treba provjeravati rezultat\n2:21:16 Koliko košta čekanje još niže cijene?\n2:42:31 Može li bitcoin preuzeti monetarnu ulogu zlata?\n2:53:43 Po čemu se bitcoin razlikuje od novca na bankovnom računu?\n3:06:07 Preporuka za čitanje i zašto zlato ima drukčiju ulogu od platine\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=byI3D73f-FM",
+    publishedAt: "2026-11-29",
+    chapters: [
+      { time: "00:00", title: "Pozdrav i uvod" },
+      {
+        time: "01:53",
+        title: "Bitcoin oko 60.000 dolara i indeks straha na 11",
+      },
+      { time: "08:56", title: "Drži li još Power Law model?" },
+      {
+        time: "17:17",
+        title: "Današnji pad u usporedbi s ranijim ciklusima",
+      },
+      { time: "21:26", title: "Što znači pad ispod donjeg pojasa PL−3?" },
+      {
+        time: "41:51",
+        title: "Pitanja gledatelja o Bitcoin standardu i rizicima",
+      },
+      {
+        time: "53:02",
+        title: "Četverogodišnji ciklusi i valovi koji slabe",
+      },
+      {
+        time: "1:02:03",
+        title: "Pridružuje se Stefan: što sve utječe na cijenu?",
+      },
+      {
+        time: "1:10:51",
+        title: "Strah na tržištu i kome vjerovati na društvenim mrežama",
+      },
+      { time: "1:27:15", title: "Što ako sljedeći vrh bude tek malo viši?" },
+      { time: "1:39:05", title: "Poker, vjerojatnost i pogađanje dna" },
+      { time: "1:45:45", title: "Koliki dio imovine držati u nekretnini?" },
+      {
+        time: "1:54:22",
+        title: "Koliko ostaje od najamnine nakon troškova?",
+      },
+      {
+        time: "2:06:19",
+        title: "Što AI mijenja u radu i zašto i dalje treba provjeravati rezultat",
+      },
+      { time: "2:21:16", title: "Koliko košta čekanje još niže cijene?" },
+      {
+        time: "2:42:31",
+        title: "Može li bitcoin preuzeti monetarnu ulogu zlata?",
+      },
+      {
+        time: "2:53:43",
+        title: "Po čemu se bitcoin razlikuje od novca na bankovnom računu?",
+      },
+      {
+        time: "3:06:07",
+        title: "Preporuka za čitanje i zašto zlato ima drukčiju ulogu od platine",
+      },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-11-22",
     title:
       "Bitcoin na 55.000 dolara. Što taj pad znači za dugoročni trend? | DvadesetJedan Uživo #225",
