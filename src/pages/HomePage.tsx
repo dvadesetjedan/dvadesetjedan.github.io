@@ -1,9 +1,11 @@
+import { useState, type ReactNode } from "react"
 import { ArrowRight, Coffee, MapPinned, Radio } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { HomepageCommunityProof } from "@/components/HomepageCommunityProof"
 import { OptimizedImage } from "@/components/OptimizedImage"
 import { Layout } from "@/components/Layout"
+import { SafeImage } from "@/components/SafeImage"
 import { Section } from "@/components/Section"
 import { TelegramIcon } from "@/components/Icons"
 import { TwentyOneWorldNetwork } from "@/components/TwentyOneWorldNetwork"
@@ -32,6 +34,15 @@ function eventCityName(event: EventEntry) {
     : event.city
 }
 
+function youtubeThumbnailUrls(url?: string) {
+  const match = url?.match(/(?:youtu\.be\/|live\/|v=)([A-Za-z0-9_-]+)/)
+  if (!match) return { primary: undefined, fallback: undefined }
+  return {
+    primary: `https://i.ytimg.com/vi/${match[1]}/maxresdefault.jpg`,
+    fallback: `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg`,
+  }
+}
+
 function LiveCard({
   eyebrow,
   title,
@@ -39,37 +50,68 @@ function LiveCard({
   href,
   cta,
   icon,
+  imageSrc,
+  fallbackImageSrc,
+  imageAlt,
 }: {
   eyebrow: string
   title: string
   meta: string
   href: string
   cta: string
-  icon: React.ReactNode
+  icon: ReactNode
+  imageSrc: string
+  fallbackImageSrc?: string
+  imageAlt: string
 }) {
+  const [useFallbackImage, setUseFallbackImage] = useState(false)
+  const resolvedImageSrc =
+    useFallbackImage && fallbackImageSrc ? fallbackImageSrc : imageSrc
+
   return (
     <a
-      className="group grid min-h-48 gap-6 rounded-[1.7rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:grid-cols-[auto_minmax(0,1fr)] sm:px-6"
+      className="group flex flex-col overflow-hidden rounded-[1.8rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
       href={href}
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-primary/12 text-primary-strong">
-        {icon}
-      </span>
-      <span className="min-w-0">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
-          {eyebrow}
-        </span>
-        <span className="mt-3 block text-xl font-semibold tracking-[-0.03em] text-foreground">
+      <div className="relative aspect-video w-full overflow-hidden bg-muted/40">
+        <SafeImage
+          key={resolvedImageSrc ?? "fallback"}
+          alt={imageAlt}
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          fallbackClassName="h-full w-full object-cover"
+          height={720}
+          loading="lazy"
+          onError={() => {
+            if (!useFallbackImage && fallbackImageSrc) {
+              setUseFallbackImage(true)
+            }
+          }}
+          pictureClassName="block h-full w-full"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          src={resolvedImageSrc}
+          width={1280}
+        />
+      </div>
+      <div className="flex flex-1 flex-col px-5 py-5 sm:px-6 sm:py-6">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary-strong">
+            {icon}
+          </span>
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
+            {eyebrow}
+          </span>
+        </div>
+        <span className="mt-3.5 block text-balance text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
           {title}
         </span>
-        <span className="mt-3 block text-sm leading-6 text-muted-foreground tabular-nums">
+        <span className="mt-2.5 block text-sm leading-6 text-muted-foreground tabular-nums">
           {meta}
         </span>
-        <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-foreground">
+        <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-foreground">
           {cta}
           <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </span>
-      </span>
+      </div>
     </a>
   )
 }
@@ -82,6 +124,7 @@ export function HomePage() {
 
   const now = new Date()
   const latestEpisode = episodes[0]
+  const latestEpisodeThumbs = youtubeThumbnailUrls(latestEpisode?.youtubeUrl)
   const upcomingEvents = events
     .filter(isScheduledEvent)
     .filter((event) => getEventStatus(event, now) === "upcoming")
@@ -193,13 +236,22 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <div className="mt-6 grid gap-5 lg:grid-cols-2">
             {latestEpisode ? (
               <LiveCard
                 cta="Poslušaj epizodu"
                 eyebrow="Najnoviji signal"
+                fallbackImageSrc={
+                  latestEpisodeThumbs.fallback ??
+                  "/images/livestream/dvadesetjedan-signal-uzivo.png"
+                }
                 href={episodeHref(latestEpisode.slug)}
-                icon={<Radio className="size-5" />}
+                icon={<Radio className="size-4" />}
+                imageAlt={`Thumbnail epizode: ${latestEpisode.title}`}
+                imageSrc={
+                  latestEpisodeThumbs.primary ??
+                  "/images/livestream/dvadesetjedan-signal-uzivo.png"
+                }
                 meta={
                   latestEpisode.publishedAt
                     ? formatEpisodeDate(latestEpisode.publishedAt)
@@ -212,7 +264,9 @@ export function HomePage() {
                 cta="Otvori signal"
                 eyebrow="Bitcoin signal"
                 href={LIVESTREAM_URL}
-                icon={<Radio className="size-5" />}
+                icon={<Radio className="size-4" />}
+                imageAlt="DvadesetJedan Bitcoin signal uživo"
+                imageSrc="/images/livestream/dvadesetjedan-signal-uzivo.png"
                 meta="Redovni Bitcoin-only razgovori"
                 title="Signal ne prestaje."
               />
@@ -222,8 +276,11 @@ export function HomePage() {
               <LiveCard
                 cta="Pogledaj detalje"
                 eyebrow="Sljedeće druženje"
+                fallbackImageSrc={media.heroUrl}
                 href={eventHref(nextEvent.slug)}
-                icon={<Coffee className="size-5" />}
+                icon={<Coffee className="size-4" />}
+                imageAlt={`${nextEvent.venue} — lokacija druženja ${nextEvent.title}`}
+                imageSrc={nextEvent.coverImage}
                 meta={`${formatEventDate(nextEvent)} · ${nextEvent.venue}`}
                 title={nextEvent.title}
               />
@@ -232,7 +289,9 @@ export function HomePage() {
                 cta="Pokreni druženje"
                 eyebrow="Tvoj grad"
                 href={CONTRIBUTE_URL}
-                icon={<Coffee className="size-5" />}
+                icon={<Coffee className="size-4" />}
+                imageAlt="DvadesetJedan druženje uživo"
+                imageSrc={media.heroUrl}
                 meta="Predloži grad, datum i jednostavno javno mjesto."
                 title="Trenutno nema potvrđenog druženja."
               />
