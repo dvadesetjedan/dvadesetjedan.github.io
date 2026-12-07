@@ -18,6 +18,130 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-12-06",
+    title:
+      "Tko kupuje dok bitcoin pada? Yugocana o prometu na Bull Bitcoinu | DvadesetJedan Uživo #229",
+    summary:
+      "Bitcoin je u tjedan dana pao oko 22 %. Pavao na dugoročnom grafu izdvaja 215 dana kada je cijena bila još dalje ispod trenda. Sa Stefanom raspravlja o tome tko bi imao pravo zamrznuti Satoshijeve bitcoine, a Yugocana opisuje tko je na Bull Bitcoinu kupovao usred rasprodaje.",
+    description:
+      "Bitcoin je u tjedan dana pao oko 22 %. Pavao na dugoročnom grafu izdvaja 215 dana kada je cijena bila još dalje ispod trenda. Sa Stefanom raspravlja o tome tko bi imao pravo zamrznuti Satoshijeve bitcoine, a Yugocana opisuje tko je na Bull Bitcoinu kupovao usred rasprodaje.\n\n00:00 Tjedan u kojem je bitcoin pao 22 %\n07:52 Kako mreža radi dok na tržištu vlada strah\n10:58 Kako čitati dugoročni graf cijene bitcoina\n18:15 Što izdvaja 215 od 6.189 dana?\n32:43 Treba li na graf dodati donje pojaseve?\n40:56 Je li strah od kvantnih računala pokrenuo rasprodaju?\n58:46 Kućni budžet i dug prije štednje u bitcoinu\n1:05:39 Stefan o kvantnom riziku i zamrzavanju starih bitcoina\n1:17:56 Koliko je velika postkvantna transakcija?\n1:36:22 Yugocana o kupcima na Bull Bitcoinu\n1:40:26 Trgovanje s polugom i lanac likvidacija\n1:49:41 Što bitcoin znači kad domaća valuta izgubi vrijednost?\n1:55:31 Po čemu se ovaj pad razlikuje od sloma FTX-a?\n2:10:24 Štednja i kupovna moć kroz deset godina\n2:23:28 Kad praćenje Bitcoina postane drugi posao\n2:30:07 Tko zove mjenjačnicu u nedjelju kad cijena opet raste?\n2:40:52 Kako Yugocana organizira plesne večeri u Québecu\n2:53:03 Sjećanje na pad bitcoina u ožujku 2020.\n2:59:50 Tko snosi gubitke ako pukne AI balon?\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=EMOXrnHb9Ic",
+    publishedAt: "2026-12-06",
+    chapters: [
+      { time: "00:00", title: "Tjedan u kojem je bitcoin pao 22 %" },
+      { time: "07:52", title: "Kako mreža radi dok na tržištu vlada strah" },
+      { time: "10:58", title: "Kako čitati dugoročni graf cijene bitcoina" },
+      { time: "18:15", title: "Što izdvaja 215 od 6.189 dana?" },
+      { time: "32:43", title: "Treba li na graf dodati donje pojaseve?" },
+      {
+        time: "40:56",
+        title: "Je li strah od kvantnih računala pokrenuo rasprodaju?",
+      },
+      { time: "58:46", title: "Kućni budžet i dug prije štednje u bitcoinu" },
+      {
+        time: "1:05:39",
+        title: "Stefan o kvantnom riziku i zamrzavanju starih bitcoina",
+      },
+      { time: "1:17:56", title: "Koliko je velika postkvantna transakcija?" },
+      { time: "1:36:22", title: "Yugocana o kupcima na Bull Bitcoinu" },
+      { time: "1:40:26", title: "Trgovanje s polugom i lanac likvidacija" },
+      {
+        time: "1:49:41",
+        title: "Što bitcoin znači kad domaća valuta izgubi vrijednost?",
+      },
+      {
+        time: "1:55:31",
+        title: "Po čemu se ovaj pad razlikuje od sloma FTX-a?",
+      },
+      { time: "2:10:24", title: "Štednja i kupovna moć kroz deset godina" },
+      { time: "2:23:28", title: "Kad praćenje Bitcoina postane drugi posao" },
+      {
+        time: "2:30:07",
+        title: "Tko zove mjenjačnicu u nedjelju kad cijena opet raste?",
+      },
+      {
+        time: "2:40:52",
+        title: "Kako Yugocana organizira plesne večeri u Québecu",
+      },
+      { time: "2:53:03", title: "Sjećanje na pad bitcoina u ožujku 2020." },
+      { time: "2:59:50", title: "Tko snosi gubitke ako pukne AI balon?" },
+    ],
+    needsShownotes: false,
+  },
+  {
+    slug: "dvadesetjedan-livestream-2026-12-04",
+    title:
+      "Bitcoin na 50.000 dolara. Koliko je stvarna kvantna prijetnja? | DvadesetJedan Uživo #227",
+    summary:
+      "Bitcoin se spustio na oko 50.000 dolara pa Pavao i Toni nisu čekali nedjelju. Uz jutarnju kavu raspravljaju o tome mogu li kvantna računala ugroziti Bitcoinove digitalne potpise. Dorian pita koliko nam prijašnji ciklusi govore o ovom padu, a Plumski otvara pitanje tko bi uopće smio odlučiti o sudbini Satoshijevih bitcoina.",
+    description:
+      "Bitcoin se spustio na oko 50.000 dolara pa Pavao i Toni nisu čekali nedjelju. Uz jutarnju kavu raspravljaju o tome mogu li kvantna računala ugroziti Bitcoinove digitalne potpise. Dorian pita koliko nam prijašnji ciklusi govore o ovom padu, a Plumski otvara pitanje tko bi uopće smio odlučiti o sudbini Satoshijevih bitcoina.\n\n00:00 Petak uživo nakon pada bitcoina na 50.000 dolara\n04:10 Što bi kvantno računalo moralo moći?\n11:47 Što market makeri vide na tržištu opcija?\n29:48 Što ako se pomaknu Satoshijevi bitcoini?\n36:03 Po čemu ovaj pad nalikuje prijašnjim ciklusima?\n45:00 Pavao na grafu uspoređuje vrhunce Bitcoinovih ciklusa\n54:44 Kako Fedove kamatne stope utječu na likvidnost\n1:14:50 Zašto indeks straha i pohlepe pokazuje ekstreman strah\n1:29:07 Dorianovo pitanje o austrijskoj školi i matematičkim modelima\n1:52:09 Zašto je ovaj ciklus bio slabiji i kamo je otišao kapital?\n2:07:24 AI, kvantna računala i sigurnost digitalnih potpisa\n2:15:33 Halving, nova ponuda i pitanje potražnje\n2:41:49 Bi li dionica Končara donijela prinos mjeren u bitcoinu?\n2:53:15 Plumski se uključuje u razgovor\n2:59:30 Kako bi se korisnici dogovorili oko promjene protokola?\n3:26:27 Stari novčanici i javno vidljivi ključevi\n3:43:32 Tko bi odlučivao o zamrzavanju Satoshijevih bitcoina?\n3:49:44 Što nas je slom FTX-a naučio o cijeni bitcoina?\n4:05:20 Tko je jučer prodavao i kako poluga pojačava pad?\n4:21:22 Što burze otkrivaju o otvorenim pozicijama?\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=86I8qupJxIg",
+    publishedAt: "2026-12-04",
+    chapters: [
+      {
+        time: "00:00",
+        title: "Petak uživo nakon pada bitcoina na 50.000 dolara",
+      },
+      { time: "04:10", title: "Što bi kvantno računalo moralo moći?" },
+      { time: "11:47", title: "Što market makeri vide na tržištu opcija?" },
+      { time: "29:48", title: "Što ako se pomaknu Satoshijevi bitcoini?" },
+      {
+        time: "36:03",
+        title: "Po čemu ovaj pad nalikuje prijašnjim ciklusima?",
+      },
+      {
+        time: "45:00",
+        title: "Pavao na grafu uspoređuje vrhunce Bitcoinovih ciklusa",
+      },
+      {
+        time: "54:44",
+        title: "Kako Fedove kamatne stope utječu na likvidnost",
+      },
+      {
+        time: "1:14:50",
+        title: "Zašto indeks straha i pohlepe pokazuje ekstreman strah",
+      },
+      {
+        time: "1:29:07",
+        title: "Dorianovo pitanje o austrijskoj školi i matematičkim modelima",
+      },
+      {
+        time: "1:52:09",
+        title: "Zašto je ovaj ciklus bio slabiji i kamo je otišao kapital?",
+      },
+      {
+        time: "2:07:24",
+        title: "AI, kvantna računala i sigurnost digitalnih potpisa",
+      },
+      { time: "2:15:33", title: "Halving, nova ponuda i pitanje potražnje" },
+      {
+        time: "2:41:49",
+        title: "Bi li dionica Končara donijela prinos mjeren u bitcoinu?",
+      },
+      { time: "2:53:15", title: "Plumski se uključuje u razgovor" },
+      {
+        time: "2:59:30",
+        title: "Kako bi se korisnici dogovorili oko promjene protokola?",
+      },
+      { time: "3:26:27", title: "Stari novčanici i javno vidljivi ključevi" },
+      {
+        time: "3:43:32",
+        title: "Tko bi odlučivao o zamrzavanju Satoshijevih bitcoina?",
+      },
+      {
+        time: "3:49:44",
+        title: "Što nas je slom FTX-a naučio o cijeni bitcoina?",
+      },
+      {
+        time: "4:05:20",
+        title: "Tko je jučer prodavao i kako poluga pojačava pad?",
+      },
+      { time: "4:21:22", title: "Što burze otkrivaju o otvorenim pozicijama?" },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-11-29",
     title:
       "Stan ili bitcoin? Što ostaje od najamnine kad se odbiju troškovi? | DvadesetJedan Uživo #226",
@@ -64,7 +188,8 @@ export const episodes: EpisodeEntry[] = [
       },
       {
         time: "2:06:19",
-        title: "Što AI mijenja u radu i zašto i dalje treba provjeravati rezultat",
+        title:
+          "Što AI mijenja u radu i zašto i dalje treba provjeravati rezultat",
       },
       { time: "2:21:16", title: "Koliko košta čekanje još niže cijene?" },
       {
@@ -77,7 +202,8 @@ export const episodes: EpisodeEntry[] = [
       },
       {
         time: "3:06:07",
-        title: "Preporuka za čitanje i zašto zlato ima drukčiju ulogu od platine",
+        title:
+          "Preporuka za čitanje i zašto zlato ima drukčiju ulogu od platine",
       },
     ],
     needsShownotes: false,
