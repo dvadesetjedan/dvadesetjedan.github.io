@@ -118,7 +118,7 @@ export function BeginnersPage({ articles }: { articles: ArticleEntry[] }) {
             Svaki korak je mali razgovor, ne test. Otvori ono što ti je trenutno
             važno i pitaj zajednicu kad zapneš.
           </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
             {onboardingSteps.map((step, index) => (
               <details
                 key={step.title}

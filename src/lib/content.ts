@@ -45,6 +45,10 @@ export function formatArticleDate(value: string) {
 }
 
 export function formatEpisodeDate(value: string) {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (match) {
+    return `${Number(match[3])}. ${Number(match[2])}. ${match[1]}.`
+  }
   return numericDate(new Date(value))
 }
 
