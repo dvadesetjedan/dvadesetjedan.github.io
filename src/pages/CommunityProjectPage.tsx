@@ -4,15 +4,17 @@ import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { Badge } from "@/components/ui/badge"
-import type { CommunityProject } from "@/data/communityProjects"
 import {
   communityProjectCategoryLabels,
   communityProjectRelationshipLabels,
   communityProjectStatusLabels,
+  publishedCommunityProjects,
+  type CommunityProject,
 } from "@/data/communityProjects"
 import { COMMUNITY_PROJECTS_URL, LIVESTREAM_URL } from "@/data/site"
 import { truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
+import { NotFoundPage } from "@/pages/NotFoundPage"
 
 const donationDisclaimer =
   "Donacije idu izravno autoru ili projektu. DvadesetJedan ne posreduje i ne jamči za korištenje sredstava."
@@ -112,10 +114,24 @@ function LinkList({
 }
 
 export function CommunityProjectPage({
-  project,
+  project: providedProject,
+  slug,
 }: {
-  project: CommunityProject
+  project?: CommunityProject
+  slug?: string
 }) {
+  const project =
+    providedProject ??
+    publishedCommunityProjects.find((entry) => entry.slug === slug)
+
+  if (!project) {
+    return <NotFoundPage />
+  }
+
+  return <CommunityProjectView project={project} />
+}
+
+function CommunityProjectView({ project }: { project: CommunityProject }) {
   usePageMeta(`${project.title} | DvadesetJedan`, truncateText(project.summary))
 
   const publicLinks = project.links.filter((link) => link.public)

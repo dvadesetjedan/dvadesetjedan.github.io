@@ -16,6 +16,8 @@ function getSystemTheme(): ColorTheme {
 }
 
 export function getStoredTheme(): ColorTheme | null {
+  if (typeof window === "undefined") return null
+
   try {
     const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
 
@@ -32,6 +34,8 @@ export function getInitialTheme(): ColorTheme {
 }
 
 export function applyTheme(theme: ColorTheme) {
+  if (typeof document === "undefined") return
+
   document.documentElement.classList.toggle("dark", theme === "dark")
   document.documentElement.style.colorScheme = theme
 
@@ -45,5 +49,6 @@ export function applyTheme(theme: ColorTheme) {
 }
 
 export function storeTheme(theme: ColorTheme) {
+  if (typeof window === "undefined") return
   window.localStorage.setItem(THEME_STORAGE_KEY, theme)
 }

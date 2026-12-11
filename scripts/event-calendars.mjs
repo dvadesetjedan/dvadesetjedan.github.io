@@ -37,5 +37,21 @@ export function writeEventCalendars(distDir) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true })
     fs.writeFileSync(filePath, calendarData.makeIcsContent(event, now))
   }
+
+  const upcomingEntries = entries.filter(
+    (event) =>
+      event.status !== "cancelled" &&
+      new Date(event.end).getTime() >= now.getTime(),
+  )
+  const globalPath = path.join(
+    distDir,
+    "calendars/dvadesetjedan-svi-dogadaji.ics",
+  )
+  fs.mkdirSync(path.dirname(globalPath), { recursive: true })
+  fs.writeFileSync(
+    globalPath,
+    calendarData.makeGlobalIcsContent(upcomingEntries, now),
+  )
+
   return entries.length
 }

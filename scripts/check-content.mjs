@@ -85,8 +85,8 @@ function validCommunityProjectHref(value) {
 }
 
 const articles = extractObjects(
-  readSource("src/data/articles.ts"),
-  "export const articles",
+  readSource("src/data/articlesIndex.ts"),
+  "export const articleMetas",
 ).map((objectSource, index) => ({
   label: `Članak ${index + 1}`,
   slug: readString(objectSource, "slug"),
@@ -304,6 +304,12 @@ const validCommunityProjectLinkTypes = new Set([
 for (const article of articles) {
   if (!article.slug || !article.title || !article.excerpt) {
     failures.push(`${article.label}: slug, title i excerpt su obavezni.`)
+  } else if (
+    !fs.existsSync(`src/data/articleContent/${article.slug}.ts`)
+  ) {
+    failures.push(
+      `${article.label}: nedostaje sadržaj src/data/articleContent/${article.slug}.ts.`,
+    )
   }
   if (!validDate(article.date))
     failures.push(`${article.label}: date nije validan.`)
@@ -548,6 +554,14 @@ const eventMetaSource = readSource("src/data/eventMeta.ts")
 const lastManualCheck = readString(eventMetaSource, "lastManualCheck")
 if (lastManualCheck && !/^\d{4}-\d{2}-\d{2}$/.test(lastManualCheck)) {
   failures.push("eventMeta.lastManualCheck mora biti YYYY-MM-DD ako postoji.")
+}
+
+const latestEpisodeSource = readSource("src/data/latestEpisode.ts")
+const latestEpisodeSlug = readString(latestEpisodeSource, "slug")
+if (episodes[0]?.slug && latestEpisodeSlug !== episodes[0].slug) {
+  failures.push(
+    `src/data/latestEpisode.ts (${latestEpisodeSlug}) mora odgovarati prvoj epizodi u src/data/episodes.ts (${episodes[0].slug}).`,
+  )
 }
 
 if (failures.length) {

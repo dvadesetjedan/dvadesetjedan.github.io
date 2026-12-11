@@ -1,11 +1,34 @@
-import { useEffect, useRef, useState } from "react"
-import { Moon, Sun } from "lucide-react"
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react"
 
 import { TelegramIcon } from "@/components/Icons"
 import { OptimizedImage } from "@/components/OptimizedImage"
-import { navigation, media } from "@/data/site"
+import {
+  ABOUT_URL,
+  ARTICLES_URL,
+  BEGINNERS_URL,
+  CITIES_URL,
+  COMMUNITY_PAGE_URL,
+  COMMUNITY_PROJECTS_URL,
+  CONTRIBUTE_URL,
+  EVENTS_URL,
+  FAQ_URL,
+  LIVESTREAM_URL,
+  RESOURCES_URL,
+  SAFETY_URL,
+  TOPICS_URL,
+  media,
+  navigation,
+} from "@/data/site"
 import { communityHref } from "@/lib/content"
-import { parseRouteFromPath, type Route } from "@/lib/routes"
+import { useCurrentRoute } from "@/lib/routeContext"
+import type { Route } from "@/lib/routes"
 import {
   applyTheme,
   getInitialTheme,
@@ -32,11 +55,18 @@ function isActiveNavigationItem(route: Route, href: string) {
     return route.type === "cities" || route.type === "city"
   }
 
+  if (href === "/iz-zajednice/") {
+    return (
+      route.type === "communityProjects" || route.type === "communityProject"
+    )
+  }
+
   const routeByHref: Record<string, Route["type"]> = {
     "/o-projektu/": "about",
     "/teme/": "topics",
     "/faq/": "faq",
     "/resursi/": "resources",
+    "/sigurnost/": "safety",
     "/pocni-ovdje/": "beginners",
     "/zajednica/": "community",
     "/doprinesi/": "contribute",
@@ -47,193 +77,381 @@ function isActiveNavigationItem(route: Route, href: string) {
 
 const headerCopy = {
   telegram: "Uđi u Telegram",
+  telegramLong: "Uđi u Telegram grupu",
   light: "Prebaci na svijetli način",
   dark: "Prebaci na tamni način",
+  openMenu: "Otvori izbornik",
+  closeMenu: "Zatvori izbornik",
   navigationLabel: "Glavna navigacija",
 } as const
 
+const drawerSections = [
+  {
+    title: "Kreni i uči",
+    links: [
+      { label: "Počni ovdje", href: BEGINNERS_URL },
+      { label: "Članci", href: ARTICLES_URL },
+      { label: "Sigurnost", href: SAFETY_URL },
+      { label: "Teme", href: TOPICS_URL },
+      { label: "Resursi", href: RESOURCES_URL },
+      { label: "FAQ", href: FAQ_URL },
+    ],
+  },
+  {
+    title: "Uživo i mreža",
+    links: [
+      { label: "Livestream", href: LIVESTREAM_URL },
+      { label: "Događaji", href: EVENTS_URL },
+      { label: "Gradovi", href: CITIES_URL },
+    ],
+  },
+  {
+    title: "Zajednica",
+    links: [
+      { label: "O projektu", href: ABOUT_URL },
+      { label: "Zajednica", href: COMMUNITY_PAGE_URL },
+      { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL },
+      { label: "Doprinesi", href: CONTRIBUTE_URL },
+    ],
+  },
+] as const
+
+const subscribeTheme = (callback: () => void) => {
+  if (typeof window === "undefined") return () => {}
+  window.addEventListener("dvadesetjedan:theme", callback)
+  return () => window.removeEventListener("dvadesetjedan:theme", callback)
+}
+
+const getThemeSnapshot = (): ColorTheme => getInitialTheme()
+const getServerThemeSnapshot = (): ColorTheme => "light"
+
 export function Header() {
-  const mobileNavRef = useRef<HTMLElement>(null)
-  const [route, setRoute] = useState<Route>(() =>
-    parseRouteFromPath(window.location.pathname),
+  const drawerRef = useRef<HTMLDialogElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const route = useCurrentRoute()
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
   )
-  const [theme, setTheme] = useState<ColorTheme>(() => getInitialTheme())
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
-  useEffect(() => {
-    const onPopState = () =>
-      setRoute(parseRouteFromPath(window.location.pathname))
+  const openDrawer = useCallback(async () => {
+    const drawer = drawerRef.current
+    const scroller = scrollerRef.current
+    if (!drawer || !scroller || drawer.open) return
 
-    window.addEventListener("popstate", onPopState)
-    window.addEventListener("dvadesetjedan:navigation", onPopState)
-    return () => {
-      window.removeEventListener("popstate", onPopState)
-      window.removeEventListener("dvadesetjedan:navigation", onPopState)
+    drawer.showModal()
+
+    if (!CSS.supports("scroll-initial-target", "nearest")) {
+      scroller.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior })
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      )
     }
+
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth
+    scroller.scrollTo({ left: maxScroll, behavior: "auto" })
+    closeBtnRef.current?.focus({ preventScroll: true })
+    setDrawerOpen(true)
+  }, [])
+
+  const closeDrawer = useCallback(() => {
+    const drawer = drawerRef.current
+    const scroller = scrollerRef.current
+    if (!drawer || !scroller || !drawer.open) return
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      drawer.close()
+      setDrawerOpen(false)
+      return
+    }
+
+    scroller.scrollTo({ left: 0, behavior: "auto" })
   }, [])
 
   useEffect(() => {
-    const mobileNav = mobileNavRef.current
-    const activeLink = mobileNav?.querySelector<HTMLAnchorElement>(
-      'a[aria-current="page"]',
+    const drawer = drawerRef.current
+    const scroller = scrollerRef.current
+    const sheet = sheetRef.current
+    if (!drawer || !scroller || !sheet) return
+
+    const visibleThreshold = 1 / Math.max(1, window.innerWidth)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1)
+        if (!entry || !drawer.open) return
+
+        if (entry.intersectionRatio < visibleThreshold) {
+          drawer.close()
+          setDrawerOpen(false)
+        } else if (entry.intersectionRatio >= 0.99) {
+          setDrawerOpen(true)
+        }
+      },
+      { root: drawer, threshold: [visibleThreshold, 0.99] },
     )
+    observer.observe(sheet)
 
-    if (!mobileNav || !activeLink) return
+    let removeScrollFallback: (() => void) | undefined
+    if (!CSS.supports("animation-timeline: scroll()")) {
+      const onScroll = () => {
+        const maxScroll = scroller.scrollWidth - scroller.clientWidth
+        const ratio = maxScroll > 0 ? scroller.scrollLeft / maxScroll : 0
+        drawer.style.setProperty("--drawer-backdrop", String(ratio))
+      }
+      scroller.addEventListener("scroll", onScroll, { passive: true })
+      removeScrollFallback = () =>
+        scroller.removeEventListener("scroll", onScroll)
+    }
 
-    window.requestAnimationFrame(() => {
-      const navRect = mobileNav.getBoundingClientRect()
-      const linkRect = activeLink.getBoundingClientRect()
-      const targetLeft =
-        mobileNav.scrollLeft +
-        linkRect.left -
-        navRect.left -
-        (navRect.width - linkRect.width) / 2
+    const onCancel = (event: Event) => {
+      if (event.cancelable) {
+        event.preventDefault()
+        closeDrawer()
+      }
+    }
 
-      mobileNav.scrollTo({
-        left: Math.max(0, targetLeft),
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      })
-    })
-  }, [route])
+    const onClose = () => {
+      setDrawerOpen(false)
+    }
+
+    const mediaQuery = window.matchMedia("(min-width: 1160px)")
+    const onMediaChange = (event: MediaQueryListEvent) => {
+      if (event.matches && drawer.open) {
+        drawer.close()
+        setDrawerOpen(false)
+      }
+    }
+
+    drawer.addEventListener("cancel", onCancel)
+    drawer.addEventListener("close", onClose)
+    mediaQuery.addEventListener("change", onMediaChange)
+
+    return () => {
+      observer.disconnect()
+      removeScrollFallback?.()
+      drawer.removeEventListener("cancel", onCancel)
+      drawer.removeEventListener("close", onClose)
+      mediaQuery.removeEventListener("change", onMediaChange)
+    }
+  }, [closeDrawer])
 
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark"
-
-    setTheme(nextTheme)
     storeTheme(nextTheme)
     applyTheme(nextTheme)
+    window.dispatchEvent(new Event("dvadesetjedan:theme"))
   }
 
-  const logoUrl =
-    theme === "dark" ? "/images/dvadesetjedan-logo-dark.png" : media.logoUrl
-
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
-        <a
-          aria-label="DvadesetJedan početna"
-          className="inline-flex min-h-11 min-w-0 shrink-0 grow-0 items-center"
-          href="/"
-        >
-          {media.logoUrl ? (
-            <OptimizedImage
-              alt="DvadesetJedan"
-              className="block h-auto w-auto max-h-6 max-w-[10rem] object-contain sm:max-h-8 sm:max-w-[13rem]"
-              decoding="async"
-              pictureClassName="block"
-              src={logoUrl}
-              width={850}
-              height={74}
-            />
-          ) : (
-            <span className="text-lg font-semibold tracking-[-0.03em] text-foreground">
-              DvadesetJedan
-            </span>
-          )}
-        </a>
-
-        <nav className="hidden items-center gap-4 text-sm text-muted-foreground min-[1160px]:flex xl:gap-6">
-          {navigation.map((item) => {
-            const isActive = isActiveNavigationItem(route, item.href)
-
-            return (
-              <a
-                key={item.label}
-                aria-current={isActive ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap border-b transition-colors ${
-                  isActive
-                    ? "border-primary text-foreground"
-                    : "border-transparent hover:text-foreground"
-                }`}
-                href={item.href}
-                rel={
-                  item.href.startsWith("http")
-                    ? "noopener noreferrer"
-                    : undefined
-                }
-                target={item.href.startsWith("http") ? "_blank" : undefined}
-              >
-                {item.label}
-              </a>
-            )
-          })}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            aria-label={theme === "dark" ? headerCopy.light : headerCopy.dark}
-            className="relative inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
-            onClick={toggleTheme}
-            type="button"
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute inset-0 flex items-center justify-center transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
-                theme === "dark"
-                  ? "scale-100 opacity-100 blur-0"
-                  : "scale-[0.25] opacity-0 blur-[4px]"
-              }`}
-            >
-              <Sun className="size-4" />
-            </span>
-            <span
-              aria-hidden="true"
-              className={`absolute inset-0 flex items-center justify-center transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
-                theme === "light"
-                  ? "scale-100 opacity-100 blur-0"
-                  : "scale-[0.25] opacity-0 blur-[4px]"
-              }`}
-            >
-              <Moon className="size-4" />
-            </span>
-          </button>
-
+    <>
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
           <a
-            aria-label={headerCopy.telegram}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-card py-2 pl-3 pr-3 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:gap-2 sm:pl-3.5 sm:pr-6"
-            href={communityHref()}
-            rel="noopener noreferrer"
-            target="_blank"
+            aria-label="DvadesetJedan početna"
+            className="inline-flex min-h-11 min-w-0 shrink-0 grow-0 items-center"
+            href="/"
           >
-            <TelegramIcon />
-            <span className="hidden sm:inline">{headerCopy.telegram}</span>
+            {media.logoUrl ? (
+              <>
+                <OptimizedImage
+                  alt="DvadesetJedan"
+                  className="block h-auto w-auto max-h-6 max-w-[10rem] object-contain sm:max-h-8 sm:max-w-[13rem]"
+                  decoding="async"
+                  height={74}
+                  pictureClassName="block dark:hidden"
+                  src={media.logoUrl}
+                  width={850}
+                />
+                <OptimizedImage
+                  alt="DvadesetJedan"
+                  className="block h-auto w-auto max-h-6 max-w-[10rem] object-contain sm:max-h-8 sm:max-w-[13rem]"
+                  decoding="async"
+                  height={74}
+                  pictureClassName="hidden dark:block"
+                  src="/images/dvadesetjedan-logo-dark.png"
+                  width={850}
+                />
+              </>
+            ) : (
+              <span className="text-lg font-semibold tracking-[-0.03em] text-foreground">
+                DvadesetJedan
+              </span>
+            )}
           </a>
-        </div>
-      </div>
 
-      <div className="border-t border-border/60 min-[1160px]:hidden">
-        <nav
-          aria-label={headerCopy.navigationLabel}
-          className="mobile-scroll-nav mx-auto flex max-w-7xl gap-5 overflow-x-auto px-5 py-3 text-sm text-muted-foreground sm:px-8"
-          ref={mobileNavRef}
-        >
-          {navigation.map((item) => {
-            const isActive = isActiveNavigationItem(route, item.href)
+          <nav
+            aria-label={headerCopy.navigationLabel}
+            className="hidden items-center gap-4 text-sm text-muted-foreground min-[1160px]:flex xl:gap-6"
+          >
+            {navigation.map((item) => {
+              const isActive = isActiveNavigationItem(route, item.href)
 
-            return (
-              <a
-                key={item.label}
-                aria-current={isActive ? "page" : undefined}
-                className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b transition-colors ${
-                  isActive
-                    ? "border-primary text-foreground"
-                    : "border-transparent hover:text-foreground"
+              return (
+                <a
+                  key={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap border-b transition-colors ${
+                    isActive
+                      ? "border-primary text-foreground"
+                      : "border-transparent hover:text-foreground"
+                  }`}
+                  href={item.href}
+                  rel={
+                    item.href.startsWith("http")
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  target={item.href.startsWith("http") ? "_blank" : undefined}
+                >
+                  {item.label}
+                </a>
+              )
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              aria-label={
+                theme === "dark" ? headerCopy.light : headerCopy.dark
+              }
+              className="relative inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+              onClick={toggleTheme}
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 flex items-center justify-center transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
+                  theme === "dark"
+                    ? "scale-100 opacity-100"
+                    : "scale-[0.25] opacity-0 blur-[4px]"
                 }`}
-                href={item.href}
-                rel={
-                  item.href.startsWith("http")
-                    ? "noopener noreferrer"
-                    : undefined
-                }
-                target={item.href.startsWith("http") ? "_blank" : undefined}
               >
-                {item.label}
+                <Sun className="size-4" />
+              </span>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 flex items-center justify-center transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
+                  theme === "light"
+                    ? "scale-100 opacity-100"
+                    : "scale-[0.25] opacity-0 blur-[4px]"
+                }`}
+              >
+                <Moon className="size-4" />
+              </span>
+            </button>
+
+            <a
+              aria-label={headerCopy.telegram}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-card py-2 pl-3 pr-3 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:gap-2 sm:pl-3.5 sm:pr-6"
+              href={communityHref()}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <TelegramIcon />
+              <span className="hidden sm:inline">{headerCopy.telegram}</span>
+            </a>
+
+            <button
+              aria-controls="mobile-nav-drawer"
+              aria-expanded={drawerOpen}
+              aria-label={headerCopy.openMenu}
+              className="inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 min-[1160px]:hidden"
+              onClick={() => void openDrawer()}
+              type="button"
+            >
+              <Menu className="size-5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <dialog
+        aria-label={headerCopy.navigationLabel}
+        className="mobile-drawer"
+        id="mobile-nav-drawer"
+        onClick={(event) => {
+          if (sheetRef.current && !sheetRef.current.contains(event.target as Node)) {
+            closeDrawer()
+          }
+        }}
+        ref={drawerRef}
+      >
+        <div className="mobile-drawer-scroller" ref={scrollerRef}>
+          <nav
+            aria-label={headerCopy.navigationLabel}
+            className="mobile-drawer-sheet flex flex-col border-l border-border bg-background px-5 pb-8 pt-4 text-foreground shadow-2xl"
+            ref={sheetRef}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-border/70 pb-4">
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
+                DvadesetJedan
+              </span>
+              <button
+                aria-label={headerCopy.closeMenu}
+                className="inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-transform active:scale-[0.96] motion-reduce:transition-none"
+                onClick={closeDrawer}
+                ref={closeBtnRef}
+                type="button"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <div className="mt-5 flex-1 space-y-6">
+              {drawerSections.map((section) => (
+                <div key={section.title}>
+                  <p className="px-2 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    {section.title}
+                  </p>
+                  <ul className="mt-2 space-y-1">
+                    {section.links.map((item) => {
+                      const isActive = isActiveNavigationItem(route, item.href)
+
+                      return (
+                        <li key={item.href}>
+                          <a
+                            aria-current={isActive ? "page" : undefined}
+                            className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-base font-medium transition-colors ${
+                              isActive
+                                ? "bg-primary/14 text-foreground"
+                                : "text-muted-foreground hover:bg-card hover:text-foreground"
+                            }`}
+                            href={item.href}
+                            onClick={closeDrawer}
+                          >
+                            <span>{item.label}</span>
+                            {isActive ? (
+                              <span className="size-2 rounded-full bg-primary" />
+                            ) : null}
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 border-t border-border/70 pt-5">
+              <a
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-border)] transition-transform active:scale-[0.96] motion-reduce:transition-none"
+                href={communityHref()}
+                onClick={closeDrawer}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <TelegramIcon />
+                <span>{headerCopy.telegramLong}</span>
+                <ArrowUpRight className="size-4" />
               </a>
-            )
-          })}
-        </nav>
-      </div>
-    </header>
+            </div>
+          </nav>
+        </div>
+      </dialog>
+    </>
   )
 }

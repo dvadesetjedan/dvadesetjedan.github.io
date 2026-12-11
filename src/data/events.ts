@@ -5,6 +5,7 @@ export type ScheduledEventEntry = {
   summary: string
   description: string[]
   coverImage: string
+  coverObjectPosition?: string
   start: string
   end: string
   displayDate?: string
@@ -26,6 +27,7 @@ export type ScheduledEventEntry = {
   tags?: string[]
   relatedLinks?: { label: string; href: string }[]
   videoUrl?: string
+  videoLabel?: string
   recurrence?: MonthlyWeekdayRecurrence
 }
 
@@ -46,6 +48,7 @@ export type ArchiveEventEntry = {
   summary: string
   description: string[]
   coverImage: string
+  coverObjectPosition?: string
   dateLabel: string
   sortDate?: string
   venue?: string
@@ -55,6 +58,7 @@ export type ArchiveEventEntry = {
   status: "past"
   tags?: string[]
   videoUrl?: string
+  videoLabel?: string
 }
 
 export type EventEntry = ScheduledEventEntry | ArchiveEventEntry
@@ -190,8 +194,8 @@ export const eventDefinitions: EventEntry[] = [
     end: "2026-11-21T22:00:00+01:00",
     venue: "Docker Brewery & Beer Garden",
     address: "Žorža Klemansoa 27b",
-    city: "Belgrade",
-    country: "Serbia",
+    city: "Beograd",
+    country: "Srbija",
     registrationUrl: "https://www.meetup.com/dvadeset-jedan/events/314211200/",
     mapUrl:
       "https://www.google.com/maps/search/?api=1&query=Docker+Brewery+Beer+Garden+Zorza+Klemansoa+27b+Belgrade+Serbia",
@@ -248,8 +252,8 @@ export const eventDefinitions: EventEntry[] = [
     end: "2026-08-19T22:00:00+02:00",
     venue: "Docker Brewery & Beer Garden",
     address: "Žorža Klemansoa 27b",
-    city: "Belgrade",
-    country: "Serbia",
+    city: "Beograd",
+    country: "Srbija",
     registrationUrl: "https://www.meetup.com/dvadeset-jedan/events/314211200/",
     mapUrl:
       "https://www.google.com/maps/search/?api=1&query=Docker+Brewery+Beer+Garden+Zorza+Klemansoa+27b+Belgrade+Serbia",
@@ -294,8 +298,8 @@ export const eventDefinitions: EventEntry[] = [
     displayDate: "19. – 20. 6. 2026.",
     venue: "Zappa Barka",
     address: "Bulevar vojvode Bojovića, kod Nebojšine kule",
-    city: "Belgrade",
-    country: "Serbia",
+    city: "Beograd",
+    country: "Srbija",
     registrationUrl: "https://www.revolution.rocks/#tickets",
     mapUrl:
       "https://www.google.com/maps/search/?api=1&query=Zappa+Barka+Bulevar+vojvode+Bojovica+Belgrade+Serbia",
@@ -323,8 +327,8 @@ export const eventDefinitions: EventEntry[] = [
     end: "2026-06-17T22:00:00+02:00",
     venue: "Docker Brewery & Beer Garden",
     address: "Žorža Klemansoa 27b",
-    city: "Belgrade",
-    country: "Serbia",
+    city: "Beograd",
+    country: "Srbija",
     registrationUrl: "https://www.meetup.com/dvadeset-jedan/events/314211200/",
     mapUrl:
       "https://www.google.com/maps/search/?api=1&query=Docker+Brewery+Beer+Garden+Zorza+Klemansoa+27b+Belgrade+Serbia",
@@ -356,12 +360,13 @@ export const eventDefinitions: EventEntry[] = [
     venue: "Villa BTC",
     address: "Split",
     city: "Split",
-    country: "Croatia",
+    country: "Hrvatska",
     registrationUrl: "https://villabtc.net/#tickets",
     mapUrl: "https://www.google.com/maps/search/?api=1&query=Split+Croatia",
     sourceName: "Villa BTC",
     sourceUrl: "https://villabtc.net/",
     videoUrl: "https://www.youtube.com/watch?v=rGLnBylsEjk",
+    videoLabel: "Villa BTC 2026 · aftermovie",
     citySlug: "split",
     tags: ["Bitcoin-only", "Split"],
   },
@@ -376,16 +381,14 @@ export const eventDefinitions: EventEntry[] = [
       "Druženje se održava 30. 5. u 16:00 u restoranu Druga Kuća na Adi Ciganliji u Beogradu.",
       "Govorimo srpski i engleski. Dobrodošli su svi, bez obzira na razinu znanja o Bitcoinu. Početnici su posebno dobrodošli.",
       "Za točnu lokaciju kod restorana Druga Kuća, više informacija i eventualne zadnje promjene provjerite Telegram kanal za druženja.",
-      "Cover fotografija: Beogradski izlet.",
     ],
-    coverImage:
-      "https://beogradskiizlet.com/wp-content/uploads/2026/03/Biciklisticka-staza-Ada-Ciganlija-sa-pogledom-na-jezero.jpg",
+    coverImage: "/images/events/belgrade bitcoin meetup 2024.jpeg",
     start: "2026-05-30T16:00:00+02:00",
     end: "2026-05-30T19:00:00+02:00",
     venue: "Restaurant Druga Kuća - Ada Ciganlija",
     address: "Ada Ciganlija 2",
-    city: "Belgrade",
-    country: "Serbia",
+    city: "Beograd",
+    country: "Srbija",
     registrationUrl:
       "https://www.meetup.com/dvadeset-jedan/events/314211199/?eventOrigin=group_upcoming_events",
     mapUrl:
@@ -417,7 +420,7 @@ export const eventDefinitions: EventEntry[] = [
     venue: "Žal Beach Bar",
     address: "Frkanj",
     city: "Rab",
-    country: "Croatia",
+    country: "Hrvatska",
     registrationUrl:
       "https://www.meetup.com/dvadeset-jedan/events/310212249/?recId=b3b4279a-a2d9-4141-a319-38545eb81020&recSource=ml-popular-events-nearby-offline&searchId=bc533620-1f0c-4eac-a1fe-2092a5845a10&eventOrigin=find_page%24all",
     mapUrl:
@@ -623,6 +626,7 @@ export const eventDefinitions: EventEntry[] = [
       "Arhivski unos temelji se na nazivu fotografije. Ne navodimo osobe ni dodatni program koji nije dokumentiran u repozitoriju.",
     ],
     coverImage: "/images/events/btc prague june 2026.jpeg",
+    coverObjectPosition: "object-[center_18%]",
     dateLabel: "6. 2026.",
     sortDate: "2026-06-01",
     city: "Prag",

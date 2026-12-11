@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import type { ArticleEntry } from "@/data/articles"
+import type { ArticleMeta } from "@/data/articlesIndex"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { ARTICLES_URL } from "@/data/site"
@@ -17,12 +18,36 @@ import {
 } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 
+const difficultyLabels: Record<NonNullable<ArticleMeta["difficulty"]>, string> = {
+  beginner: "Za početnike",
+  intermediate: "Srednja razina",
+  advanced: "Napredno",
+}
+
+const articleTypeLabels: Record<NonNullable<ArticleMeta["type"]>, string> = {
+  original: "Izvorni tekst",
+  translation: "Prijevod",
+  curated: "Kurirano",
+  guide: "Vodič",
+}
+
+const permissionLabels: Record<
+  NonNullable<ArticleMeta["permissionStatus"]>,
+  string
+> = {
+  confirmed: "Potvrđeno",
+  "public-domain": "Javno dobro",
+  "open-license": "Otvorena licenca",
+  unknown: "Nepoznato",
+  "not-needed": "Nije potrebno",
+}
+
 export function ArticlePage({
   article,
   articles,
 }: {
   article: ArticleEntry
-  articles: ArticleEntry[]
+  articles: ArticleMeta[]
 }) {
   usePageMeta(
     `${article.title} | DvadesetJedan`,
@@ -88,7 +113,9 @@ export function ArticlePage({
               {article.translator ? (
                 <span>Prijevod: {article.translator}</span>
               ) : null}
-              {article.difficulty ? <span>{article.difficulty}</span> : null}
+              {article.difficulty ? (
+                <span>{difficultyLabels[article.difficulty]}</span>
+              ) : null}
               {article.readingTimeMinutes ? (
                 <span className="tabular-nums">
                   {article.readingTimeMinutes} min čitanja
@@ -97,13 +124,17 @@ export function ArticlePage({
               {article.tags.length ? (
                 <span>{article.tags.join(" • ")}</span>
               ) : null}
-              {article.type ? <span>Tip: {article.type}</span> : null}
+              {article.type ? (
+                <span>Tip: {articleTypeLabels[article.type]}</span>
+              ) : null}
               {article.sourceName ? (
                 <span>Izvor: {article.sourceName}</span>
               ) : null}
               {article.permissionStatus &&
               article.permissionStatus !== "unknown" ? (
-                <span>Dozvola: {article.permissionStatus}</span>
+                <span>
+                  Dozvola: {permissionLabels[article.permissionStatus]}
+                </span>
               ) : null}
               {externalOriginalUrl ? (
                 <a

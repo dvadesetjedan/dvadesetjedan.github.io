@@ -62,7 +62,7 @@ export function CityPage({
             </div>
 
             {city.image ? (
-              <figure className="min-h-full overflow-hidden bg-background">
+              <figure className="relative min-h-full overflow-hidden bg-background">
                 <OptimizedImage
                   alt={city.image.alt}
                   className="h-full min-h-[18rem] w-full object-cover lg:min-h-[30rem]"
@@ -75,6 +75,23 @@ export function CityPage({
                   src={city.image.src}
                   width={1920}
                 />
+                {city.image.sourceUrl.startsWith("http") ? (
+                  <a
+                    className="absolute bottom-3 right-3 inline-flex min-h-8 items-center rounded-full bg-black/75 px-3 py-1 text-[0.7rem] font-medium leading-4 text-white/90 backdrop-blur transition-colors hover:text-white"
+                    href={city.image.sourceUrl}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Foto: {city.image.credit} ({city.image.license})
+                  </a>
+                ) : (
+                  <a
+                    className="absolute bottom-3 right-3 inline-flex min-h-8 items-center rounded-full bg-black/75 px-3 py-1 text-[0.7rem] font-medium leading-4 text-white/90 backdrop-blur transition-colors hover:text-white"
+                    href={city.image.sourceUrl}
+                  >
+                    Foto: {city.image.credit}
+                  </a>
+                )}
               </figure>
             ) : null}
           </div>
@@ -120,7 +137,7 @@ export function CityPage({
           <aside className="space-y-4 rounded-[1.8rem] border border-border/80 bg-card px-6 py-6">
             <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
               {city.status === "emerging"
-                ? "Starter checklist"
+                ? "Kako pokrenuti prvi susret"
                 : "Kako pokrenuti lokalni susret"}
             </h2>
             <p className="text-sm leading-7 text-muted-foreground">

@@ -34,11 +34,19 @@ function isRegionalFocusCountry(code: string) {
   return regionalMapCountries.find((country) => country.code === code)?.focus
 }
 
-function eventCountLabel(count: number) {
-  if (count === 0) return "Nema dokumentiranih događaja"
-  if (count === 1) return "1 dokumentiran događaj"
-  if (count >= 2 && count <= 4) return `${count} dokumentirana događaja`
-  return `${count} dokumentiranih događaja`
+function eventCountLabel(allCount: number, upcomingCount: number) {
+  if (allCount === 0) return "Nema dokumentiranih događaja"
+  const base =
+    allCount === 1
+      ? "1 dokumentiran događaj"
+      : allCount >= 2 && allCount <= 4
+        ? `${allCount} dokumentirana događaja`
+        : `${allCount} dokumentiranih događaja`
+
+  if (upcomingCount > 0 && allCount > upcomingCount) {
+    return `${base} (${upcomingCount} nadolazeći)`
+  }
+  return base
 }
 
 export type CommunityMapProps = {
@@ -77,6 +85,7 @@ export function CommunityMap({
           {
             allCount: cityEvents.length,
             pastCount,
+            upcomingCount: upcomingEvents.length,
             nextEvent: upcomingEvents[0],
           },
         ]
@@ -181,15 +190,17 @@ export function CommunityMap({
         <rect height="500" width="620" fill="#050505" x="0" y="0" />
         <circle cx="305" cy="230" fill="url(#community-region-glow)" r="235" />
 
-        <g stroke="#0f0f0f" strokeLinejoin="round" strokeWidth="1.35">
+        <g strokeLinejoin="round" strokeWidth="1.25">
           {regionalMapCountries.map((country) => {
             const isFocus = isRegionalFocusCountry(country.code)
             return (
               <path
                 d={country.d}
-                fill={isFocus ? "#f7931a" : "#303030"}
-                fillOpacity={isFocus ? 1 : 0.95}
+                fill={isFocus ? "#1a1510" : "#0e0c0a"}
+                fillOpacity={1}
                 key={country.code}
+                stroke={isFocus ? "#f7931a" : "#2d2620"}
+                strokeOpacity={isFocus ? 0.34 : 0.85}
                 vectorEffect="non-scaling-stroke"
               />
             )
@@ -212,8 +223,18 @@ export function CommunityMap({
             const accessibleStatus = hasUpcoming
               ? "ima nadolazeći događaj"
               : hasHistory
-                ? eventCountLabel(cityMetrics?.pastCount ?? 0)
+                ? eventCountLabel(
+                    cityMetrics?.allCount ?? 0,
+                    cityMetrics?.upcomingCount ?? 0,
+                  )
                 : "još nema dokumentiran događaj"
+            const isDenseKvarner =
+              city.slug === "rijeka" ||
+              city.slug === "kraljevica" ||
+              city.slug === "rab"
+            const hitRadius = isDenseKvarner
+              ? Math.max(15, 16 / Math.sqrt(zoom))
+              : Math.max(29, 29 / Math.sqrt(zoom))
 
             return (
               <a
@@ -232,6 +253,13 @@ export function CommunityMap({
               >
                 <title>{`${city.name}: ${accessibleStatus}`}</title>
                 <circle
+                  aria-hidden="true"
+                  cx={point.x}
+                  cy={point.y}
+                  fill="transparent"
+                  r={hitRadius}
+                />
+                <circle
                   className="transition-[r,stroke-opacity] group-hover:stroke-opacity-100 group-focus:stroke-opacity-100 motion-reduce:transition-none"
                   cx={point.x}
                   cy={point.y}
@@ -239,7 +267,7 @@ export function CommunityMap({
                   r={isSelected ? 16 : hasUpcoming ? 13 : hasHistory ? 11 : 8}
                   stroke={highlighted || isSelected ? "#fff6e8" : "#f7931a"}
                   strokeOpacity={
-                    isSelected || hasUpcoming ? 1 : highlighted ? 0.72 : 0.32
+                    isSelected || hasUpcoming ? 1 : highlighted ? 0.72 : 0.45
                   }
                   strokeWidth={isSelected ? 3 : 2}
                   vectorEffect="non-scaling-stroke"
@@ -248,7 +276,7 @@ export function CommunityMap({
                   cx={point.x}
                   cy={point.y}
                   fill={highlighted ? "#fff6e8" : "#f7931a"}
-                  fillOpacity={highlighted ? 1 : 0.62}
+                  fillOpacity={highlighted ? 1 : 0.85}
                   r={hasUpcoming ? 7 : highlighted ? 5.5 : 4}
                   stroke="#f7931a"
                   strokeWidth="2"
@@ -287,7 +315,10 @@ export function CommunityMap({
                 {activeCity.name}
               </p>
               <p className="mt-2 text-sm text-white/65">
-                {eventCountLabel(activeMetrics?.pastCount ?? 0)}
+                {eventCountLabel(
+                  activeMetrics?.allCount ?? 0,
+                  activeMetrics?.upcomingCount ?? 0,
+                )}
               </p>
               {activeMetrics?.nextEvent ? (
                 <a

@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react"
-
 import { footerLinks } from "@/data/site"
-import { parseRouteFromPath, type Route } from "@/lib/routes"
+import { useCurrentRoute } from "@/lib/routeContext"
+import type { Route } from "@/lib/routes"
 
 function isActiveFooterLink(route: Route, href: string) {
   if (href.startsWith("http")) return false
@@ -44,21 +43,7 @@ function isActiveFooterLink(route: Route, href: string) {
 
 export function Footer() {
   const midpoint = Math.ceil(footerLinks.length / 2)
-  const [route, setRoute] = useState<Route>(() =>
-    parseRouteFromPath(window.location.pathname),
-  )
-
-  useEffect(() => {
-    const onNavigation = () =>
-      setRoute(parseRouteFromPath(window.location.pathname))
-
-    window.addEventListener("popstate", onNavigation)
-    window.addEventListener("dvadesetjedan:navigation", onNavigation)
-    return () => {
-      window.removeEventListener("popstate", onNavigation)
-      window.removeEventListener("dvadesetjedan:navigation", onNavigation)
-    }
-  }, [])
+  const route = useCurrentRoute()
 
   return (
     <footer className="mx-auto max-w-7xl px-5 pb-12 sm:px-8">

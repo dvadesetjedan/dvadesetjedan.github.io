@@ -191,6 +191,85 @@ for (const route of [
   if (!exists(route)) failures.push(`Nedostaje dist/${route}.`)
 }
 
+if (!exists("calendars/dvadesetjedan-svi-dogadaji.ics")) {
+  failures.push("Nedostaje dist/calendars/dvadesetjedan-svi-dogadaji.ics.")
+} else {
+  const globalIcs = fs.readFileSync(
+    path.join(distDir, "calendars/dvadesetjedan-svi-dogadaji.ics"),
+    "utf8",
+  )
+  if (
+    !globalIcs.startsWith("BEGIN:VCALENDAR\r\n") ||
+    !globalIcs.endsWith("END:VCALENDAR\r\n") ||
+    globalIcs.replace(/\r\n/g, "").match(/[\r\n]/) ||
+    globalIcs.split("\r\n").some((line) => Buffer.byteLength(line) > 75)
+  ) {
+    failures.push(
+      "Neispravna globalna ICS datoteka: calendars/dvadesetjedan-svi-dogadaji.ics.",
+    )
+  }
+}
+
+for (const ssgRoute of [
+  "index.html",
+  "o-projektu/index.html",
+  "pocni-ovdje/index.html",
+  "clanci/selo-i-mocnik/index.html",
+  "dogadaji/index.html",
+  "gradovi/kraljevica/index.html",
+  "faq/index.html",
+  "livestream/index.html",
+]) {
+  if (!exists(ssgRoute)) {
+    failures.push(`Nedostaje SSG ruta: dist/${ssgRoute}.`)
+    continue
+  }
+  const html = fs.readFileSync(path.join(distDir, ssgRoute), "utf8")
+  const rootMatch = html.match(/<div id="root">([\s\S]*?)<\/div><\/body>/) ??
+    html.match(/<div id="root">([\s\S]*?)<\/body>/)
+  const rootContent = rootMatch?.[1] ?? ""
+  if (!rootContent.includes("<main") || !rootContent.includes("<h1")) {
+    failures.push(`SSG sadržaj nije pre-renderiran u dist/${ssgRoute}.`)
+  }
+  if (rootContent.includes("Učitavamo sadržaj.")) {
+    failures.push(`SSG ruta sadrži loading fallback: dist/${ssgRoute}.`)
+  }
+}
+
+for (const [routeFile, ogFile] of [
+  ["clanci/selo-i-mocnik/index.html", "og/clanci-selo-i-mocnik.png"],
+  ["gradovi/kraljevica/index.html", "og/gradovi-kraljevica.png"],
+  ["iz-zajednice/bitchamler/index.html", "og/iz-zajednice-bitchamler.png"],
+]) {
+  if (!exists(ogFile)) {
+    failures.push(`Nedostaje dinamička OG slika: dist/${ogFile}.`)
+  } else if (exists(routeFile)) {
+    const html = fs.readFileSync(path.join(distDir, routeFile), "utf8")
+    if (!html.includes(`https://dvadesetjedan.com/${ogFile}`)) {
+      failures.push(`Ruta ${routeFile} ne referencira ${ogFile}.`)
+    }
+  }
+}
+
+if (exists("faq/index.html")) {
+  const faqHtml = fs.readFileSync(path.join(distDir, "faq/index.html"), "utf8")
+  if (!faqHtml.includes('"@type":"FAQPage"')) {
+    failures.push("faq/index.html ne sadrži FAQPage JSON-LD.")
+  }
+}
+
+if (exists("livestream/dvadesetjedan-livestream-2026-12-06/index.html")) {
+  const epHtml = fs.readFileSync(
+    path.join(distDir, "livestream/dvadesetjedan-livestream-2026-12-06/index.html"),
+    "utf8",
+  )
+  if (!epHtml.includes('"@type":"Clip"')) {
+    failures.push(
+      "Epizoda livestream/dvadesetjedan-livestream-2026-12-06/index.html ne sadrži Clip poglavlja u JSON-LD.",
+    )
+  }
+}
+
 if (failures.length) {
   console.error(failures.join("\n"))
   process.exit(1)

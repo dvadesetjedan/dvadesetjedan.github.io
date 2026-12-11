@@ -5,17 +5,18 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentType,
   type ReactNode,
 } from "react"
 
-import type { ArticleEntry } from "@/data/articles"
+import { loadArticleContent } from "@/data/articleContent/loaders"
+import { articleMetas } from "@/data/articlesIndex"
 import { cities } from "@/data/cities"
-import { publishedCommunityProjects } from "@/data/communityProjects"
-import { episodes } from "@/data/episodes"
 import { events } from "@/data/events"
 import { HomePage } from "@/pages/HomePage"
 import { LoadingPage } from "@/pages/LoadingPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
+import { RouteContext } from "@/lib/routeContext"
 import {
   cleanPathFromLegacyHash,
   parseRouteFromPath,
@@ -130,20 +131,38 @@ const CityPage = lazy(() =>
   })),
 )
 
-function App() {
+function resolveInitialRoute(): Route {
+  if (typeof window === "undefined") return { type: "home" }
+
+  const legacyPath = cleanPathFromLegacyHash(window.location.hash)
+  if (legacyPath) {
+    window.history.replaceState(null, "", legacyPath)
+    return parseRouteFromPath(legacyPath)
+  }
+
+  return parseRouteFromPath(window.location.pathname)
+}
+
+function App({
+  initialRoute,
+  initialPageComponent,
+  initialArticleContent,
+}: {
+  initialRoute?: Route
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialPageComponent?: ComponentType<any>
+  initialArticleContent?: string
+} = {}) {
   const navigationKind = useRef<"initial" | "push" | "pop">("initial")
-  const [route, setRoute] = useState<Route>(() => {
-    const legacyPath = cleanPathFromLegacyHash(window.location.hash)
-
-    if (legacyPath) {
-      window.history.replaceState(null, "", legacyPath)
-      return parseRouteFromPath(legacyPath)
-    }
-
-    return parseRouteFromPath(window.location.pathname)
-  })
-  const [articleEntries, setArticleEntries] = useState<ArticleEntry[] | null>(
-    null,
+  const [route, setRoute] = useState<Route>(
+    () => initialRoute ?? resolveInitialRoute(),
+  )
+  const [articleContents, setArticleContents] = useState<
+    Record<string, string>
+  >(() =>
+    initialRoute?.type === "article" && initialArticleContent !== undefined
+      ? { [initialRoute.slug]: initialArticleContent }
+      : {},
   )
 
   useEffect(() => {
@@ -255,29 +274,27 @@ function App() {
   }, [route])
 
   useEffect(() => {
-    if (
-      route.type !== "articles" &&
-      route.type !== "article" &&
-      route.type !== "beginners"
-    ) {
-      return
-    }
+    if (route.type !== "article") return
+    const { slug } = route
+    if (articleContents[slug] !== undefined) return
+    if (!articleMetas.some((entry) => entry.slug === slug)) return
 
-    if (articleEntries) return
-
-    import("@/data/articles").then((module) => {
-      setArticleEntries(module.articles)
+    let cancelled = false
+    loadArticleContent(slug).then((contentHtml) => {
+      if (cancelled || contentHtml === undefined) return
+      setArticleContents((prev) =>
+        prev[slug] !== undefined ? prev : { ...prev, [slug]: contentHtml },
+      )
     })
-  }, [articleEntries, route.type])
+
+    return () => {
+      cancelled = true
+    }
+  }, [articleContents, route])
 
   const selectedEvent = useMemo(() => {
     if (route.type !== "event") return undefined
     return events.find((event) => event.slug === route.slug)
-  }, [route])
-
-  const selectedEpisode = useMemo(() => {
-    if (route.type !== "livestreamEpisode") return undefined
-    return episodes.find((episode) => episode.slug === route.slug)
   }, [route])
 
   const selectedCity = useMemo(() => {
@@ -285,125 +302,144 @@ function App() {
     return cities.find((city) => city.slug === route.slug)
   }, [route])
 
-  const selectedCommunityProject = useMemo(() => {
-    if (route.type !== "communityProject") return undefined
-    return publishedCommunityProjects.find(
-      (project) => project.slug === route.slug,
-    )
+  const selectedArticleMeta = useMemo(() => {
+    if (route.type !== "article") return undefined
+    return articleMetas.find((article) => article.slug === route.slug)
   }, [route])
 
-  const selectedArticle = useMemo(() => {
-    if (!articleEntries || route.type !== "article") return undefined
-    return articleEntries.find((article) => article.slug === route.slug)
-  }, [articleEntries, route])
-
   let page: ReactNode
+  const usePreloadedComponent = Boolean(
+    initialPageComponent && initialRoute && route === initialRoute,
+  )
 
   switch (route.type) {
     case "home":
       page = <HomePage />
       break
-    case "about":
-      page = <AboutPage />
+    case "about": {
+      const Page = usePreloadedComponent ? initialPageComponent! : AboutPage
+      page = <Page />
       break
-    case "topics":
-      page = <TopicsPage />
+    }
+    case "topics": {
+      const Page = usePreloadedComponent ? initialPageComponent! : TopicsPage
+      page = <Page />
       break
-    case "faq":
-      page = <FaqPage />
+    }
+    case "faq": {
+      const Page = usePreloadedComponent ? initialPageComponent! : FaqPage
+      page = <Page />
       break
-    case "resources":
-      page = <ResourcesPage />
+    }
+    case "resources": {
+      const Page = usePreloadedComponent ? initialPageComponent! : ResourcesPage
+      page = <Page />
       break
-    case "safety":
-      page = <SafetyPage />
+    }
+    case "safety": {
+      const Page = usePreloadedComponent ? initialPageComponent! : SafetyPage
+      page = <Page />
       break
-    case "livestream":
-      page = <LivestreamPage />
+    }
+    case "livestream": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : LivestreamPage
+      page = <Page />
       break
-    case "livestreamEpisode":
-      page = selectedEpisode ? (
-        <LivestreamEpisodePage episode={selectedEpisode} />
-      ) : (
-        <NotFoundPage />
-      )
+    }
+    case "livestreamEpisode": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : LivestreamEpisodePage
+      page = <Page slug={route.slug} />
       break
-    case "articles":
-      page = articleEntries ? (
-        <ArticlesPage articles={articleEntries} />
-      ) : (
-        <LoadingPage
-          eyebrow="Članci"
-          message="Pripremamo statične članke i početni redoslijed za čitanje."
-          title="Učitavamo pisani signal."
-        />
-      )
+    }
+    case "articles": {
+      const Page = usePreloadedComponent ? initialPageComponent! : ArticlesPage
+      page = <Page articles={articleMetas} />
       break
-    case "article":
-      if (!articleEntries) {
-        page = (
+    }
+    case "article": {
+      if (!selectedArticleMeta) {
+        page = <NotFoundPage />
+        break
+      }
+
+      const contentHtml = articleContents[selectedArticleMeta.slug]
+      const Page = usePreloadedComponent ? initialPageComponent! : ArticlePage
+      page =
+        contentHtml !== undefined ? (
+          <Page
+            article={{ ...selectedArticleMeta, contentHtml }}
+            articles={articleMetas}
+          />
+        ) : (
           <LoadingPage
             eyebrow="Članci"
             message="Pripremamo odabrani članak."
             title="Učitavamo članak."
           />
         )
-        break
-      }
-
-      page = selectedArticle ? (
-        <ArticlePage article={selectedArticle} articles={articleEntries} />
-      ) : (
-        <NotFoundPage />
-      )
       break
-    case "beginners":
-      page = articleEntries ? (
-        <BeginnersPage articles={articleEntries} />
-      ) : (
-        <LoadingPage
-          eyebrow="Početnici"
-          message="Pripremamo početni put kroz najvažnije teme."
-          title="Učitavamo početni put."
-        />
-      )
+    }
+    case "beginners": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : BeginnersPage
+      page = <Page articles={articleMetas} />
       break
-    case "contribute":
-      page = <ContributePage />
+    }
+    case "contribute": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : ContributePage
+      page = <Page />
       break
-    case "community":
-      page = <CommunityPage />
+    }
+    case "community": {
+      const Page = usePreloadedComponent ? initialPageComponent! : CommunityPage
+      page = <Page />
       break
-    case "communityProjects":
-      page = <CommunityProjectsPage />
+    }
+    case "communityProjects": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : CommunityProjectsPage
+      page = <Page />
       break
-    case "communityProject":
-      page = selectedCommunityProject ? (
-        <CommunityProjectPage project={selectedCommunityProject} />
-      ) : (
-        <NotFoundPage />
-      )
+    }
+    case "communityProject": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : CommunityProjectPage
+      page = <Page slug={route.slug} />
       break
-    case "events":
-      page = <EventsPage cities={cities} events={events} />
+    }
+    case "events": {
+      const Page = usePreloadedComponent ? initialPageComponent! : EventsPage
+      page = <Page cities={cities} events={events} />
       break
-    case "event":
-      page = selectedEvent ? (
-        <EventPage event={selectedEvent} />
-      ) : (
-        <NotFoundPage />
-      )
+    }
+    case "event": {
+      const Page = usePreloadedComponent ? initialPageComponent! : EventPage
+      page = selectedEvent ? <Page event={selectedEvent} /> : <NotFoundPage />
       break
-    case "cities":
-      page = <CitiesPage cities={cities} events={events} />
+    }
+    case "cities": {
+      const Page = usePreloadedComponent ? initialPageComponent! : CitiesPage
+      page = <Page cities={cities} events={events} />
       break
-    case "city":
+    }
+    case "city": {
+      const Page = usePreloadedComponent ? initialPageComponent! : CityPage
       page = selectedCity ? (
-        <CityPage city={selectedCity} events={events} />
+        <Page city={selectedCity} events={events} />
       ) : (
         <NotFoundPage />
       )
       break
+    }
     case "notFound":
       page = <NotFoundPage />
       break
@@ -412,17 +448,25 @@ function App() {
   }
 
   return (
-    <Suspense
-      fallback={
-        <LoadingPage
-          eyebrow="DvadesetJedan"
-          message="Pripremamo traženu stranicu."
-          title="Učitavamo sadržaj."
-        />
-      }
-    >
-      {page}
-    </Suspense>
+    <RouteContext.Provider value={route}>
+      {route.type === "home" ||
+      route.type === "notFound" ||
+      usePreloadedComponent ? (
+        page
+      ) : (
+        <Suspense
+          fallback={
+            <LoadingPage
+              eyebrow="DvadesetJedan"
+              message="Pripremamo traženu stranicu."
+              title="Učitavamo sadržaj."
+            />
+          }
+        >
+          {page}
+        </Suspense>
+      )}
+    </RouteContext.Provider>
   )
 }
 

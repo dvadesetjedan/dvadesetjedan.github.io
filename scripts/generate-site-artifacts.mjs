@@ -1,11 +1,15 @@
 import fs from "node:fs"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
+import ts from "typescript"
 import { eventData } from "./load-event-data.mjs"
 import { writeEventCalendars } from "./event-calendars.mjs"
+import { generateOgImages } from "./generate-og-images.mjs"
 import { readSourceString } from "./read-source-string.mjs"
 
 const root = process.cwd()
 const distDir = path.join(root, "dist")
+const ssrEntryPath = path.join(root, "dist-ssr/entry-server.js")
 const siteUrl = "https://dvadesetjedan.com"
 const defaultImage = `${siteUrl}/social-preview.png`
 const organizationId = `${siteUrl}/#organization`
@@ -25,6 +29,8 @@ const organizationReference = {
   sameAs: [
     "https://www.youtube.com/@dvadesetjedan/streams",
     "https://t.me/+ud6ARwb7rX5lZjU0",
+    "https://x.com/dvadesetjedan21",
+    "https://www.meetup.com/dvadeset-jedan/",
     "https://github.com/dvadesetjedan/dvadesetjedan.github.io",
     "https://twentyone.world/",
   ],
@@ -33,8 +39,8 @@ const organizationReference = {
 const coreRoutes = [
   [
     "/",
-    "DvadesetJedan | Bitcoin Zajednica",
-    "Bitcoin signal za ljude koji govore našim jezicima: članci, livestream, događaji i zajednica bez tradinga, tokena i obećanja zarade.",
+    "DvadesetJedan | Bitcoin signal i druženja uživo",
+    "Bitcoin signal, otvorena zajednica i druženja uživo za ljude koji govore našim jezicima.",
   ],
   [
     "/o-projektu/",
@@ -295,10 +301,38 @@ function extractObjects(source, anchor) {
   return objects
 }
 
+function loadFaqItems() {
+  return extractObjects(
+    readSource("src/data/site.ts"),
+    "export const faqItems",
+  )
+    .map((objectSource) => {
+      const question = readString(objectSource, "question")
+      const answer = readString(objectSource, "answer")
+      return question && answer ? { question, answer } : null
+    })
+    .filter(Boolean)
+}
+
+function loadArticleContentHtml(slug) {
+  const filePath = path.join(root, `src/data/articleContent/${slug}.ts`)
+  if (!fs.existsSync(filePath)) return undefined
+  const source = fs.readFileSync(filePath, "utf8")
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
+    },
+  })
+  const mod = { exports: {} }
+  new Function("exports", "module", outputText)(mod.exports, mod)
+  return mod.exports.contentHtml
+}
+
 function loadArticles() {
   return extractObjects(
-    readSource("src/data/articles.ts"),
-    "export const articles",
+    readSource("src/data/articlesIndex.ts"),
+    "export const articleMetas",
   )
     .map((objectSource) => {
       const slug = readString(objectSource, "slug")
@@ -334,6 +368,7 @@ function loadArticles() {
             articleType,
             tags: [...new Set([...tags, ...topics])],
             categories,
+            contentHtml: loadArticleContentHtml(slug),
           }
         : null
     })
@@ -434,6 +469,10 @@ function loadEvents() {
     .filter(Boolean)
 }
 
+function timeToSeconds(time) {
+  return time.split(":").reduce((total, part) => total * 60 + Number(part), 0)
+}
+
 function loadEpisodes() {
   return extractObjects(
     readSource("src/data/episodes.ts"),
@@ -448,6 +487,23 @@ function loadEpisodes() {
       const videoId = youtubeVideoId(youtubeUrl)
       const uploadDate = normalizeDate(publishedAt)
       const canonical = `${siteUrl}/livestream/${slug}/`
+      const chapters = [
+        ...objectSource.matchAll(/time:\s*"([^"]+)"\s*,\s*title:\s*"([^"]+)"/g),
+      ].map((match) => ({
+        time: match[1],
+        title: match[2],
+      }))
+      const clips = chapters.map((chapter) => {
+        const startOffset = timeToSeconds(chapter.time)
+        const target = new URL(youtubeUrl)
+        target.searchParams.set("t", `${startOffset}s`)
+        return {
+          "@type": "Clip",
+          name: chapter.title,
+          startOffset,
+          url: target.href,
+        }
+      })
 
       return slug && title
         ? {
@@ -476,6 +532,7 @@ function loadEpisodes() {
                   url: canonical,
                   inLanguage: "hr",
                   publisher: { "@id": organizationId },
+                  hasPart: clips.length ? clips : undefined,
                   mainEntityOfPage: {
                     "@type": "WebPage",
                     "@id": canonical,
@@ -612,6 +669,23 @@ function routeJsonLd(route) {
         : undefined,
     })
   }
+  if (route.path === "/faq/") {
+    const faqItems = loadFaqItems()
+    if (faqItems.length) {
+      base.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqItems.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      })
+    }
+  }
   if (route.jsonLd) base.push(route.jsonLd)
   if (route.path !== "/") {
     const parts = route.path.split("/").filter(Boolean)
@@ -710,7 +784,7 @@ function renderHead(route, assetTags, fontPreloads) {
         ? "video.other"
         : "website"
   const imageDimensions =
-    image === defaultImage
+    image === defaultImage || route.hasOgDimensions
       ? `    <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />`
       : ""
@@ -739,8 +813,9 @@ function renderHead(route, assetTags, fontPreloads) {
     .join("\n    ")
 
   return `    <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" sizes="1920x1920" href="/bitcoin-favicon.png" />
-    <link rel="apple-touch-icon" href="/bitcoin-favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(route.title)}</title>
     <meta name="description" content="${escapeHtml(route.description)}" />
@@ -800,7 +875,7 @@ function renderNoscript(route) {
     </noscript>`
 }
 
-function renderHtml(template, route) {
+function renderHtml(template, route, renderRoute) {
   const renderedHead = template.replace(
     /<head>[\s\S]*?<\/head>/,
     `<head>\n${renderHead(
@@ -810,14 +885,20 @@ function renderHtml(template, route) {
     )}\n  </head>`,
   )
 
-  return renderedHead.replace(
+  const withNoscript = renderedHead.replace(
     /<noscript>[\s\S]*?<\/noscript>/,
     renderNoscript(route),
   )
+
+  const appHtml = renderRoute(route.path)
+  return withNoscript.replace(
+    /<div id="root"><\/div>/,
+    () => `<div id="root">${appHtml}</div>`,
+  )
 }
 
-function writeRoute(template, route) {
-  const html = renderHtml(template, route)
+function writeRoute(template, route, renderRoute) {
+  const html = renderHtml(template, route, renderRoute)
   const filePath =
     route.path === "/"
       ? path.join(distDir, "index.html")
@@ -887,7 +968,11 @@ function writeFeeds(routes) {
         <title>${escapeHtml(item.title)}</title>
         <link>${siteUrl}${item.path}</link>
         <guid>${siteUrl}${item.path}</guid>
-        <description>${escapeHtml(item.description)}</description>
+        <description>${escapeHtml(item.description)}</description>${
+          item.contentHtml
+            ? `\n        <content:encoded><![CDATA[${item.contentHtml.replace(/\]\]>/g, "]]]]><![CDATA[>")}]]></content:encoded>`
+            : ""
+        }
         <pubDate>${new Date(feedDate(item.date)).toUTCString()}</pubDate>
       </item>`,
     )
@@ -896,7 +981,7 @@ function writeFeeds(routes) {
   fs.writeFileSync(
     path.join(distDir, "rss.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>DvadesetJedan</title>
     <link>${siteUrl}/</link>
@@ -935,7 +1020,13 @@ if (!fs.existsSync(templatePath)) {
     "dist/index.html ne postoji. Pokreni Vite build prije generatora.",
   )
 }
+if (!fs.existsSync(ssrEntryPath)) {
+  throw new Error(
+    "dist-ssr/entry-server.js ne postoji. Pokreni Vite SSR build prije generatora.",
+  )
+}
 
+const { renderRoute } = await import(pathToFileURL(ssrEntryPath).href)
 const template = fs.readFileSync(templatePath, "utf8")
 const routes = [
   ...coreRoutes,
@@ -946,20 +1037,25 @@ const routes = [
   ...loadCommunityProjects(),
 ]
 const legacyRedirects = loadLegacyRedirects()
+const ogCount = await generateOgImages(distDir, routes)
 
-for (const route of routes) writeRoute(template, route)
+for (const route of routes) writeRoute(template, route, renderRoute)
 for (const redirect of legacyRedirects) writeLegacyRedirect(redirect)
 
 fs.writeFileSync(
   path.join(distDir, "404.html"),
-  renderHtml(template, {
-    path: "/404/",
-    title: "Stranica nije pronađena | DvadesetJedan",
-    description:
-      "Poveznica je možda promijenjena ili stranica više ne postoji.",
-    type: "page",
-    noindex: true,
-  }),
+  renderHtml(
+    template,
+    {
+      path: "/404/",
+      title: "Stranica nije pronađena | DvadesetJedan",
+      description:
+        "Poveznica je možda promijenjena ili stranica više ne postoji.",
+      type: "page",
+      noindex: true,
+    },
+    renderRoute,
+  ),
 )
 fs.writeFileSync(
   path.join(distDir, "robots.txt"),
@@ -970,5 +1066,5 @@ writeFeeds(routes)
 const calendarCount = writeEventCalendars(distDir)
 
 console.log(
-  `Generated ${routes.length} static routes, ${legacyRedirects.length} legacy redirects, ${calendarCount} event calendars, sitemap, RSS, JSON feed, robots and 404.`,
+  `Generated ${routes.length} static routes, ${ogCount} OG images, ${legacyRedirects.length} legacy redirects, ${calendarCount} event calendars, sitemap, RSS, JSON feed, robots and 404.`,
 )

@@ -1212,7 +1212,7 @@ export const episodes: EpisodeEntry[] = [
   },
   {
     slug: "dvadesetjedan-livestream-2026-07-19",
-    title: "BIP110, skrbništvo i Bitcoin standard | DvadesetJedan uživo #206",
+    title: "BIP110, skrbništvo i Bitcoin standard | DvadesetJedan Uživo #206",
     summary:
       "U ovom izdanju DvadesetJedan Uživo razgovaramo o dugoročnom tržišnom kontekstu, BIP110, skrbništvu, ekonomskim full nodeovima, ETF-ovima i drugim oblicima posredovanog izlaganja Bitcoinu te tehničkim mogućnostima poput Taproota i nasljeđivanja.",
     description:

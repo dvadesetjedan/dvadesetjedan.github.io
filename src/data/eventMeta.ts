@@ -8,7 +8,7 @@ export type EventMeta = {
 }
 
 export const eventMeta: EventMeta = {
-  lastManualCheck: "2026-06-25",
+  lastManualCheck: "2026-12-11",
   primarySourceName: "Telegram najave",
   primarySourceUrl: siteConfig.socials.meetupsTelegram,
   freshnessNote:

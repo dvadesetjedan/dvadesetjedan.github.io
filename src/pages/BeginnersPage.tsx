@@ -1,6 +1,6 @@
 import { ArrowUpRight, PlayCircle } from "lucide-react"
 
-import type { ArticleEntry } from "@/data/articles"
+import type { ArticleMeta } from "@/data/articlesIndex"
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
@@ -16,7 +16,7 @@ import { beginnerSafetyWarnings, onboardingSteps } from "@/data/onboarding"
 import { articleHref, formatArticleDate } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
-export function BeginnersPage({ articles }: { articles: ArticleEntry[] }) {
+export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
   usePageMeta(
     "Počni ovdje | DvadesetJedan",
     "Početni put za ljude koji žele razumjeti Bitcoin bez žurbe, hypea i početničkih sigurnosnih grešaka.",
@@ -24,7 +24,7 @@ export function BeginnersPage({ articles }: { articles: ArticleEntry[] }) {
 
   const beginnerLinks = readingOrder
     .map((item) => articles.find((article) => article.slug === item.slug))
-    .filter(Boolean) as ArticleEntry[]
+    .filter(Boolean) as ArticleMeta[]
 
   return (
     <Layout>

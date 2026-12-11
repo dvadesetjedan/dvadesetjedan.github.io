@@ -6,11 +6,8 @@ import { CardGrid } from "@/components/CardGrid"
 import { Layout } from "@/components/Layout"
 import { Section } from "@/components/Section"
 import { CONTRIBUTE_URL, media, principles } from "@/data/site"
-import { worldMapCountries } from "@/data/worldMapPaths"
 import { communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
-
-const dvadesetJedanRegionCountryCodes = new Set(["SI", "HR", "BA", "RS", "ME"])
 
 function WorldMapHeroGraphic() {
   return (
@@ -18,41 +15,15 @@ function WorldMapHeroGraphic() {
       aria-label="Stilizirana karta svijeta s DvadesetJedan regijom u narančastoj boji"
       className="mt-8 overflow-hidden rounded-[1.8rem] border border-border/70 bg-[#050505] shadow-soft"
     >
-      <svg
-        className="aspect-[1.9] min-h-[18rem] w-full"
-        role="img"
-        viewBox="0 0 1000 520"
-      >
-        <title>DvadesetJedan na TwentyOne.World karti</title>
-        <rect fill="#050505" height="520" width="1000" />
-        <g stroke="#151515" strokeLinejoin="round" strokeWidth="0.7">
-          {worldMapCountries.map((country, index) => {
-            const isRegionCountry = dvadesetJedanRegionCountryCodes.has(
-              country.code,
-            )
-
-            return (
-              <path
-                d={country.d}
-                fill={isRegionCountry ? "#f7931a" : "#303030"}
-                fillOpacity={isRegionCountry ? 0.95 : 0.96}
-                key={`${country.code}-${country.name}-${index}`}
-                vectorEffect="non-scaling-stroke"
-              />
-            )
-          })}
-        </g>
-        <circle
-          cx="552"
-          cy="146"
-          fill="none"
-          r="18"
-          stroke="#f7931a"
-          strokeOpacity="0.42"
-          strokeWidth="2"
-        />
-        <circle cx="552" cy="146" fill="#fff6e8" r="4.5" />
-      </svg>
+      <img
+        alt="DvadesetJedan na TwentyOne.World karti"
+        className="aspect-[1.9] min-h-[18rem] w-full object-cover"
+        decoding="async"
+        height={520}
+        loading="lazy"
+        src="/images/twentyone-world-map.svg"
+        width={1000}
+      />
       <figcaption className="sr-only">
         Karta svijeta prikazuje DvadesetJedan regiju kao narančasti dio otvorene
         twentyone.world mreže.

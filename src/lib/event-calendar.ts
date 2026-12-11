@@ -33,7 +33,7 @@ function foldLine(value: string) {
   return lines.join("\r\n")
 }
 
-export function makeIcsContent(event: ScheduledEventEntry, now = new Date()) {
+function buildVeventLines(event: ScheduledEventEntry, now: Date) {
   const toUtcStamp = (value: string | Date) =>
     new Date(value)
       .toISOString()
@@ -44,27 +44,52 @@ export function makeIcsContent(event: ScheduledEventEntry, now = new Date()) {
     ? `${event.slug}-${event.start.slice(0, 10)}`
     : event.slug
 
+  return [
+    "BEGIN:VEVENT",
+    `UID:${uid}@dvadesetjedan.com`,
+    `DTSTAMP:${toUtcStamp(now)}`,
+    event.allDay
+      ? `DTSTART;VALUE=DATE:${toAllDayStamp(event.start)}`
+      : `DTSTART:${toUtcStamp(event.start)}`,
+    event.allDay
+      ? `DTEND;VALUE=DATE:${toAllDayStamp(event.end)}`
+      : `DTEND:${toUtcStamp(event.end)}`,
+    `SUMMARY:${escapeText(event.title)}`,
+    `DESCRIPTION:${escapeText(event.description.join("\n\n"))}`,
+    `LOCATION:${escapeText([event.venue, event.address, event.city, event.country].filter(Boolean).join(", "))}`,
+    `URL:https://dvadesetjedan.com/dogadaji/${event.slug}/`,
+    ...(event.status === "cancelled" ? ["STATUS:CANCELLED"] : []),
+    "END:VEVENT",
+  ]
+}
+
+export function makeIcsContent(event: ScheduledEventEntry, now = new Date()) {
   return (
     [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
       "PRODID:-//DvadesetJedan//Events//HR",
       "CALSCALE:GREGORIAN",
-      "BEGIN:VEVENT",
-      `UID:${uid}@dvadesetjedan.com`,
-      `DTSTAMP:${toUtcStamp(now)}`,
-      event.allDay
-        ? `DTSTART;VALUE=DATE:${toAllDayStamp(event.start)}`
-        : `DTSTART:${toUtcStamp(event.start)}`,
-      event.allDay
-        ? `DTEND;VALUE=DATE:${toAllDayStamp(event.end)}`
-        : `DTEND:${toUtcStamp(event.end)}`,
-      `SUMMARY:${escapeText(event.title)}`,
-      `DESCRIPTION:${escapeText(event.description.join("\n\n"))}`,
-      `LOCATION:${escapeText([event.venue, event.address, event.city, event.country].filter(Boolean).join(", "))}`,
-      `URL:https://dvadesetjedan.com/dogadaji/${event.slug}/`,
-      ...(event.status === "cancelled" ? ["STATUS:CANCELLED"] : []),
-      "END:VEVENT",
+      ...buildVeventLines(event, now),
+      "END:VCALENDAR",
+    ]
+      .map(foldLine)
+      .join("\r\n") + "\r\n"
+  )
+}
+
+export function makeGlobalIcsContent(
+  events: ScheduledEventEntry[],
+  now = new Date(),
+) {
+  return (
+    [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//DvadesetJedan//Events//HR",
+      "CALSCALE:GREGORIAN",
+      `X-WR-CALNAME:${escapeText("DvadesetJedan Bitcoin događaji")}`,
+      ...events.flatMap((event) => buildVeventLines(event, now)),
       "END:VCALENDAR",
     ]
       .map(foldLine)

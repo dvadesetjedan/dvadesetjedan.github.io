@@ -1,4 +1,4 @@
-import type { ArticleEntry } from "@/data/articles"
+import type { ArticleMeta } from "@/data/articlesIndex"
 import {
   isArchiveEvent,
   type EventEntry,
@@ -36,11 +36,34 @@ export function communityProjectHref(slug: string) {
   return `${COMMUNITY_PROJECTS_URL}${slug}/`
 }
 
+function datePartsInBelgrade(value: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Belgrade",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(value)
+
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value)
+
+  return {
+    year: getPart("year"),
+    month: getPart("month"),
+    day: getPart("day"),
+  }
+}
+
 function numericDate(value: Date) {
-  return `${value.getDate()}. ${value.getMonth() + 1}. ${value.getFullYear()}.`
+  const { day, month, year } = datePartsInBelgrade(value)
+  return `${day}. ${month}. ${year}.`
 }
 
 export function formatArticleDate(value: string) {
+  const legacyMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (legacyMatch) {
+    return `${Number(legacyMatch[3])}. ${Number(legacyMatch[2])}. ${legacyMatch[1]}.`
+  }
   return numericDate(new Date(value))
 }
 
@@ -52,6 +75,11 @@ export function formatEpisodeDate(value: string) {
   return numericDate(new Date(value))
 }
 
+function belgradeDateKey(value: Date) {
+  const { year, month, day } = datePartsInBelgrade(value)
+  return `${year}-${month}-${day}`
+}
+
 export function formatEventDate(event: EventEntry) {
   if (isArchiveEvent(event)) return event.dateLabel
   if (event.displayDate) return event.displayDate
@@ -59,9 +87,10 @@ export function formatEventDate(event: EventEntry) {
   const start = new Date(event.start)
   const end = new Date(event.end)
 
-  const sameDay = start.toDateString() === end.toDateString()
+  const sameDay = belgradeDateKey(start) === belgradeDateKey(end)
   const dateFormatter = { format: numericDate }
   const timeFormatter = new Intl.DateTimeFormat("hr-HR", {
+    timeZone: "Europe/Belgrade",
     hour: "2-digit",
     minute: "2-digit",
   })
@@ -79,9 +108,10 @@ export function formatEventTimeRange(event: EventEntry) {
 
   const start = new Date(event.start)
   const end = new Date(event.end)
-  const sameDay = start.toDateString() === end.toDateString()
+  const sameDay = belgradeDateKey(start) === belgradeDateKey(end)
   const dateFormatter = { format: numericDate }
   const timeFormatter = new Intl.DateTimeFormat("hr-HR", {
+    timeZone: "Europe/Belgrade",
     hour: "2-digit",
     minute: "2-digit",
   })
@@ -97,7 +127,7 @@ export function getArticleCuration(slug: string) {
   return articleCurations.find((item) => item.slug === slug)
 }
 
-export function sortArticles(entries: ArticleEntry[]) {
+export function sortArticles<T extends ArticleMeta>(entries: T[]) {
   return [...entries].sort((left, right) => {
     const leftOrder = getArticleCuration(left.slug)?.order ?? 999
     const rightOrder = getArticleCuration(right.slug)?.order ?? 999
@@ -107,11 +137,15 @@ export function sortArticles(entries: ArticleEntry[]) {
   })
 }
 
-export function isTranslatedArticle(article: ArticleEntry) {
+export function isTranslatedArticle(article: ArticleMeta) {
   return (
-    article.categories.some(
-      (category) => category.toLowerCase() === "prevodi",
-    ) || article.tags.some((tag) => tag.toLowerCase() === "prevod")
+    article.type === "translation" ||
+    article.categories.some((category) =>
+      ["prevodi", "prijevodi"].includes(category.toLowerCase()),
+    ) ||
+    article.tags.some((tag) =>
+      ["prevod", "prijevod"].includes(tag.toLowerCase()),
+    )
   )
 }
 

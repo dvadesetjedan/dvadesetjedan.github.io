@@ -22,7 +22,7 @@ export const cities: CityEntry[] = [
   {
     slug: "beograd",
     name: "Beograd",
-    country: "Serbia",
+    country: "Srbija",
     summary:
       "Beograd ima javno najavljene Bitcoin-only susrete kroz DvadesetJedan Meetup arhivu. Za aktualnu koordinaciju koristi službene najave i Telegram zajednicu.",
     status: "active",
@@ -49,7 +49,7 @@ export const cities: CityEntry[] = [
   {
     slug: "split",
     name: "Split",
-    country: "Croatia",
+    country: "Hrvatska",
     region: "Dalmacija",
     summary:
       "Split je vezan uz javno najavljeni Villa BTC 2026 događaj. Stranica služi kao ulaz u postojeće događaje i regionalnu zajednicu, bez izmišljanja lokalnih voditelja.",
@@ -67,7 +67,7 @@ export const cities: CityEntry[] = [
   {
     slug: "rab",
     name: "Rab",
-    country: "Croatia",
+    country: "Hrvatska",
     summary:
       "Rab je dio arhive javno najavljenih DvadesetJedan druženja. Buduće najave ovise o zajednici i službenim kanalima.",
     status: "archive",
@@ -85,16 +85,23 @@ export const cities: CityEntry[] = [
   {
     slug: "kraljevica",
     name: "Kraljevica",
-    country: "Croatia",
+    country: "Hrvatska",
     region: "Kvarner",
     summary:
       "Kraljevica je dio fotografski dokumentirane arhive Bitcoin druženja iz 2024. Buduće najave ovise o zajednici i službenim kanalima.",
     status: "archive",
+    image: {
+      src: "/images/events/kraljevica meetup august 2024.jpeg",
+      alt: "DvadesetJedan Bitcoin druženje u Kraljevici",
+      credit: "DvadesetJedan arhiva",
+      sourceUrl: "/dogadaji/kraljevica-meetup-kolovoz-2024/",
+      license: "Arhiva zajednice",
+    },
   },
   {
     slug: "zagreb",
     name: "Zagreb",
-    country: "Croatia",
+    country: "Hrvatska",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -110,7 +117,7 @@ export const cities: CityEntry[] = [
   {
     slug: "ljubljana",
     name: "Ljubljana",
-    country: "Slovenia",
+    country: "Slovenija",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -126,7 +133,7 @@ export const cities: CityEntry[] = [
   {
     slug: "sarajevo",
     name: "Sarajevo",
-    country: "Bosnia and Herzegovina",
+    country: "Bosna i Hercegovina",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -142,7 +149,7 @@ export const cities: CityEntry[] = [
   {
     slug: "novi-sad",
     name: "Novi Sad",
-    country: "Serbia",
+    country: "Srbija",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -158,7 +165,7 @@ export const cities: CityEntry[] = [
   {
     slug: "podgorica",
     name: "Podgorica",
-    country: "Montenegro",
+    country: "Crna Gora",
     summary:
       "Podgorica je dio fotografski dokumentirane arhive regionalnih Bitcoin događaja iz 2024. Buduće najave ovise o zajednici i službenim kanalima.",
     status: "archive",
@@ -174,7 +181,7 @@ export const cities: CityEntry[] = [
   {
     slug: "rijeka",
     name: "Rijeka",
-    country: "Croatia",
+    country: "Hrvatska",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -190,7 +197,7 @@ export const cities: CityEntry[] = [
   {
     slug: "banja-luka",
     name: "Banja Luka",
-    country: "Bosnia and Herzegovina",
+    country: "Bosna i Hercegovina",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -206,7 +213,7 @@ export const cities: CityEntry[] = [
   {
     slug: "maribor",
     name: "Maribor",
-    country: "Slovenia",
+    country: "Slovenija",
     summary:
       "Maribor je dio fotografski dokumentirane arhive regionalnih Bitcoin događaja iz 2024. Buduće najave ovise o zajednici i službenim kanalima.",
     status: "archive",
@@ -222,7 +229,7 @@ export const cities: CityEntry[] = [
   {
     slug: "osijek",
     name: "Osijek",
-    country: "Croatia",
+    country: "Hrvatska",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -238,7 +245,7 @@ export const cities: CityEntry[] = [
   {
     slug: "zadar",
     name: "Zadar",
-    country: "Croatia",
+    country: "Hrvatska",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -253,7 +260,7 @@ export const cities: CityEntry[] = [
   {
     slug: "mostar",
     name: "Mostar",
-    country: "Bosnia and Herzegovina",
+    country: "Bosna i Hercegovina",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -269,7 +276,7 @@ export const cities: CityEntry[] = [
   {
     slug: "tuzla",
     name: "Tuzla",
-    country: "Bosnia and Herzegovina",
+    country: "Bosna i Hercegovina",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",
@@ -285,7 +292,7 @@ export const cities: CityEntry[] = [
   {
     slug: "nis",
     name: "Niš",
-    country: "Serbia",
+    country: "Srbija",
     summary:
       "Niš ima fotografski dokumentiran Bitcoin susret, ali godina održavanja još treba ljudsku potvrdu. Buduće najave ovise o zajednici i službenim kanalima.",
     status: "archive",
@@ -301,7 +308,7 @@ export const cities: CityEntry[] = [
   {
     slug: "kragujevac",
     name: "Kragujevac",
-    country: "Serbia",
+    country: "Srbija",
     summary:
       "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
     status: "emerging",

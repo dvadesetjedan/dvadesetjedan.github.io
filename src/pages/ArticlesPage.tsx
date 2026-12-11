@@ -1,6 +1,6 @@
 import { ArrowUpRight, Send } from "lucide-react"
 
-import type { ArticleEntry } from "@/data/articles"
+import type { ArticleMeta } from "@/data/articlesIndex"
 import { BEGINNERS_URL, articleCategories, readingOrder } from "@/data/site"
 import { articleHref, communityHref, sortArticles } from "@/lib/content"
 import { ActionButton } from "@/components/ActionButton"
@@ -9,7 +9,7 @@ import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { usePageMeta } from "@/lib/usePageMeta"
 
-export function ArticlesPage({ articles }: { articles: ArticleEntry[] }) {
+export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
   usePageMeta(
     "Članci | DvadesetJedan",
     "Pisani Bitcoin signal DvadesetJedan zajednice: početni redoslijed čitanja, tematski putokazi i arhiva tekstova.",
@@ -22,12 +22,12 @@ export function ArticlesPage({ articles }: { articles: ArticleEntry[] }) {
     ...new Set([
       ...topics,
       ...tags,
-      "original",
-      "translation",
-      "guide",
-      "beginner",
-      "intermediate",
-      "advanced",
+      "Izvorni tekst",
+      "Prijevod",
+      "Vodič",
+      "Za početnike",
+      "Srednja razina",
+      "Napredno",
     ]),
   ]
 
@@ -120,7 +120,7 @@ export function ArticlesPage({ articles }: { articles: ArticleEntry[] }) {
                     {article ? (
                       <div>
                         <a
-                          className="font-medium text-foreground hover:text-primary-strong"
+                          className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-primary-strong"
                           href={articleHref(article.slug)}
                         >
                           {item.label}

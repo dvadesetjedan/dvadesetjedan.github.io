@@ -86,9 +86,12 @@ const legacyArticleImageAlts: Record<string, string> = {
     "Kupci uz gotovo potpuno prazne police u trgovini, ilustracija nestašice tijekom hiperinflacije.",
   "/images/content/blog/bullishcase/1*HsB1VOYAf1MUvPyuf13b9g.webp":
     "Povijesna linija cijene zlata od 1968. do 2011., s vrhuncem oko 1980. i snažnim rastom nakon 2001.",
-  "/images/content/blog/bullishcase/1*bSHwkeSS0akMdp563SeZWw.webp": "",
-  "/images/content/blog/bullishcase/1*tCCCuRLl5IZcamvdaNWV4Q.webp": "",
-  "/images/content/blog/bullishcase/1*Wpt9pCznLfQP9KoWzv9vGA.webp": "",
+  "/images/content/blog/bullishcase/1*bSHwkeSS0akMdp563SeZWw.webp":
+    "Šumski put koji se račva u dva smjera kao ilustracija forka mreže.",
+  "/images/content/blog/bullishcase/1*tCCCuRLl5IZcamvdaNWV4Q.webp":
+    "Fizičke kovanice Bitcoina i raznih altcoina poredane na drvenoj podlozi.",
+  "/images/content/blog/bullishcase/1*Wpt9pCznLfQP9KoWzv9vGA.webp":
+    "Povijesna karta drevnih trgovačkih puteva između Europe, Bliskog istoka i Azije.",
   "/images/content/blog/bullishcase/monetarnapremija-razlicita-dobra.webp":
     "Stupčasti graf: industrijska potražnja prevladava kod srebra, monetarna kod zlata, a Bitcoin ima isključivo monetarnu premiju.",
   "/images/content/blog/bullishcase/povjerenjevriijemebitcoin.webp":
@@ -97,7 +100,8 @@ const legacyArticleImageAlts: Record<string, string> = {
     "Gartnerov ciklus vidljivosti: tehnološki okidač, vrhunac napuhanih očekivanja, dolina razočaranja, uspon prosvjetljenja i plato produktivnosti.",
   "/images/content/blog/bullishcase/vrijeme-penetracija-trzista.webp":
     "S-krivulja prihvaćanja kroz vrijeme, od ranih entuzijasta i rane većine do kasne većine i najsporijih korisnika.",
-  "/images/content/blog/bullishcase/1*77EFO1Wmx6uHOmbL5aHFiA.gif": "",
+  "/images/content/blog/bullishcase/1*77EFO1Wmx6uHOmbL5aHFiA.gif":
+    "Animirana ilustracija uz odjeljak o čestim pogrešnim shvaćanjima Bitcoina.",
   "/images/content/blog/niko-ne-moze-zabraniti-btc/FUD-kockica.webp":
     "Usporedba crnih Bitcoin kockica s pozitivnim porukama i sivih FUD kockica s uobičajenim prigovorima Bitcoinu.",
   "/images/content/blog/niko-ne-moze-zabraniti-btc/centralizovan-decentralizovan-monetarni-sistem.webp":

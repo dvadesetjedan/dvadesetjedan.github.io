@@ -24,19 +24,6 @@ const photoWallClasses = [
   "md:col-span-4",
 ] as const
 
-function shuffleItems<T>(items: readonly T[]) {
-  const shuffled = [...items]
-
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1))
-    const currentItem = shuffled[index]
-    shuffled[index] = shuffled[randomIndex]
-    shuffled[randomIndex] = currentItem
-  }
-
-  return shuffled
-}
-
 function createCommunitySlideshow(): GalleryPhoto[] {
   const photosByEvent = new Map<string, GalleryPhoto[]>()
 
@@ -47,13 +34,13 @@ function createCommunitySlideshow(): GalleryPhoto[] {
     photosByEvent.set(photo.eventSlug, eventPhotos)
   })
 
-  const leadPhotos = shuffleItems([...photosByEvent.values()])
+  const leadPhotos = [...photosByEvent.values()]
     .slice(0, photoWallClasses.length)
-    .map((photos) => shuffleItems(photos)[0])
+    .map((photos) => photos[0])
     .filter((photo): photo is GalleryPhoto => Boolean(photo))
   const leadSources = new Set(leadPhotos.map((photo) => photo.src))
-  const remainingPhotos = shuffleItems(
-    communityArchivePhotos.filter((photo) => !leadSources.has(photo.src)),
+  const remainingPhotos = communityArchivePhotos.filter(
+    (photo) => !leadSources.has(photo.src),
   )
 
   return [...leadPhotos, ...remainingPhotos]

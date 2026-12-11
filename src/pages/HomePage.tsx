@@ -10,7 +10,7 @@ import { Section } from "@/components/Section"
 import { TelegramIcon } from "@/components/Icons"
 import { TwentyOneWorldNetwork } from "@/components/TwentyOneWorldNetwork"
 import { cities } from "@/data/cities"
-import { episodes } from "@/data/episodes"
+import { latestEpisode } from "@/data/latestEpisode"
 import {
   eventSortTime,
   getEventStatus,
@@ -123,7 +123,6 @@ export function HomePage() {
   )
 
   const now = new Date()
-  const latestEpisode = episodes[0]
   const latestEpisodeThumbs = youtubeThumbnailUrls(latestEpisode?.youtubeUrl)
   const upcomingEvents = events
     .filter(isScheduledEvent)

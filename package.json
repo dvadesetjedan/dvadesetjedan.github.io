@@ -7,7 +7,7 @@
     "dev": "vite",
     "generate:artifacts": "node scripts/generate-site-artifacts.mjs",
     "generate:community-images": "node scripts/generate-community-images.mjs",
-    "build": "tsc -b && vite build && npm run generate:artifacts",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && npm run generate:artifacts && node -e \"import('node:fs').then(fs => fs.rmSync('dist-ssr', { recursive: true, force: true }))\"",
     "lint": "eslint .",
     "check:routes": "node scripts/check-routes.mjs",
     "check:content": "node scripts/check-content.mjs",

@@ -127,14 +127,14 @@ export function EventPage({ event }: { event: EventEntry }) {
                   </span>
                 </span>
                 <span className="absolute bottom-5 left-5 text-sm font-semibold text-white sm:bottom-7 sm:left-8 sm:text-base">
-                  Villa BTC 2026 · aftermovie
+                  {event.videoLabel ?? `${event.title} · video zapis`}
                 </span>
               </a>
             ) : (
               <SafeImage
                 alt={`${event.title} — ${location}`}
-                className="h-[22rem] w-full object-cover sm:h-[28rem]"
-                fallbackClassName="h-[22rem] w-full object-cover sm:h-[28rem]"
+                className={`h-[22rem] w-full object-cover sm:h-[28rem] ${event.coverObjectPosition ?? "object-center"}`}
+                fallbackClassName={`h-[22rem] w-full object-cover sm:h-[28rem] ${event.coverObjectPosition ?? "object-center"}`}
                 fetchPriority="high"
                 height={1000}
                 loading="eager"

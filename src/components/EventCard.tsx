@@ -29,15 +29,15 @@ export function EventCard({ event }: { event: EventEntry }) {
       <div className="relative">
         <SafeImage
           alt={`${event.title} — ${locationLabel ?? event.city}`}
-          className="h-60 w-full object-cover"
-          fallbackClassName="h-60 w-full object-cover"
+          className={`h-60 w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
+          fallbackClassName={`h-60 w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
           sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
           src={coverImage}
         />
         {youtubeId ? (
           <span className="absolute bottom-4 right-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
             <PlayCircle className="size-3.5" />
-            Aftermovie · 2:03
+            {event.videoLabel ? "Aftermovie" : "Video zapis"}
           </span>
         ) : gallery?.photos.length ? (
           <span className="absolute bottom-4 right-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">

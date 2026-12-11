@@ -3,6 +3,7 @@ import { siteConfig } from "@/data/siteConfig"
 export const YOUTUBE_URL = siteConfig.socials.youtube
 export const COMMUNITY_URL = siteConfig.socials.telegram
 export const MEETUPS_TELEGRAM_URL = siteConfig.socials.meetupsTelegram
+export const X_URL = siteConfig.socials.x
 export const ABOUT_URL = "/o-projektu/"
 export const TOPICS_URL = "/teme/"
 export const FAQ_URL = "/faq/"
@@ -420,6 +421,7 @@ export const footerLinks = [
   { label: "Resursi", href: RESOURCES_URL, external: false },
   { label: "Livestream", href: LIVESTREAM_URL, external: false },
   { label: "YouTube kanal", href: YOUTUBE_URL, external: true },
+  { label: "X (Twitter)", href: X_URL, external: true },
   { label: "Događaji", href: EVENTS_URL, external: false },
   { label: "Gradovi", href: CITIES_URL, external: false },
   { label: "Zajednica", href: COMMUNITY_PAGE_URL, external: false },

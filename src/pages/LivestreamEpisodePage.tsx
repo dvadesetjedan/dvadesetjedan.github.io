@@ -1,6 +1,7 @@
 import { ArrowUpRight, PlayCircle } from "lucide-react"
 
-import type { EpisodeEntry } from "@/data/episodes"
+import { episodes, type EpisodeEntry } from "@/data/episodes"
+import { articleMetas } from "@/data/articlesIndex"
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
@@ -8,6 +9,7 @@ import { events } from "@/data/events"
 import { CONTRIBUTE_URL, LIVESTREAM_URL } from "@/data/site"
 import { articleHref, eventHref, formatEpisodeDate } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
+import { NotFoundPage } from "@/pages/NotFoundPage"
 
 function youtubeEmbedUrl(url: string) {
   const match = url.match(/(?:live\/|v=)([A-Za-z0-9_-]+)/)
@@ -57,7 +59,24 @@ function DescriptionText({ text }: { text: string }) {
   )
 }
 
-export function LivestreamEpisodePage({ episode }: { episode: EpisodeEntry }) {
+export function LivestreamEpisodePage({
+  episode: providedEpisode,
+  slug,
+}: {
+  episode?: EpisodeEntry
+  slug?: string
+}) {
+  const episode =
+    providedEpisode ?? episodes.find((entry) => entry.slug === slug)
+
+  if (!episode) {
+    return <NotFoundPage />
+  }
+
+  return <LivestreamEpisodeView episode={episode} />
+}
+
+function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
   usePageMeta(`${episode.title} | DvadesetJedan`, episode.summary)
 
   const embedUrl = youtubeEmbedUrl(episode.youtubeUrl)
@@ -287,15 +306,21 @@ export function LivestreamEpisodePage({ episode }: { episode: EpisodeEntry }) {
                 Povezani članci
               </h2>
               <div className="mt-4 flex flex-wrap gap-3">
-                {episode.relatedArticleSlugs.map((slug) => (
-                  <a
-                    className="rounded-full border border-border/80 px-4 py-2 text-sm font-medium text-foreground hover:border-primary/40"
-                    href={articleHref(slug)}
-                    key={slug}
-                  >
-                    {slug}
-                  </a>
-                ))}
+                {episode.relatedArticleSlugs.map((slug) => {
+                  const article = articleMetas.find(
+                    (entry) => entry.slug === slug,
+                  )
+
+                  return (
+                    <a
+                      className="inline-flex min-h-11 items-center rounded-full border border-border/80 px-4 py-2 text-sm font-medium text-foreground hover:border-primary/40"
+                      href={articleHref(slug)}
+                      key={slug}
+                    >
+                      {article?.title ?? slug}
+                    </a>
+                  )
+                })}
               </div>
             </section>
           ) : null}

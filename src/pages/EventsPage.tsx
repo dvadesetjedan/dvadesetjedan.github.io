@@ -1,4 +1,4 @@
-import { ArrowUpRight, Send } from "lucide-react"
+import { ArrowUpRight, CalendarDays, Send } from "lucide-react"
 import { useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -10,7 +10,7 @@ import type { CityEntry } from "@/data/cities"
 import { eventMeta } from "@/data/eventMeta"
 import { eventSortTime, getEventStatus, type EventEntry } from "@/data/events"
 import { CONTRIBUTE_URL } from "@/data/site"
-import { communityHref } from "@/lib/content"
+import { communityHref, formatEpisodeDate } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 const eventSteps = [
@@ -103,20 +103,29 @@ export function EventsPage({
           <p className="text-sm leading-7 text-muted-foreground">
             {eventMeta.freshnessNote}
           </p>
-          <div className="mt-4 flex flex-wrap gap-3 text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
             <a
-              className="font-medium text-foreground hover:text-primary-strong"
+              className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-primary-strong"
               href={eventMeta.primarySourceUrl}
               rel="noopener noreferrer"
               target="_blank"
             >
               Službeni izvor: {eventMeta.primarySourceName}
             </a>
-            {"lastManualCheck" in eventMeta ? (
-              <span className="text-muted-foreground">
-                Zadnje ručno ažuriranje: {eventMeta.lastManualCheck}
+            {"lastManualCheck" in eventMeta && eventMeta.lastManualCheck ? (
+              <span className="text-muted-foreground tabular-nums">
+                Zadnje ručno ažuriranje:{" "}
+                {formatEpisodeDate(eventMeta.lastManualCheck)}
               </span>
             ) : null}
+            <a
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/80 bg-background px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary-strong"
+              href="/calendars/dvadesetjedan-svi-dogadaji.ics"
+              type="text/calendar"
+            >
+              <CalendarDays className="size-3.5" />
+              Pretplati se na kalendar (ICS)
+            </a>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <button

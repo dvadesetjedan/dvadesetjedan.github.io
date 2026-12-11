@@ -1,4 +1,4 @@
-import type { ArticleEntry } from "@/data/articles"
+import type { ArticleMeta } from "@/data/articlesIndex"
 import {
   articleHref,
   formatArticleDate,
@@ -7,7 +7,7 @@ import {
 } from "@/lib/content"
 import { ArrowUpRight } from "lucide-react"
 
-export function ArticleCard({ article }: { article: ArticleEntry }) {
+export function ArticleCard({ article }: { article: ArticleMeta }) {
   const curation = getArticleCuration(article.slug)
 
   return (

@@ -1,39 +1,5 @@
 import { ArrowUpRight, MapPin } from "lucide-react"
 
-import { worldMapCountries } from "@/data/worldMapPaths"
-
-const localRegionCodes = new Set(["SI", "HR", "BA", "RS", "ME"])
-
-const visibleNetworkCodes = new Set([
-  "PT",
-  "BE",
-  "NL",
-  "DE",
-  "CH",
-  "AT",
-  "CZ",
-  "SK",
-  "PL",
-  "HU",
-  "IT",
-  "MK",
-  "AL",
-  "GR",
-  "TR",
-  "CR",
-  "SR",
-])
-
-const visibleNetworkNames = new Set(["France", "Kosovo"])
-
-function isVisibleNetworkCountry(code: string, name: string) {
-  return (
-    localRegionCodes.has(code) ||
-    visibleNetworkCodes.has(code) ||
-    visibleNetworkNames.has(name)
-  )
-}
-
 export function TwentyOneWorldNetwork({ href }: { href: string }) {
   return (
     <div className="overflow-hidden rounded-[2rem] bg-[#050505] text-[#fff8ee] shadow-[var(--shadow-border)]">
@@ -67,52 +33,15 @@ export function TwentyOneWorldNetwork({ href }: { href: string }) {
         className="relative mt-2 overflow-hidden"
         aria-labelledby="world-map-caption"
       >
-        <svg
-          className="aspect-[1.9] min-h-[17rem] w-full"
-          role="img"
-          viewBox="0 0 1000 520"
-        >
-          <title>DvadesetJedan kao lokalni čvor mreže TwentyOne.World</title>
-          <defs>
-            <radialGradient id="network-pulse" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f7931a" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#f7931a" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect fill="#050505" height="520" width="1000" />
-          <g
-            stroke="#171717"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="0.85"
-          >
-            {worldMapCountries.map((country, index) => {
-              const isLocal = localRegionCodes.has(country.code)
-              const isNetwork = isVisibleNetworkCountry(
-                country.code,
-                country.name,
-              )
-
-              return (
-                <path
-                  d={country.d}
-                  fill={isLocal ? "#f7931a" : isNetwork ? "#c96b10" : "#343434"}
-                  key={`${country.code}-${country.name}-${index}`}
-                  vectorEffect="non-scaling-stroke"
-                />
-              )
-            })}
-          </g>
-          <circle cx="552" cy="146" fill="url(#network-pulse)" r="42" />
-          <circle
-            cx="552"
-            cy="146"
-            fill="#fff8ee"
-            r="5.5"
-            stroke="#050505"
-            strokeWidth="2.5"
-          />
-        </svg>
+        <img
+          alt="DvadesetJedan kao lokalni čvor mreže TwentyOne.World"
+          className="aspect-[1.9] min-h-[17rem] w-full object-cover"
+          decoding="async"
+          height={520}
+          loading="lazy"
+          src="/images/twentyone-world-map.svg"
+          width={1000}
+        />
 
         <figcaption
           className="absolute bottom-5 left-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-white sm:bottom-7 sm:left-8"

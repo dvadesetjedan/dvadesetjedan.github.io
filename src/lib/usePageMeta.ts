@@ -70,6 +70,20 @@ function currentCanonicalUrl(pathname: string) {
   return absoluteUrl(normalizedPath)
 }
 
+function defaultOgImageForPath(pathname: string) {
+  const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`
+  if (
+    normalized === "/" ||
+    /^\/dogadaji\/[^/]+\/$/.test(normalized) ||
+    /^\/livestream\/[^/]+\/$/.test(normalized)
+  ) {
+    return siteConfig.defaultOgImage
+  }
+
+  const key = normalized.replace(/^\/|\/$/g, "").replace(/\//g, "-")
+  return key ? `/og/${key}.png` : siteConfig.defaultOgImage
+}
+
 export function usePageMeta(
   title: string,
   description?: string,
@@ -85,7 +99,7 @@ export function usePageMeta(
     const metaTitle = options.ogTitle ?? title
     const metaDescription =
       options.ogDescription ?? description ?? siteConfig.defaultDescription
-    const requestedImage = options.image ?? siteConfig.defaultOgImage
+    const requestedImage = options.image ?? defaultOgImageForPath(pathname)
     const imageUrl = absoluteUrl(
       /\/social-preview\.svg(?:[?#]|$)/i.test(requestedImage)
         ? siteConfig.defaultOgImage
@@ -117,14 +131,16 @@ export function usePageMeta(
     updateMeta('meta[property="og:image"]', imageUrl)
     updateMeta('meta[property="og:image:type"]', imageType(imageUrl))
     updateMeta('meta[property="og:image:alt"]', imageAlt)
-    const usesDefaultImage = imageUrl === absoluteUrl(siteConfig.defaultOgImage)
+    const hasStandardOgDimensions =
+      imageUrl === absoluteUrl(siteConfig.defaultOgImage) ||
+      new URL(imageUrl).pathname.startsWith("/og/")
     updateOptionalMeta(
       'meta[property="og:image:width"]',
-      usesDefaultImage ? "1200" : undefined,
+      hasStandardOgDimensions ? "1200" : undefined,
     )
     updateOptionalMeta(
       'meta[property="og:image:height"]',
-      usesDefaultImage ? "630" : undefined,
+      hasStandardOgDimensions ? "630" : undefined,
     )
     updateMeta('meta[name="twitter:title"]', metaTitle)
     updateMeta('meta[name="twitter:description"]', metaDescription)
