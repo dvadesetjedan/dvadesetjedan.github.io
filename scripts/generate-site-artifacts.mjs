@@ -5,6 +5,7 @@ import ts from "typescript"
 import { eventData } from "./load-event-data.mjs"
 import { writeEventCalendars } from "./event-calendars.mjs"
 import { generateOgImages } from "./generate-og-images.mjs"
+import { optimizeDistImages } from "./optimize-dist-images.mjs"
 import { readSourceString } from "./read-source-string.mjs"
 
 const root = process.cwd()
@@ -302,10 +303,7 @@ function extractObjects(source, anchor) {
 }
 
 function loadFaqItems() {
-  return extractObjects(
-    readSource("src/data/site.ts"),
-    "export const faqItems",
-  )
+  return extractObjects(readSource("src/data/site.ts"), "export const faqItems")
     .map((objectSource) => {
       const question = readString(objectSource, "question")
       const answer = readString(objectSource, "answer")
@@ -770,7 +768,59 @@ function extractFontPreloads() {
     .join("\n")
 }
 
-function renderHead(route, assetTags, fontPreloads) {
+function extractAttribute(tag, name) {
+  const match = tag.match(new RegExp(`\\b${name}=(["'])([^"']*)\\1`, "i"))
+  return match?.[2]
+}
+
+function extractResourceHints(appHtml) {
+  const hints = []
+  const lcpPictureMatch = appHtml.match(
+    /<picture\b[^>]*>(?:(?!<\/picture>)[\s\S])*?\bfetchpriority=(["'])high\1(?:(?!<\/picture>)[\s\S])*?<\/picture>/i,
+  )
+
+  if (lcpPictureMatch) {
+    const sourceTag = lcpPictureMatch[0].match(
+      /<source\b[^>]*\btype=(["'])image\/webp\1[^>]*>/i,
+    )?.[0]
+    const srcSet = sourceTag ? extractAttribute(sourceTag, "srcset") : undefined
+    const sizes = sourceTag ? extractAttribute(sourceTag, "sizes") : undefined
+
+    if (srcSet) {
+      if (/\s+\d+w\b/.test(srcSet)) {
+        const sizesAttr = sizes ? ` imagesizes="${escapeHtml(sizes)}"` : ""
+        hints.push(
+          `    <link rel="preload" as="image" type="image/webp" imagesrcset="${escapeHtml(srcSet)}"${sizesAttr} fetchpriority="high" />`,
+        )
+      } else {
+        const href = srcSet.split(",")[0]?.trim().split(/\s+/)[0]
+        if (href) {
+          hints.push(
+            `    <link rel="preload" as="image" type="image/webp" href="${escapeHtml(href)}" fetchpriority="high" />`,
+          )
+        }
+      }
+    }
+  } else {
+    const lcpImgTag = appHtml.match(
+      /<img\b[^>]*\bfetchpriority=(["'])high\1[^>]*>/i,
+    )?.[0]
+    const src = lcpImgTag ? extractAttribute(lcpImgTag, "src") : undefined
+    if (src) {
+      hints.push(
+        `    <link rel="preload" as="image" href="${escapeHtml(src)}" fetchpriority="high" />`,
+      )
+    }
+  }
+
+  if (appHtml.includes("https://i.ytimg.com/")) {
+    hints.push(`    <link rel="preconnect" href="https://i.ytimg.com" />`)
+  }
+
+  return hints.join("\n")
+}
+
+function renderHead(route, assetTags, fontPreloads, resourceHints) {
   const canonical = `${siteUrl}${route.path}`
   const ogTitle = route.ogTitle ?? route.title
   const ogDescription = route.ogDescription ?? route.description
@@ -813,8 +863,8 @@ function renderHead(route, assetTags, fontPreloads) {
     .join("\n    ")
 
   return `    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(route.title)}</title>
@@ -851,6 +901,7 @@ ${imageDimensions}
     <meta name="twitter:image" content="${image}" />
     <meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />
 ${articleMeta}
+${resourceHints}
 ${fontPreloads}
 ${assetTags}
     ${jsonLd}`
@@ -876,12 +927,14 @@ function renderNoscript(route) {
 }
 
 function renderHtml(template, route, renderRoute) {
+  const appHtml = renderRoute(route.path)
   const renderedHead = template.replace(
     /<head>[\s\S]*?<\/head>/,
     `<head>\n${renderHead(
       route,
       extractAssetTags(template),
       extractFontPreloads(),
+      extractResourceHints(appHtml),
     )}\n  </head>`,
   )
 
@@ -890,7 +943,6 @@ function renderHtml(template, route, renderRoute) {
     renderNoscript(route),
   )
 
-  const appHtml = renderRoute(route.path)
   return withNoscript.replace(
     /<div id="root"><\/div>/,
     () => `<div id="root">${appHtml}</div>`,
@@ -1064,7 +1116,8 @@ fs.writeFileSync(
 writeSitemap(routes)
 writeFeeds(routes)
 const calendarCount = writeEventCalendars(distDir)
+const { optimizedCount, savedBytes } = await optimizeDistImages(distDir)
 
 console.log(
-  `Generated ${routes.length} static routes, ${ogCount} OG images, ${legacyRedirects.length} legacy redirects, ${calendarCount} event calendars, sitemap, RSS, JSON feed, robots and 404.`,
+  `Generated ${routes.length} static routes, ${ogCount} OG images, ${legacyRedirects.length} legacy redirects, ${calendarCount} event calendars, optimized ${optimizedCount} dist fallback images (-${(savedBytes / (1024 * 1024)).toFixed(1)} MB), sitemap, RSS, JSON feed, robots and 404.`,
 )

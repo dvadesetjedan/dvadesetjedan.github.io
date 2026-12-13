@@ -122,8 +122,9 @@ export function BitcoinUniversitiesBelgradePage() {
                 alt="Detalj rasvjete u Sava Centru u Beogradu"
                 className="h-full w-full object-cover"
                 decoding="async"
+                fetchPriority="high"
                 height={848}
-                loading="lazy"
+                loading="eager"
                 src="/images/sava-centar-lighting.jpg"
                 width={1280}
               />
@@ -214,7 +215,9 @@ export function BitcoinUniversitiesBelgradePage() {
                 className="rounded-[1.5rem] border border-border/80 bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6"
                 key={tier.title}
               >
-                <p className="text-sm font-medium text-primary-strong">{tier.price}</p>
+                <p className="text-sm font-medium text-primary-strong">
+                  {tier.price}
+                </p>
                 <h3 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
                   {tier.title}
                 </h3>

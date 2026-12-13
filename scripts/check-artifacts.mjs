@@ -225,7 +225,8 @@ for (const ssgRoute of [
     continue
   }
   const html = fs.readFileSync(path.join(distDir, ssgRoute), "utf8")
-  const rootMatch = html.match(/<div id="root">([\s\S]*?)<\/div><\/body>/) ??
+  const rootMatch =
+    html.match(/<div id="root">([\s\S]*?)<\/div><\/body>/) ??
     html.match(/<div id="root">([\s\S]*?)<\/body>/)
   const rootContent = rootMatch?.[1] ?? ""
   if (!rootContent.includes("<main") || !rootContent.includes("<h1")) {
@@ -260,12 +261,23 @@ if (exists("faq/index.html")) {
 
 if (exists("livestream/dvadesetjedan-livestream-2026-12-06/index.html")) {
   const epHtml = fs.readFileSync(
-    path.join(distDir, "livestream/dvadesetjedan-livestream-2026-12-06/index.html"),
+    path.join(
+      distDir,
+      "livestream/dvadesetjedan-livestream-2026-12-06/index.html",
+    ),
     "utf8",
   )
   if (!epHtml.includes('"@type":"Clip"')) {
     failures.push(
       "Epizoda livestream/dvadesetjedan-livestream-2026-12-06/index.html ne sadrži Clip poglavlja u JSON-LD.",
+    )
+  }
+}
+
+for (const filePath of walkFiles(distDir)) {
+  if (fs.statSync(filePath).size === 0) {
+    failures.push(
+      `Prazna datoteka (0 B): dist/${path.relative(distDir, filePath)}.`,
     )
   }
 }

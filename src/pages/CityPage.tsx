@@ -71,7 +71,7 @@ export function CityPage({
                   height={1080}
                   loading="eager"
                   pictureClassName="block h-full"
-                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  sizes="(min-width: 1280px) 608px, (min-width: 1024px) 50vw, 100vw"
                   src={city.image.src}
                   width={1920}
                 />

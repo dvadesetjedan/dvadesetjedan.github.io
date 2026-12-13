@@ -83,7 +83,7 @@ function TopicCard({
           decoding="async"
           height={941}
           loading="lazy"
-          sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 400px, (min-width: 768px) 48vw, 95vw"
           src={image}
           srcSet={`${image.replace(/\.webp$/, "-480.webp")} 480w, ${image.replace(/\.webp$/, "-960.webp")} 960w`}
           width={1672}
@@ -126,8 +126,10 @@ export function BitcoinMoneyBelgradePage() {
               <img
                 alt="Predavanje o Bitcoinu u modernoj univerzitetskoj dvorani s pogledom na Beograd"
                 className="absolute inset-0 h-full w-full object-cover"
+                decoding="async"
                 fetchPriority="high"
                 height={941}
+                loading="eager"
                 src={BITCOIN_MONEY_BELGRADE_HERO_IMAGE}
                 width={1672}
               />

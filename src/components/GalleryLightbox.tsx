@@ -4,6 +4,7 @@ import { createPortal } from "react-dom"
 
 import { SafeImage } from "@/components/SafeImage"
 import type { GalleryPhoto } from "@/data/eventGalleries"
+import { getLightboxPreloadSrc } from "@/lib/images"
 
 type GalleryLightboxProps = {
   photos: GalleryPhoto[]
@@ -76,6 +77,21 @@ export function GalleryLightbox({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [activeIndex, onChange, onClose, photos.length])
 
+  useEffect(() => {
+    if (photos.length <= 1) return
+
+    const preloadTargets = [
+      photos[(activeIndex + 1) % photos.length],
+      photos[(activeIndex - 1 + photos.length) % photos.length],
+    ]
+
+    for (const photo of preloadTargets) {
+      if (!photo) continue
+      const img = new Image()
+      img.src = getLightboxPreloadSrc(photo.src)
+    }
+  }, [activeIndex, photos])
+
   if (!activePhoto) return null
 
   return createPortal(
@@ -114,6 +130,7 @@ export function GalleryLightbox({
 
       <figure className="flex max-h-[92vh] w-full max-w-6xl flex-col items-center justify-center gap-4">
         <SafeImage
+          key={activePhoto.src}
           alt={activePhoto.alt}
           className="max-h-[78vh] w-auto max-w-full rounded-[1.25rem] object-contain shadow-2xl"
           decoding="async"

@@ -5,21 +5,32 @@ import {
   MoveRight,
   PlayCircle,
 } from "lucide-react"
+import { useState } from "react"
 
 import { SafeImage } from "@/components/SafeImage"
 import { getEventGallery } from "@/data/eventGalleries"
 import type { EventEntry } from "@/data/events"
 import { eventHref, formatEventDate } from "@/lib/content"
+import { getYoutubeId, getYoutubeThumbnail } from "@/lib/images"
 
 export function EventCard({ event }: { event: EventEntry }) {
   const gallery = getEventGallery(event.slug)
   const locationLabel = event.venue
-  const youtubeId = event.videoUrl?.match(
-    /(?:youtu\.be\/|v=)([A-Za-z0-9_-]+)/,
-  )?.[1]
-  const coverImage = youtubeId
-    ? `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`
+  const youtubeId = getYoutubeId(event.videoUrl)
+  const youtubeThumb = getYoutubeThumbnail(event.videoUrl)
+  const [failedThumbSrc, setFailedThumbSrc] = useState<string | null>(null)
+  const useFallbackThumb =
+    Boolean(youtubeThumb) && failedThumbSrc === youtubeThumb?.jpg
+  const coverImage = youtubeThumb
+    ? useFallbackThumb
+      ? youtubeThumb.fallbackJpg
+      : youtubeThumb.jpg
     : event.coverImage
+  const coverWebp = youtubeThumb
+    ? useFallbackThumb
+      ? youtubeThumb.fallbackWebp
+      : youtubeThumb.webp
+    : undefined
 
   return (
     <a
@@ -28,11 +39,18 @@ export function EventCard({ event }: { event: EventEntry }) {
     >
       <div className="relative">
         <SafeImage
+          key={coverImage ?? "fallback"}
           alt={`${event.title} — ${locationLabel ?? event.city}`}
           className={`h-60 w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
           fallbackClassName={`h-60 w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
-          sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+          onError={() => {
+            if (youtubeThumb && !useFallbackThumb) {
+              setFailedThumbSrc(youtubeThumb.jpg)
+            }
+          }}
+          sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 95vw"
           src={coverImage}
+          webpSrc={coverWebp}
         />
         {youtubeId ? (
           <span className="absolute bottom-4 right-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">

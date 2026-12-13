@@ -117,7 +117,13 @@ export function HomepageCommunityProof({
                     )}
                     height={900}
                     pictureClassName="absolute inset-0 h-full w-full"
-                    sizes="(min-width: 768px) 50vw, 82vw"
+                    sizes={
+                      index === 0
+                        ? "(min-width: 1280px) 700px, (min-width: 768px) 58vw, 82vw"
+                        : index <= 2
+                          ? "(min-width: 1280px) 500px, (min-width: 768px) 42vw, 82vw"
+                          : "(min-width: 1280px) 400px, (min-width: 768px) 33vw, 82vw"
+                    }
                     src={photo.src}
                     width={1400}
                   />

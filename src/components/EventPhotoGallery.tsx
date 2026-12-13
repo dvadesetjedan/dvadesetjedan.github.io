@@ -47,7 +47,13 @@ export function EventPhotoGallery({ gallery }: { gallery: EventGallery }) {
               alt={photo.alt}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               height={900}
-              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+              sizes={
+                index === 0
+                  ? "(min-width: 1024px) 470px, (min-width: 768px) 620px, 95vw"
+                  : index > 1 && index % 9 === 0
+                    ? "(min-width: 1024px) 470px, (min-width: 640px) 620px, 48vw"
+                    : "(min-width: 1024px) 235px, (min-width: 768px) 310px, 48vw"
+              }
               src={photo.src}
               width={1200}
             />

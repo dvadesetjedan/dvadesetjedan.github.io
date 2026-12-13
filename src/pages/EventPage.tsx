@@ -7,7 +7,7 @@ import {
   PlayCircle,
   Send,
 } from "lucide-react"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
@@ -30,6 +30,7 @@ import {
   makeGoogleCalendarUrl,
 } from "@/lib/content"
 import { makeIcsUrl } from "@/lib/event-calendar"
+import { getYoutubeId, getYoutubeThumbnail } from "@/lib/images"
 import { truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 
@@ -73,9 +74,11 @@ export function EventPage({ event }: { event: EventEntry }) {
   const gallery = getEventGallery(event.slug)
   const status = getEventStatus(event)
   const isCancelled = status === "cancelled"
-  const youtubeId = event.videoUrl?.match(
-    /(?:youtu\.be\/|v=)([A-Za-z0-9_-]+)/,
-  )?.[1]
+  const youtubeId = getYoutubeId(event.videoUrl)
+  const youtubeThumb = getYoutubeThumbnail(event.videoUrl)
+  const [failedThumbSrc, setFailedThumbSrc] = useState<string | null>(null)
+  const useFallbackThumb =
+    Boolean(youtubeThumb) && failedThumbSrc === youtubeThumb?.jpg
   const location = [event.venue, event.city, event.country]
     .filter(Boolean)
     .join(", ")
@@ -110,14 +113,33 @@ export function EventPage({ event }: { event: EventEntry }) {
                 target="_blank"
               >
                 <SafeImage
+                  key={
+                    useFallbackThumb
+                      ? youtubeThumb?.fallbackJpg
+                      : youtubeThumb?.jpg
+                  }
                   alt={`${event.title} — kadar iz aftermovie videa`}
                   className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.015] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   fallbackClassName="h-full w-full object-cover"
                   fetchPriority="high"
                   height={1080}
                   loading="eager"
+                  onError={() => {
+                    if (youtubeThumb && !useFallbackThumb) {
+                      setFailedThumbSrc(youtubeThumb.jpg)
+                    }
+                  }}
                   sizes="(min-width: 1024px) 1024px, 100vw"
-                  src={`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`}
+                  src={
+                    useFallbackThumb
+                      ? youtubeThumb?.fallbackJpg
+                      : youtubeThumb?.jpg
+                  }
+                  webpSrc={
+                    useFallbackThumb
+                      ? youtubeThumb?.fallbackWebp
+                      : youtubeThumb?.webp
+                  }
                   width={1920}
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-black/10 transition-colors duration-150 group-hover:from-black/65" />

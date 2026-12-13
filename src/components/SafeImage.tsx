@@ -6,12 +6,14 @@ import { cn } from "@/lib/utils"
 
 type SafeImageProps = Omit<ComponentPropsWithoutRef<"img">, "src"> & {
   src?: string
+  webpSrc?: string
   fallbackClassName?: string
   pictureClassName?: string
 }
 
 export function SafeImage({
   src,
+  webpSrc,
   alt,
   className,
   fallbackClassName,
@@ -23,7 +25,8 @@ export function SafeImage({
   sizes = "(min-width: 768px) 50vw, 100vw",
   ...imageProps
 }: SafeImageProps) {
-  const [failed, setFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = Boolean(src) && failedSrc === src
   const { onError, ...forwardedImageProps } = imageProps
   const imageClassName = cn("image-depth", className)
   const fallbackImageClassName = cn(
@@ -34,12 +37,13 @@ export function SafeImage({
 
   if (!src || failed) {
     return (
-      <img
+      <OptimizedImage
         alt={alt}
         className={fallbackImageClassName}
         decoding={decoding}
         height={630}
         loading={loading}
+        pictureClassName={cn("block", pictureClassName)}
         sizes={sizes}
         src="/social-preview.png"
         width={1200}
@@ -58,13 +62,14 @@ export function SafeImage({
       loading={loading}
       {...forwardedImageProps}
       onError={(event) => {
-        setFailed(true)
+        setFailedSrc(src)
         onError?.(event)
       }}
       pictureClassName={cn("block", pictureClassName)}
       sizes={sizes}
       src={src}
-      webpSrcSet={getLocalResponsiveWebpSrcSet(src)}
+      webpSrc={webpSrc}
+      webpSrcSet={webpSrc ? undefined : getLocalResponsiveWebpSrcSet(src)}
       width={width}
     />
   )

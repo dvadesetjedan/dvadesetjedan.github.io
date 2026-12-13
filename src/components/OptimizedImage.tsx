@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react"
 
 import {
+  encodeLocalAssetUrl,
   getLocalResponsiveWebpSrcSet,
   getLocalWebpSrc,
 } from "@/lib/images"
@@ -21,9 +22,16 @@ export function OptimizedImage({
 }: OptimizedImageProps) {
   if (!src) return null
 
-  const resolvedWebpSrc = webpSrc ?? getLocalWebpSrc(src)
+  const resolvedWebpSrc = webpSrc
+    ? encodeLocalAssetUrl(webpSrc)
+    : getLocalWebpSrc(src)
+  const resolvedSourceSrcSet =
+    webpSrcSet ??
+    (webpSrc
+      ? resolvedWebpSrc
+      : (getLocalResponsiveWebpSrcSet(src) ?? resolvedWebpSrc))
 
-  if (!resolvedWebpSrc) {
+  if (!resolvedSourceSrcSet) {
     return <img {...imageProps} src={src} />
   }
 
@@ -31,9 +39,7 @@ export function OptimizedImage({
     <picture className={pictureClassName}>
       <source
         sizes={imageProps.sizes}
-        srcSet={
-          webpSrcSet ?? getLocalResponsiveWebpSrcSet(src) ?? resolvedWebpSrc
-        }
+        srcSet={resolvedSourceSrcSet}
         type="image/webp"
       />
       <img {...imageProps} src={src} />

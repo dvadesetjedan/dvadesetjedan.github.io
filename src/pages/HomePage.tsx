@@ -26,21 +26,13 @@ import {
   formatEpisodeDate,
   formatEventDate,
 } from "@/lib/content"
+import { getYoutubeThumbnail } from "@/lib/images"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 function eventCityName(event: EventEntry) {
   return event.citySlug
     ? (cities.find((city) => city.slug === event.citySlug)?.name ?? event.city)
     : event.city
-}
-
-function youtubeThumbnailUrls(url?: string) {
-  const match = url?.match(/(?:youtu\.be\/|live\/|v=)([A-Za-z0-9_-]+)/)
-  if (!match) return { primary: undefined, fallback: undefined }
-  return {
-    primary: `https://i.ytimg.com/vi/${match[1]}/maxresdefault.jpg`,
-    fallback: `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg`,
-  }
 }
 
 function LiveCard({
@@ -51,7 +43,9 @@ function LiveCard({
   cta,
   icon,
   imageSrc,
+  webpSrc,
   fallbackImageSrc,
+  fallbackWebpSrc,
   imageAlt,
 }: {
   eyebrow: string
@@ -61,12 +55,17 @@ function LiveCard({
   cta: string
   icon: ReactNode
   imageSrc: string
+  webpSrc?: string
   fallbackImageSrc?: string
+  fallbackWebpSrc?: string
   imageAlt: string
 }) {
-  const [useFallbackImage, setUseFallbackImage] = useState(false)
+  const [failedPrimarySrc, setFailedPrimarySrc] = useState<string | null>(null)
+  const useFallbackImage =
+    Boolean(fallbackImageSrc) && failedPrimarySrc === imageSrc
   const resolvedImageSrc =
     useFallbackImage && fallbackImageSrc ? fallbackImageSrc : imageSrc
+  const resolvedWebpSrc = useFallbackImage ? fallbackWebpSrc : webpSrc
 
   return (
     <a
@@ -83,12 +82,13 @@ function LiveCard({
           loading="lazy"
           onError={() => {
             if (!useFallbackImage && fallbackImageSrc) {
-              setUseFallbackImage(true)
+              setFailedPrimarySrc(imageSrc)
             }
           }}
           pictureClassName="block h-full w-full"
-          sizes="(min-width: 1024px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 95vw"
           src={resolvedImageSrc}
+          webpSrc={resolvedWebpSrc}
           width={1280}
         />
       </div>
@@ -123,7 +123,7 @@ export function HomePage() {
   )
 
   const now = new Date()
-  const latestEpisodeThumbs = youtubeThumbnailUrls(latestEpisode?.youtubeUrl)
+  const latestEpisodeThumbs = getYoutubeThumbnail(latestEpisode?.youtubeUrl)
   const upcomingEvents = events
     .filter(isScheduledEvent)
     .filter((event) => getEventStatus(event, now) === "upcoming")
@@ -241,16 +241,18 @@ export function HomePage() {
                 cta="Poslušaj epizodu"
                 eyebrow="Najnoviji signal"
                 fallbackImageSrc={
-                  latestEpisodeThumbs.fallback ??
+                  latestEpisodeThumbs?.fallbackJpg ??
                   "/images/livestream/dvadesetjedan-signal-uzivo.png"
                 }
+                fallbackWebpSrc={latestEpisodeThumbs?.fallbackWebp}
                 href={episodeHref(latestEpisode.slug)}
                 icon={<Radio className="size-4" />}
                 imageAlt={`Thumbnail epizode: ${latestEpisode.title}`}
                 imageSrc={
-                  latestEpisodeThumbs.primary ??
+                  latestEpisodeThumbs?.jpg ??
                   "/images/livestream/dvadesetjedan-signal-uzivo.png"
                 }
+                webpSrc={latestEpisodeThumbs?.webp}
                 meta={
                   latestEpisode.publishedAt
                     ? formatEpisodeDate(latestEpisode.publishedAt)

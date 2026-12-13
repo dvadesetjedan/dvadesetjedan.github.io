@@ -14,6 +14,14 @@ const sourceGroups = [
     directory: path.join(root, "public/images/livestream"),
     responsive: true,
   },
+  {
+    directory: path.join(root, "public/images/cities"),
+    responsive: true,
+  },
+  {
+    directory: path.join(root, "public/events"),
+    responsive: true,
+  },
 ]
 const force = process.argv.includes("--force")
 const sourceExtension = /\.(jpe?g|png)$/i
@@ -52,8 +60,8 @@ async function generateDerivative(source, width, suffix = `-${width}`) {
 
   await sharp(source)
     .rotate()
-    .resize({ width, fit: "inside", withoutEnlargement: false })
-    .webp({ quality: 80, effort: 4 })
+    .resize({ width, fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 74, effort: 6, smartSubsample: true })
     .toFile(target)
 
   return true
