@@ -18,6 +18,87 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-12-13",
+    title:
+      "Dvije brave za isti bitcoin? Kako bi radile nove adrese | DvadesetJedan Uživo #230",
+    summary:
+      "Pavao na grafu pokazuje kako dolazi do procjene da je bitcoin oko 59 % ispod dugoročnog trenda. Sa Stefanom prolazi prijedlog novih adresa s dva načina trošenja i objašnjava zašto je zamrzavanje Satoshijevih bitcoina zasebno pitanje. Pred kraj na interaktivnom grafu mijenja širinu valova i uspoređuje model s prijašnjim ciklusima.",
+    description:
+      "Pavao na grafu pokazuje kako dolazi do procjene da je bitcoin oko 59 % ispod dugoročnog trenda. Sa Stefanom prolazi prijedlog novih adresa s dva načina trošenja i objašnjava zašto je zamrzavanje Satoshijevih bitcoina zasebno pitanje. Pred kraj na interaktivnom grafu mijenja širinu valova i uspoređuje model s prijašnjim ciklusima.\n\n00:00 Uvod i cijena bitcoina nakon pada na 40.000 dolara\n05:53 Zašto tržištem još vlada strah\n09:42 Kako Pavao čita dugoročni trend cijene\n23:31 Kako se valovi cijene mijenjaju iz ciklusa u ciklus\n32:45 Zašto se raspravlja o nadogradnji Bitcoinove kriptografije\n38:37 Tko može pokrenuti soft fork i tko ga mora prihvatiti?\n57:19 Pitanje iz chata o zamrzavanju Satoshijevih bitcoina\n1:05:22 Dvije brave i dva načina trošenja s iste adrese\n1:21:51 Zašto razlikovati privatni i javni ključ?\n1:36:37 Kakve veze maslinovo ulje ima s hashiranjem?\n1:50:22 Što bi novi potpisi promijenili za korisnika novčanika?\n2:05:55 Za koga se razvija Bitcoin Core?\n2:14:53 Zašto Pavao početnicima preporučuje Bitcoin Core\n2:21:06 Kratki videi, monetizacija i planovi za kanal\n2:44:48 Što kamate i prinosi na obveznice govore o tržištu\n2:52:44 Usporedba posljednje rasprodaje s padom na početku pandemije\n3:07:17 Pavao najavljuje vodiče kroz Bitcoin Core\n3:28:39 Oklada na cijenu bitcoina od 164.000 dolara\n3:37:11 Čitanje mjesečnog grafa od 2010. do danas\n3:51:30 Interaktivni graf i sužavanje valova cijene\n3:57:19 Zašto na grafu brojiti blokove umjesto dana?\n4:13:24 Poziv zajednici za nove vodiče i razgovor o kriptografiji\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=-OPEbdcyLhQ",
+    publishedAt: "2026-12-13",
+    chapters: [
+      {
+        time: "00:00",
+        title: "Uvod i cijena bitcoina nakon pada na 40.000 dolara",
+      },
+      { time: "05:53", title: "Zašto tržištem još vlada strah" },
+      { time: "09:42", title: "Kako Pavao čita dugoročni trend cijene" },
+      {
+        time: "23:31",
+        title: "Kako se valovi cijene mijenjaju iz ciklusa u ciklus",
+      },
+      {
+        time: "32:45",
+        title: "Zašto se raspravlja o nadogradnji Bitcoinove kriptografije",
+      },
+      {
+        time: "38:37",
+        title: "Tko može pokrenuti soft fork i tko ga mora prihvatiti?",
+      },
+      {
+        time: "57:19",
+        title: "Pitanje iz chata o zamrzavanju Satoshijevih bitcoina",
+      },
+      {
+        time: "1:05:22",
+        title: "Dvije brave i dva načina trošenja s iste adrese",
+      },
+      { time: "1:21:51", title: "Zašto razlikovati privatni i javni ključ?" },
+      {
+        time: "1:36:37",
+        title: "Kakve veze maslinovo ulje ima s hashiranjem?",
+      },
+      {
+        time: "1:50:22",
+        title: "Što bi novi potpisi promijenili za korisnika novčanika?",
+      },
+      { time: "2:05:55", title: "Za koga se razvija Bitcoin Core?" },
+      {
+        time: "2:14:53",
+        title: "Zašto Pavao početnicima preporučuje Bitcoin Core",
+      },
+      {
+        time: "2:21:06",
+        title: "Kratki videi, monetizacija i planovi za kanal",
+      },
+      {
+        time: "2:44:48",
+        title: "Što kamate i prinosi na obveznice govore o tržištu",
+      },
+      {
+        time: "2:52:44",
+        title: "Usporedba posljednje rasprodaje s padom na početku pandemije",
+      },
+      { time: "3:07:17", title: "Pavao najavljuje vodiče kroz Bitcoin Core" },
+      { time: "3:28:39", title: "Oklada na cijenu bitcoina od 164.000 dolara" },
+      { time: "3:37:11", title: "Čitanje mjesečnog grafa od 2010. do danas" },
+      {
+        time: "3:51:30",
+        title: "Interaktivni graf i sužavanje valova cijene",
+      },
+      {
+        time: "3:57:19",
+        title: "Zašto na grafu brojiti blokove umjesto dana?",
+      },
+      {
+        time: "4:13:24",
+        title: "Poziv zajednici za nove vodiče i razgovor o kriptografiji",
+      },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-12-06",
     title:
       "Tko kupuje dok bitcoin pada? Yugocana o prometu na Bull Bitcoinu | DvadesetJedan Uživo #229",

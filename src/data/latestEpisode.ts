@@ -4,9 +4,9 @@ export const latestEpisode: Pick<
   EpisodeEntry,
   "slug" | "title" | "youtubeUrl" | "publishedAt"
 > = {
-  slug: "dvadesetjedan-livestream-2026-12-06",
+  slug: "dvadesetjedan-livestream-2026-12-13",
   title:
-    "Tko kupuje dok bitcoin pada? Yugocana o prometu na Bull Bitcoinu | DvadesetJedan Uživo #229",
-  youtubeUrl: "https://www.youtube.com/watch?v=EMOXrnHb9Ic",
-  publishedAt: "2026-12-06",
+    "Dvije brave za isti bitcoin? Kako bi radile nove adrese | DvadesetJedan Uživo #230",
+  youtubeUrl: "https://www.youtube.com/watch?v=-OPEbdcyLhQ",
+  publishedAt: "2026-12-13",
 }
