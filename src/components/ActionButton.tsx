@@ -21,10 +21,10 @@ export function ActionButton({
 }: ActionButtonProps) {
   return (
     <a
-      className={`inline-flex w-fit max-w-full min-w-0 items-center justify-center justify-self-start gap-2 rounded-full py-3 pl-[1.125rem] pr-5 text-sm font-medium leading-snug shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:pr-6 ${
+      className={`inline-flex w-fit max-w-full min-w-0 items-center justify-center justify-self-start gap-2 rounded-full py-3 pl-[1.125rem] pr-5 text-sm font-medium leading-snug transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:pr-6 ${
         primary
-          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-          : "bg-card text-foreground hover:bg-background"
+          ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)] hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)]"
+          : "bg-card text-foreground shadow-[var(--shadow-border)] hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
       } ${className}`.trim()}
       download={download}
       href={href}

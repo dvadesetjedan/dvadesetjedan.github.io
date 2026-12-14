@@ -1,8 +1,10 @@
 import { ArrowUpRight, CheckCircle2, Send } from "lucide-react"
+import { useMemo, useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { PageHero } from "@/components/PageHero"
 import { Section } from "@/components/Section"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -15,32 +17,18 @@ import { COMMUNITY_PROJECT_ISSUE_URL } from "@/data/site"
 import { communityProjectHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
-const categorySections: {
-  title: string
-  categories: CommunityProjectCategory[]
-  includeSecondary?: boolean
-}[] = [
-  {
-    title: "Edukacija i prijevodi",
-    categories: ["education", "translation"],
-    includeSecondary: true,
-  },
-  {
-    title: "Video, audio i sadržaj",
-    categories: ["video", "audio", "writing"],
-    includeSecondary: true,
-  },
-  {
-    title: "Događaji i susreti",
-    categories: ["event"],
-    includeSecondary: true,
-  },
-  {
-    title: "Regionalne poveznice",
-    categories: ["regional-community"],
-    includeSecondary: true,
-  },
-]
+const projectFilters: ReadonlyArray<{
+  label: string
+  categories?: readonly CommunityProjectCategory[]
+  archiveOnly?: boolean
+}> = [
+  { label: "Svi" },
+  { label: "Edukacija i prijevodi", categories: ["education", "translation"] },
+  { label: "Video, audio i pisanje", categories: ["video", "audio", "writing"] },
+  { label: "Događaji", categories: ["event"] },
+  { label: "Regionalne poveznice", categories: ["regional-community"] },
+  { label: "Arhiva", archiveOnly: true },
+] as const
 
 const projectOrder = new Map(
   [
@@ -66,18 +54,17 @@ function downloadName(link: CommunityProject["links"][number]) {
   return link.href.split("/").filter(Boolean).pop()
 }
 
-function belongsToCategory(
+function belongsToCategories(
   project: CommunityProject,
-  categories: CommunityProjectCategory[],
-  includeSecondary = false,
+  categories: readonly CommunityProjectCategory[],
 ) {
   return (
     categories.includes(project.category) ||
-    (includeSecondary
-      ? project.secondaryCategories?.some((category) =>
-          categories.includes(category),
-        )
-      : false)
+    Boolean(
+      project.secondaryCategories?.some((category) =>
+        categories.includes(category),
+      ),
+    )
   )
 }
 
@@ -89,16 +76,17 @@ function ProjectCard({ project }: { project: CommunityProject }) {
 
   return (
     <article
-      className={`flex h-full flex-col rounded-[1.6rem] border px-5 py-5 sm:px-6 ${
-        project.status === "archive"
-          ? "border-primary/20 bg-primary/8"
-          : "border-border/80 bg-card"
+      className={`flex h-full flex-col rounded-[1.5rem] px-5 py-6 shadow-[var(--shadow-border)] sm:px-6 ${
+        project.status === "archive" ? "bg-primary/8" : "bg-card"
       }`}
     >
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">
           {communityProjectCategoryLabels[project.category]}
         </Badge>
+        {project.featured ? (
+          <Badge variant="secondary">Izdvojeno</Badge>
+        ) : null}
         {project.status === "archive" ? (
           <Badge variant="outline">Arhiva</Badge>
         ) : null}
@@ -109,17 +97,17 @@ function ProjectCard({ project }: { project: CommunityProject }) {
       <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
         {project.summary}
       </p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        {project.tags.slice(0, 4).map((tag) => (
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {project.tags.slice(0, 3).map((tag) => (
           <span
-            className="rounded-full border border-border/80 bg-background px-3 py-1 text-xs text-muted-foreground"
+            className="rounded-full bg-background/85 px-2.5 py-0.5 text-xs text-muted-foreground shadow-[var(--shadow-border)]"
             key={tag}
           >
             {tag}
           </span>
         ))}
       </div>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap gap-2.5">
         <ActionButton
           href={communityProjectHref(project.slug)}
           icon={<ArrowUpRight className="size-4" />}
@@ -143,121 +131,124 @@ function ProjectCard({ project }: { project: CommunityProject }) {
   )
 }
 
-function ProjectGrid({ projects }: { projects: CommunityProject[] }) {
-  if (!projects.length) return null
-
-  return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project) => (
-        <ProjectCard key={project.slug} project={project} />
-      ))}
-    </div>
-  )
-}
-
 export function CommunityProjectsPage() {
   usePageMeta(
     "Iz zajednice | DvadesetJedan",
     "Projekti, prijevodi, događaji i edukacijske inicijative ljudi iz DvadesetJedan kruga.",
   )
 
-  const featuredProjects = sortProjects(
-    publishedCommunityProjects.filter(
-      (project) => project.featured && project.status !== "archive",
-    ),
+  const [selectedFilter, setSelectedFilter] = useState<string>("Svi")
+
+  const orderedProjects = useMemo(
+    () => sortProjects(publishedCommunityProjects),
+    [],
   )
-  const activeProjects = sortProjects(
-    publishedCommunityProjects.filter((project) => project.status !== "archive"),
-  )
-  const archiveProjects = publishedCommunityProjects.filter(
+
+  const filteredProjects = useMemo(() => {
+    const activeFilter = projectFilters.find(
+      (entry) => entry.label === selectedFilter,
+    )
+    if (!activeFilter) return orderedProjects
+
+    if (activeFilter.archiveOnly) {
+      return orderedProjects.filter((project) => project.status === "archive")
+    }
+
+    if (activeFilter.categories) {
+      return orderedProjects.filter((project) =>
+        belongsToCategories(project, activeFilter.categories!),
+      )
+    }
+
+    return orderedProjects
+  }, [orderedProjects, selectedFilter])
+
+  const archiveProjects = orderedProjects.filter(
     (project) => project.status === "archive",
-  )
-  const otherProjects = publishedCommunityProjects.filter(
-    (project) =>
-      project.status !== "archive" &&
-      !categorySections.some((section) =>
-        belongsToCategory(
-          project,
-          section.categories,
-          section.includeSecondary,
-        ),
-      ),
   )
 
   return (
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href="/">Početna</BackLink>
-        <section className="overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12">
-          <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-            Iz zajednice
-          </p>
-          <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
-            Iz zajednice
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-            Projekti, prijevodi, događaji i edukacijske inicijative ljudi iz
-            DvadesetJedan kruga.
-          </p>
-          <p className="mt-6 max-w-4xl text-base leading-8 text-foreground">
-            DvadesetJedan nije samo livestream i Telegram grupa. Ljudi iz
-            zajednice pokreću edukacijske materijale, lokalna druženja,
-            prijevode, članke, video kanale i druge Bitcoin-only inicijative.
-            Ovdje ih skupljamo na jednom mjestu.
-          </p>
-          <div className="mt-8 rounded-[1.5rem] border border-primary/20 bg-primary/8 px-5 py-5 sm:px-6">
-            <p className="text-sm leading-7 text-foreground">
-              Projekti navedeni na ovoj stranici nisu nužno službeni projekti
-              DvadesetJedan zajednice. Svaki projekt vodi osoba ili tim naveden
-              uz projekt. DvadesetJedan ih prikazuje zato što doprinose Bitcoin
-              obrazovanju, lokalnoj zajednici ili otvorenom Bitcoin signalu.
+
+        <PageHero
+          aside={
+            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Katalog zajednice
+              </p>
+              <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
+                {orderedProjects.length} projekata
+              </p>
+              <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                Nezavisne Bitcoin-only inicijative, prijevodi, videa i događaji
+                ljudi iz regije.
+              </p>
+            </div>
+          }
+          eyebrow="Iz zajednice"
+          intro="Projekti, prijevodi, događaji i edukacijske inicijative ljudi iz DvadesetJedan kruga. Svaki unos vodi autor ili tim naveden uz projekt."
+          title="Iz zajednice"
+        />
+
+        <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-5 shadow-[var(--shadow-border)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div
+              aria-label="Filteri projekata"
+              className="flex flex-wrap gap-2"
+              role="group"
+            >
+              {projectFilters.map((filter) => {
+                const active = selectedFilter === filter.label
+
+                return (
+                  <button
+                    aria-pressed={active}
+                    className={`inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
+                        : "bg-background/80 text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground hover:shadow-[var(--shadow-border-hover)]"
+                    }`}
+                    key={filter.label}
+                    onClick={() => setSelectedFilter(filter.label)}
+                    type="button"
+                  >
+                    {filter.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="text-xs font-medium text-muted-foreground tabular-nums">
+              Prikazano {filteredProjects.length} od {orderedProjects.length}
             </p>
           </div>
         </section>
 
-        <Section title="Izdvojeno iz zajednice">
-          <ProjectGrid projects={featuredProjects} />
-        </Section>
-
-        {categorySections.map((section) => {
-          const projects = activeProjects.filter((project) =>
-            belongsToCategory(
-              project,
-              section.categories,
-              section.includeSecondary,
-            ),
-          )
-
-          return projects.length ? (
-            <Section key={section.title} title={section.title}>
-              <ProjectGrid projects={projects} />
-            </Section>
-          ) : null
-        })}
+        <section className="mt-8">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filteredProjects.map((project) => (
+              <ProjectCard key={project.slug} project={project} />
+            ))}
+          </div>
+        </section>
 
         {archiveProjects.length ? (
-          <Section
-            id="arhiva-zajednice"
-            title="Arhiva zajednice"
-            intro="Dio rada zajednice nije vezan samo uz aktualne projekte. Neki sadržaji ostaju kao arhiva ranih razgovora, ideja i tema koje su oblikovale DvadesetJedan."
-          >
-            <ProjectGrid projects={archiveProjects} />
-          </Section>
-        ) : null}
-
-        {otherProjects.length ? (
-          <Section title="Ostale inicijative">
-            <ProjectGrid projects={otherProjects} />
-          </Section>
+          <section className="mt-10 scroll-mt-32" id="arhiva-zajednice">
+            <p className="text-xs leading-6 text-muted-foreground">
+              Arhivski zapisi ranih razgovora i serijala dostupni su pod
+              filtrom <span className="font-medium text-foreground">Arhiva</span>.
+            </p>
+          </section>
         ) : null}
 
         <Section
           id="predlozi-projekt"
-          title="Kako dodati svoj projekt"
           intro="Ako radiš Bitcoin-only projekt, prijevod, edukaciju, meetup, video kanal, alat ili korisne upute, možeš predložiti unos. Cilj je prikazati koristan rad iz zajednice, ne napraviti oglasnik."
+          title="Kako dodati svoj projekt"
         >
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <div className="rounded-[1.6rem] border border-border/80 bg-card px-6 py-6">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <div className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]">
               <ul className="grid gap-3 text-base leading-8 text-muted-foreground">
                 {[
                   "Projekt mora biti Bitcoin-only ili jasno relevantan za Bitcoin edukaciju.",
@@ -265,7 +256,7 @@ export function CommunityProjectsPage() {
                   "Objavljujemo samo podatke koje autor ili tim žele javno prikazati.",
                 ].map((item) => (
                   <li className="flex gap-3" key={item}>
-                    <CheckCircle2 className="mt-1 size-4 shrink-0 text-primary-strong" />
+                    <CheckCircle2 className="mt-1.5 size-4 shrink-0 text-primary-strong" />
                     <span>{item}</span>
                   </li>
                 ))}

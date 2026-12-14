@@ -119,7 +119,7 @@ export function CommunityMap({
   return (
     <figure
       className={cn(
-        "relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-[#070707] text-[#fff8ef] shadow-soft",
+        "relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#14100d] text-[#fff8ef] shadow-soft",
         className,
       )}
     >
@@ -187,7 +187,7 @@ export function CommunityMap({
           </filter>
         </defs>
 
-        <rect height="500" width="620" fill="#050505" x="0" y="0" />
+        <rect height="500" width="620" fill="#100c09" x="0" y="0" />
         <circle cx="305" cy="230" fill="url(#community-region-glow)" r="235" />
 
         <g strokeLinejoin="round" strokeWidth="1.25">

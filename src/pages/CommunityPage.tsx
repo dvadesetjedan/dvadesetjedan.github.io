@@ -12,6 +12,7 @@ import {
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { PageHero } from "@/components/PageHero"
 import {
   COMMUNITY_PROJECT_ISSUE_URL,
   COMMUNITY_PROJECTS_URL,
@@ -43,34 +44,42 @@ export function CommunityPage() {
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href="/">Početna</BackLink>
-        <section className="grid gap-8 overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
-          <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-              Zajednica
-            </p>
-            <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
-              Otvoreni Bitcoin prostor za regiju.
-            </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              Odaberi ritam koji ti odgovara: otvoreni razgovor u Telegram grupi,
-              tihi kanal samo za najave, nedjeljni livestreamovi na YouTubeu ili
-              kratke objave na X-u. Fokus ostaje strogo Bitcoin-only.
-            </p>
-          </div>
 
-          <div className="mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center rounded-[2rem] border border-primary/25 bg-[#070707] p-7 shadow-soft">
-            <img
-              alt="Twenty One space ikona za zajednicu"
-              className="h-full w-full object-contain drop-shadow-[0_0_24px_rgba(247,147,26,0.35)]"
-              height={238}
-              src="/images/twentyone-space.svg"
-              width={296}
-            />
-          </div>
-        </section>
+        <PageHero
+          aside={
+            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Kamo prvo ući
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Razgovor</span>
+                  <span className="font-semibold text-foreground">
+                    Telegram grupa
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Samo najave</span>
+                  <span className="font-semibold text-foreground">
+                    Telegram kanal
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Uživo</span>
+                  <span className="font-semibold text-foreground">
+                    YouTube & gradovi
+                  </span>
+                </li>
+              </ul>
+            </div>
+          }
+          eyebrow="Zajednica"
+          intro="Odaberi ritam koji ti odgovara: otvoreni razgovor u Telegram grupi, tihi kanal samo za najave, nedjeljni livestreamovi na YouTubeu ili kratke objave na X-u. Fokus ostaje strogo Bitcoin-only."
+          title="Otvoreni Bitcoin prostor za regiju."
+        />
 
         <section className="mt-10 grid gap-5 md:grid-cols-2">
-          <article className="flex flex-col justify-between rounded-[1.8rem] border border-primary/25 bg-card px-6 py-7">
+          <article className="flex flex-col justify-between rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
                 Chat i dogovori
@@ -95,7 +104,7 @@ export function CommunityPage() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-[1.8rem] border border-border/80 bg-card px-6 py-7">
+          <article className="flex flex-col justify-between rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Tiho · bez chata
@@ -119,7 +128,7 @@ export function CommunityPage() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-[1.8rem] border border-border/80 bg-card px-6 py-7">
+          <article className="flex flex-col justify-between rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Video i arhiva
@@ -149,7 +158,7 @@ export function CommunityPage() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-[1.8rem] border border-border/80 bg-card px-6 py-7">
+          <article className="flex flex-col justify-between rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Javne objave
@@ -174,7 +183,7 @@ export function CommunityPage() {
           </article>
         </section>
 
-        <section className="mt-6 rounded-[1.8rem] border border-border/80 bg-card px-6 py-6 sm:px-10">
+        <section className="mt-6 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] sm:px-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
@@ -206,21 +215,21 @@ export function CommunityPage() {
           </div>
         </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Načela zajednice
           </h2>
           <ul className="mt-6 grid gap-3 text-base leading-8 text-muted-foreground md:grid-cols-2">
             {principles.map((principle) => (
               <li className="flex gap-3" key={principle}>
-                <ShieldCheck className="mt-1 size-4 shrink-0 text-primary-strong" />
+                <ShieldCheck className="mt-1.5 size-4 shrink-0 text-primary-strong" />
                 <span>{principle}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-8 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Kako postaviti dobro pitanje
           </h2>
@@ -248,7 +257,7 @@ export function CommunityPage() {
           </div>
         </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-8 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Imaš projekt koji treba biti ovdje?
           </h2>

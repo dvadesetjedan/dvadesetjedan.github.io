@@ -230,6 +230,39 @@ export type ArticleHeading = {
   level: 2 | 3
 }
 
+const tocPreservedTerms: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bbitcoin\b/gi, "Bitcoin"],
+  [/\bbtc\b/gi, "BTC"],
+  [/\bel salvador\b/gi, "El Salvador"],
+  [/\bsad\b/gi, "SAD"],
+  [/\blightning\b/gi, "Lightning"],
+  [/\bchivo\b/gi, "Chivo"],
+  [/\busd\b/gi, "USD"],
+  [/\bimf\b/gi, "IMF"],
+  [/\bmmf\b/gi, "MMF"],
+]
+
+export function formatTocHeading(text: string): string {
+  const letters = text.match(/\p{L}/gu) ?? []
+  if (letters.length < 6) return text
+
+  const upperCount = letters.filter(
+    (char) => char === char.toLocaleUpperCase("hr-HR") && char !== char.toLocaleLowerCase("hr-HR"),
+  ).length
+  if (upperCount / letters.length < 0.75) return text
+
+  const romanMatch = text.match(/^([IVXLCDM]+)\.?(\s+)(.+)$/)
+  const prefix = romanMatch ? `${romanMatch[1]}. ` : ""
+  const body = (romanMatch ? romanMatch[3] : text).toLocaleLowerCase("hr-HR")
+  let sentence = body.charAt(0).toLocaleUpperCase("hr-HR") + body.slice(1)
+
+  for (const [pattern, replacement] of tocPreservedTerms) {
+    sentence = sentence.replace(pattern, replacement)
+  }
+
+  return `${prefix}${sentence}`
+}
+
 function headingSlug(text: string) {
   return (
     normalizeSearchText(text)
@@ -274,7 +307,7 @@ export function prepareArticleContent(input: string): {
       usedIds.set(baseId, count)
       const id = count === 1 ? baseId : `${baseId}-${count}`
 
-      headings.push({ id, text, level: targetLevel })
+      headings.push({ id, text: formatTocHeading(text), level: targetLevel })
 
       const attrsWithoutIdTabindex = rawAttrs
         .replace(/\s+\bid=(["']).*?\1/gi, "")

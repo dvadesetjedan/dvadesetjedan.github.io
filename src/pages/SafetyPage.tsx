@@ -26,7 +26,7 @@ export function SafetyPage() {
           intro="Ne moraš ništa kupiti. Prvo nauči što ne dijeliti, kako prepoznati pritisak i kada pitati zajednicu prije nego što napraviš nepovratan korak."
         />
 
-        <section className="mt-10 rounded-[1.8rem] border border-primary/20 bg-primary/8 px-6 py-6 sm:px-10">
+        <section className="mt-10 rounded-[1.5rem] bg-primary/8 px-6 py-6 shadow-[var(--shadow-border)] sm:px-10">
           <div className="flex gap-4">
             <ShieldCheck className="mt-1 size-6 shrink-0 text-primary-strong" />
             <div>
@@ -48,7 +48,7 @@ export function SafetyPage() {
           <div className="grid gap-5 md:grid-cols-2">
             {safetySections.map((section) => (
               <article
-                className="rounded-[1.5rem] border border-border/80 bg-card px-5 py-5 sm:px-6"
+                className="rounded-[1.5rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6"
                 key={section.title}
               >
                 <h3 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
@@ -60,7 +60,7 @@ export function SafetyPage() {
                 <ul className="mt-4 space-y-2 text-sm leading-7 text-foreground">
                   {section.points.map((point) => (
                     <li className="flex gap-3" key={point}>
-                      <span className="mt-3 size-2 shrink-0 rounded-full bg-primary" />
+                      <span className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
                       <span>{point}</span>
                     </li>
                   ))}
@@ -70,7 +70,7 @@ export function SafetyPage() {
           </div>
         </Section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Zastani prije nego što klikneš.
           </h2>

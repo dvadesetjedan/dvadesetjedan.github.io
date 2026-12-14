@@ -372,9 +372,15 @@
 }
 
 .wp-content blockquote {
-  border-left: 1px solid var(--border);
-  margin: 1.5rem 0;
-  padding-left: 1rem;
+  background: rgba(247, 147, 26, 0.05);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 0.875rem 0.875rem 0;
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+}
+
+.dark .wp-content blockquote {
+  background: rgba(247, 165, 60, 0.06);
 }
 
 .wp-content figure {
@@ -399,6 +405,14 @@
 
 .dark .wp-content img {
   outline-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .wp-content img[src*="/bullishcase/"],
+.dark .wp-content img[src*="/niko-ne-moze-zabraniti-btc/"],
+.dark .wp-content img[src*="/bitcoin-je-vrijeme/"] {
+  background: #efe7dc;
+  filter: brightness(0.88) contrast(1.04);
+  padding: 0.35rem;
 }
 
 .wp-content table {
@@ -472,9 +486,18 @@ details[open] > .disclosure-summary::after {
   width: 100%;
   height: 3px;
   background: var(--primary);
+  box-shadow: 0 0 10px rgba(247, 147, 26, 0.45);
   pointer-events: none;
   transform-origin: 0 50%;
   transform: scaleX(0);
+}
+
+header[data-scrolled="true"] {
+  box-shadow: 0 6px 24px -10px rgba(30, 20, 10, 0.12);
+}
+
+.dark header[data-scrolled="true"] {
+  box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.45);
 }
 
 .article-toc {
@@ -572,6 +595,17 @@ details[open] > .disclosure-summary::after {
   --primary: #f7931a;
   --primary-strong: #a34f00;
   --primary-foreground: #20150a;
+  --cta-bg: #b85100;
+  --cta-bg-hover: #9f4500;
+  --cta-fg: #fffaf4;
+  --cta-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(32, 16, 4, 0.16),
+    0 6px 16px rgba(184, 81, 0, 0.22);
+  --cta-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 4px rgba(32, 16, 4, 0.2),
+    0 10px 22px rgba(184, 81, 0, 0.28);
   --secondary: #efe5d6;
   --secondary-foreground: #433526;
   --muted: #ebe0d0;
@@ -601,11 +635,13 @@ details[open] > .disclosure-summary::after {
   --body-wash-start: rgba(255, 255, 255, 0.62);
   --body-wash-end: rgba(255, 255, 255, 0.22);
   --shadow-border:
-    0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06),
-    0 2px 4px 0 rgba(0, 0, 0, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 1px rgba(73, 55, 35, 0.11),
+    0 2px 6px -1px rgba(52, 35, 14, 0.05);
   --shadow-border-hover:
-    0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08),
-    0 2px 4px 0 rgba(0, 0, 0, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(163, 79, 0, 0.22),
+    0 8px 22px -6px rgba(52, 35, 14, 0.11);
 }
 
 .dark {
@@ -618,6 +654,17 @@ details[open] > .disclosure-summary::after {
   --primary: #f7a53c;
   --primary-strong: #f7a53c;
   --primary-foreground: #1e1409;
+  --cta-bg: #c25600;
+  --cta-bg-hover: #d46000;
+  --cta-fg: #fffaf4;
+  --cta-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+  --cta-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 10px 26px rgba(194, 86, 0, 0.3);
   --secondary: #34281f;
   --secondary-foreground: #f1dcc3;
   --muted: #2d241d;
@@ -645,6 +692,12 @@ details[open] > .disclosure-summary::after {
   --body-secondary-glow: rgba(255, 216, 164, 0.04);
   --body-wash-start: rgba(0, 0, 0, 0.18);
   --body-wash-end: rgba(0, 0, 0, 0.04);
-  --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --shadow-border:
+    inset 0 1px 0 rgba(255, 240, 220, 0.06),
+    0 0 0 1px rgba(255, 234, 208, 0.11),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-border-hover:
+    inset 0 1px 0 rgba(255, 240, 220, 0.1),
+    0 0 0 1px rgba(247, 165, 60, 0.28),
+    0 10px 24px -6px rgba(0, 0, 0, 0.45);
 }

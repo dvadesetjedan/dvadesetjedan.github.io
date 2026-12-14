@@ -1,8 +1,9 @@
-import { ArrowUpRight, Send } from "lucide-react"
+import { ArrowUpRight, Coffee, Send } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { PageHero } from "@/components/PageHero"
 import {
   COMMUNITY_PROJECT_ISSUE_URL,
   GITHUB_URL,
@@ -44,63 +45,76 @@ export function ContributePage() {
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href="/">Početna</BackLink>
-        <section className="grid gap-8 overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
-          <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-              Doprinesi
-            </p>
-            <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
-              Doprinesi DvadesetJedan
-            </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              DvadesetJedan raste kroz doprinos zajednice. Možeš pomoći pisanjem
-              članaka, prijevodima, organizacijom lokalnih druženja, prijavom
-              grešaka, dizajnom, tehničkim poboljšanjima ili dijeljenjem
-              kvalitetnih Bitcoin resursa.
-            </p>
-          </div>
 
-          <div className="mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center rounded-[2rem] border border-primary/25 bg-[#070707] p-7 shadow-soft">
-            <img
-              alt="Twenty One consistency ikona za doprinose"
-              className="h-full w-full object-contain drop-shadow-[0_0_24px_rgba(247,147,26,0.35)]"
-              src="/images/twentyone-consistency.svg"
-              width={1009}
-              height={810}
-            />
-          </div>
-        </section>
+        <PageHero
+          actions={
+            <>
+              <ActionButton
+                external
+                href={communityHref()}
+                icon={<Send className="size-4" />}
+                primary
+              >
+                Javi se u Telegram grupi
+              </ActionButton>
+              <ActionButton
+                external
+                href={GITHUB_ISSUES_URL}
+                icon={<ArrowUpRight className="size-4" />}
+              >
+                Otvori GitHub issue
+              </ActionButton>
+            </>
+          }
+          aside={
+            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Otvoreni doprinos
+              </p>
+              <p className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                Bez koda ili kroz PR
+              </p>
+              <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                Svaki prijedlog ide na javnu provjeru kroz Telegram ili GitHub
+                predloške.
+              </p>
+            </div>
+          }
+          eyebrow="Doprinesi"
+          intro="DvadesetJedan raste kroz doprinos zajednice. Možeš pomoći pisanjem članaka, prijevodima, organizacijom lokalnih druženja, prijavom grešaka, dizajnom, tehničkim poboljšanjima ili dijeljenjem kvalitetnih Bitcoin resursa."
+          title="Doprinesi DvadesetJedan"
+        />
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-6">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-7 shadow-[var(--shadow-border)] sm:px-8">
           <ul className="grid gap-3 text-base leading-8 text-muted-foreground md:grid-cols-2">
             {contributionItems.map((item) => (
-              <li key={item} className="flex gap-3">
-                <ArrowUpRight className="mt-1 size-4 shrink-0 text-primary-strong" />
+              <li className="flex gap-3" key={item}>
+                <ArrowUpRight className="mt-1.5 size-4 shrink-0 text-primary-strong" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton
+              external
               href={communityHref()}
               icon={<Send className="size-4" />}
-              external
               primary
             >
               Javi se u Telegram grupi
             </ActionButton>
-            <ActionButton href={GITHUB_URL} icon={<GitHubIcon />} external>
+            <ActionButton external href={GITHUB_URL} icon={<GitHubIcon />}>
               Otvori GitHub repozitorij
             </ActionButton>
           </div>
         </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <div className="max-w-3xl">
-            <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
               GitHub
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.04em] text-foreground">
               Kako doprinijeti preko GitHuba
             </h2>
             <p className="mt-4 text-base leading-8 text-muted-foreground">
@@ -113,13 +127,13 @@ export function ContributePage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {githubContributionSteps.map((step) => (
               <article
-                className="rounded-[1.4rem] border border-border/80 bg-background/70 px-5 py-5 sm:px-6"
+                className="rounded-[1.25rem] bg-background/80 px-5 py-5 shadow-[var(--shadow-border)] sm:px-6"
                 key={step.title}
               >
                 <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
                   {step.title}
                 </h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                <p className="mt-2.5 text-sm leading-7 text-muted-foreground">
                   {step.text}
                 </p>
               </article>
@@ -127,69 +141,75 @@ export function ContributePage() {
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton
+              external
               href={GITHUB_ISSUES_URL}
               icon={<ArrowUpRight className="size-4" />}
-              external
               primary
             >
               Otvori GitHub issue
             </ActionButton>
             <ActionButton
+              external
               href={GITHUB_PULLS_URL}
               icon={<GitHubIcon />}
-              external
             >
               Pogledaj pull requestove
             </ActionButton>
           </div>
         </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
-          <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            Pokreni lokalno druženje
-          </h2>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
-            Ako u tvom gradu postoji nekoliko ljudi koji žele mirno razgovarati
-            o Bitcoinu, to je dovoljno za početak. Javi se u Telegram grupi s
-            gradom, okvirnim datumom i jednostavnom lokacijom.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ActionButton
-              href={START_MEETUP_URL}
-              icon={<ArrowUpRight className="size-4" />}
-              primary
-            >
-              Otvori Meetup Starter Kit
-            </ActionButton>
-            <ActionButton
-              href={communityHref()}
-              icon={<Send className="size-4" />}
-              external
-            >
-              Predloži događaj
-            </ActionButton>
+        <section className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="flex flex-col justify-between rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+                Pokreni lokalno druženje
+              </h2>
+              <p className="mt-3 text-base leading-8 text-muted-foreground">
+                Ako u tvom gradu postoji nekoliko ljudi koji žele mirno
+                razgovarati o Bitcoinu, to je dovoljno za početak. Preuzmi
+                stolnu karticu i javi se u Telegram grupi.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ActionButton
+                href={START_MEETUP_URL}
+                icon={<Coffee className="size-4" />}
+                primary
+              >
+                Otvori Meetup Starter Kit
+              </ActionButton>
+              <ActionButton
+                external
+                href={communityHref()}
+                icon={<Send className="size-4" />}
+              >
+                Predloži događaj
+              </ActionButton>
+            </div>
           </div>
-        </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
-          <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            Predloži projekt iz zajednice
-          </h2>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
-            Projekt mora biti Bitcoin-only ili jasno koristan za Bitcoin
-            edukaciju, lokalnu zajednicu ili otvoreni Bitcoin signal.
-            Objavljujemo samo javne podatke za koje autor ili tim daju
-            pristanak.
-          </p>
-          <div className="mt-6">
-            <ActionButton
-              external
-              href={COMMUNITY_PROJECT_ISSUE_URL}
-              icon={<ArrowUpRight className="size-4" />}
-              primary
-            >
-              Predloži projekt
-            </ActionButton>
+          <div className="flex flex-col justify-between rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+                Predloži projekt iz zajednice
+              </h2>
+              <p className="mt-3 text-base leading-8 text-muted-foreground">
+                Projekt mora biti Bitcoin-only ili jasno koristan za Bitcoin
+                edukaciju, lokalnu zajednicu ili otvoreni Bitcoin signal.
+                Objavljujemo samo javne podatke za koje autor ili tim daju
+                pristanak.
+              </p>
+            </div>
+            <div className="mt-6">
+              <ActionButton
+                external
+                href={COMMUNITY_PROJECT_ISSUE_URL}
+                icon={<ArrowUpRight className="size-4" />}
+                primary
+              >
+                Predloži projekt
+              </ActionButton>
+            </div>
           </div>
         </section>
       </main>

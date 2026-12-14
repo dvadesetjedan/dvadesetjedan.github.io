@@ -68,13 +68,14 @@ export function CityPage({
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href={CITIES_URL}>Svi gradovi</BackLink>
-        <section className="overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70">
-          <div className="grid lg:min-h-[30rem] lg:grid-cols-2 lg:items-stretch">
-            <div className="min-w-0 px-6 py-8 sm:px-10 sm:py-12 lg:self-center">
-              <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-                Gradovi
+        <section className="overflow-hidden rounded-[1.75rem] bg-card/85 shadow-[var(--shadow-border)]">
+          <div className="grid lg:min-h-[28rem] lg:grid-cols-2 lg:items-stretch">
+            <div className="min-w-0 px-6 py-8 sm:px-10 sm:py-11 lg:self-center">
+              <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
+                <span className="size-1.5 rounded-full bg-primary" />
+                <span>Gradovi</span>
               </p>
-              <h1 className="safe-heading mt-4 flex items-center gap-3 text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
+              <h1 className="safe-heading mt-4 flex items-center gap-3 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
                 <MapPinned className="size-8 shrink-0 text-primary-strong" />
                 {city.name}
               </h1>
@@ -88,7 +89,7 @@ export function CityPage({
             </div>
 
             {city.image ? (
-              <figure className="relative min-h-full overflow-hidden bg-background">
+              <figure className="relative min-h-full overflow-hidden bg-muted/50">
                 <OptimizedImage
                   alt={city.image.alt}
                   className="h-full min-h-[18rem] w-full object-cover lg:min-h-[30rem]"
@@ -160,7 +161,7 @@ export function CityPage({
             )}
 
             {isSloveniaCity ? (
-              <div className="mt-8 rounded-[1.6rem] border border-primary/25 bg-primary/6 px-6 py-5">
+              <div className="mt-8 rounded-[1.25rem] bg-primary/8 px-6 py-5 shadow-[var(--shadow-border)]">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                   Regionalna poveznica u Sloveniji
                 </p>
@@ -178,7 +179,7 @@ export function CityPage({
             ) : null}
           </div>
 
-          <aside className="space-y-4 rounded-[1.8rem] border border-border/80 bg-card px-6 py-6 lg:self-start">
+          <aside className="space-y-4 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] lg:self-start">
             <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
               {city.status === "emerging"
                 ? `Pokreni prvu Bitcoin kavu u gradu ${city.name}`
@@ -192,14 +193,14 @@ export function CityPage({
               <ul className="space-y-2 text-sm leading-7 text-foreground">
                 {starterChecklist.map((item) => (
                   <li className="flex gap-3" key={item}>
-                    <span className="mt-3 size-2 shrink-0 rounded-full bg-primary" />
+                    <span className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             ) : null}
 
-            <div className="rounded-[1.2rem] border border-border/80 bg-background/80 p-4">
+            <div className="rounded-[1.125rem] bg-background/80 p-4 shadow-[var(--shadow-border)]">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Gotova poruka za Telegram
               </p>

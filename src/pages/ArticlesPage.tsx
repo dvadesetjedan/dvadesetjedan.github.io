@@ -1,18 +1,16 @@
 import { useMemo, useState } from "react"
-import { ArrowUpRight, RotateCcw, Search, Send } from "lucide-react"
+import { ArrowUpRight, BookOpen, Clock3, RotateCcw, Search, Send } from "lucide-react"
 
 import type { ArticleMeta } from "@/data/articlesIndex"
 import {
   BEGINNERS_URL,
   articleCategories,
-  articleCurations,
   readingOrder,
 } from "@/data/site"
 import {
   articleHref,
   communityHref,
   getArticleCuration,
-  isTranslatedArticle,
   sortArticles,
 } from "@/lib/content"
 import { normalizeSearchText, stripHtml } from "@/lib/text"
@@ -20,7 +18,20 @@ import { ActionButton } from "@/components/ActionButton"
 import { ArticleCard } from "@/components/ArticleCard"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { PageHero } from "@/components/PageHero"
 import { usePageMeta } from "@/lib/usePageMeta"
+
+const macroFilters: ReadonlyArray<{
+  label: string
+  topics: readonly string[]
+}> = [
+  { label: "Svi", topics: [] },
+  { label: "Osnove", topics: ["Osnove", "Učenje", "Perspektiva"] },
+  { label: "Sloboda i mreža", topics: ["Svojstva", "Sloboda"] },
+  { label: "Privatnost", topics: ["Privatnost"] },
+  { label: "Vrijeme i kultura", topics: ["Vrijeme", "Kultura"] },
+  { label: "Društvo i regija", topics: ["Društvo", "Regionalni kontekst"] },
+]
 
 export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
   usePageMeta(
@@ -28,42 +39,33 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
     "Pisani Bitcoin signal DvadesetJedan zajednice: početni redoslijed čitanja, tematski putokazi i arhiva tekstova.",
   )
 
-  const [selectedTopic, setSelectedTopic] = useState<string>("Svi")
+  const [selectedFilter, setSelectedFilter] = useState<string>("Svi")
   const [query, setQuery] = useState("")
 
   const orderedArticles = useMemo(() => sortArticles(articles), [articles])
-
-  const topicFilters = useMemo(() => {
-    const curationTopics = articleCurations
-      .filter((entry) => articles.some((article) => article.slug === entry.slug))
-      .map((entry) => entry.topic)
-    const extraTags = articles.flatMap((article) => article.tags)
-    const hasTranslations = articles.some((article) =>
-      isTranslatedArticle(article),
-    )
-
-    return [
-      "Svi",
-      ...new Set([
-        ...curationTopics,
-        ...extraTags,
-        ...(hasTranslations ? ["Prijevod"] : []),
-      ]),
-    ]
-  }, [articles])
+  const totalReadingMinutes = useMemo(
+    () =>
+      orderedArticles.reduce(
+        (sum, article) => sum + (article.readingTimeMinutes ?? 0),
+        0,
+      ),
+    [orderedArticles],
+  )
+  const firstRecommended = orderedArticles[0]
 
   const filteredArticles = useMemo(() => {
     const normalizedQuery = normalizeSearchText(query)
+    const activeGroup = macroFilters.find(
+      (entry) => entry.label === selectedFilter,
+    )
 
     return orderedArticles.filter((article) => {
       const curation = getArticleCuration(article.slug)
 
-      if (selectedTopic !== "Svi") {
+      if (activeGroup && activeGroup.topics.length > 0) {
         const matchesTopic =
-          curation?.topic === selectedTopic ||
-          article.tags.includes(selectedTopic) ||
-          article.categories.includes(selectedTopic) ||
-          (selectedTopic === "Prijevod" && isTranslatedArticle(article))
+          (curation && activeGroup.topics.includes(curation.topic)) ||
+          article.tags.some((tag) => activeGroup.topics.includes(tag))
 
         if (!matchesTopic) return false
       }
@@ -83,12 +85,12 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
 
       return searchable.includes(normalizedQuery)
     })
-  }, [orderedArticles, query, selectedTopic])
+  }, [orderedArticles, query, selectedFilter])
 
-  const isFiltered = selectedTopic !== "Svi" || query.trim().length > 0
+  const isFiltered = selectedFilter !== "Svi" || query.trim().length > 0
 
   const resetFilters = () => {
-    setSelectedTopic("Svi")
+    setSelectedFilter("Svi")
     setQuery("")
   }
 
@@ -96,36 +98,57 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href="/">Početna</BackLink>
-        <section className="grid gap-8 overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
-          <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-              Članci
-            </p>
-            <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
-              Pisani signal za dublje razumijevanje Bitcoina.
-            </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              Pisani dio projekta raste postupno. Ovdje su početni redoslijed
-              čitanja, tematski putokazi i arhiva tekstova koji čine jezgru
-              DvadesetJedan sadržaja.
-            </p>
-          </div>
 
-          <div className="mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center rounded-[2rem] border border-primary/25 bg-[#070707] p-7 shadow-soft">
-            <img
-              alt="Twenty One beacon ikona za članke"
-              className="h-full w-full object-contain drop-shadow-[0_0_24px_rgba(247,147,26,0.35)]"
-              height={810}
-              src="/images/twentyone-beacon.svg"
-              width={1009}
-            />
-          </div>
-        </section>
+        <PageHero
+          aside={
+            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Pisani signal u brojkama
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-2xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
+                    {orderedArticles.length}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    odabranih tekstova
+                  </p>
+                </div>
+                <div>
+                  <p className="inline-flex items-center gap-1.5 text-2xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
+                    <Clock3 className="size-4 text-primary-strong" />~
+                    {Math.max(1, Math.round(totalReadingMinutes / 60))} h
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                    ukupno {totalReadingMinutes} min
+                  </p>
+                </div>
+              </div>
+              {firstRecommended ? (
+                <a
+                  className="mt-5 flex items-center justify-between gap-2 border-t border-border/60 pt-3.5 text-xs font-semibold text-primary-strong hover:text-foreground"
+                  href={articleHref(firstRecommended.slug)}
+                >
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <BookOpen className="size-3.5 shrink-0" />
+                    <span className="truncate">
+                      Počni: {firstRecommended.title}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-3.5 shrink-0" />
+                </a>
+              ) : null}
+            </div>
+          }
+          eyebrow="Članci"
+          intro="Pisani dio projekta raste postupno. Ovdje su početni redoslijed čitanja, tematski putokazi i arhiva tekstova koji čine jezgru DvadesetJedan sadržaja."
+          title="Pisani signal za dublje razumijevanje Bitcoina."
+        />
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-6">
+        <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
+              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
                 Pretraži i filtriraj članke
               </h2>
               <p className="mt-1 text-sm text-muted-foreground tabular-nums">
@@ -152,29 +175,29 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
             className="mt-5 flex flex-wrap gap-2"
             role="group"
           >
-            {topicFilters.map((topic) => {
-              const active = selectedTopic === topic
+            {macroFilters.map((filter) => {
+              const active = selectedFilter === filter.label
 
               return (
                 <button
                   aria-pressed={active}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border/80 bg-background/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
+                      : "bg-background/80 text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground hover:shadow-[var(--shadow-border-hover)]"
                   }`}
-                  key={topic}
-                  onClick={() => setSelectedTopic(topic)}
+                  key={filter.label}
+                  onClick={() => setSelectedFilter(filter.label)}
                   type="button"
                 >
-                  {topic}
+                  {filter.label}
                 </button>
               )
             })}
 
             {isFiltered ? (
               <button
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border/80 px-4 py-1.5 text-xs font-medium text-foreground hover:border-primary/40"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-background/80 px-4 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]"
                 onClick={resetFilters}
                 type="button"
               >
@@ -185,9 +208,9 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
           </div>
         </section>
 
-        <section className="mt-10 grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6 lg:self-start">
-            <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
+        <section className="mt-8 grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <div className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] lg:self-start">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
               Ako si nov u Bitcoinu
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
@@ -201,13 +224,13 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
 
                 return (
                   <li className="flex gap-3" key={item.slug}>
-                    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary-strong">
+                    <span className="mt-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary-strong tabular-nums">
                       {index + 1}
                     </span>
                     {article ? (
                       <div>
                         <a
-                          className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-primary-strong"
+                          className="inline-flex min-h-10 items-center font-medium text-foreground hover:text-primary-strong"
                           href={articleHref(article.slug)}
                         >
                           {item.label}
@@ -241,13 +264,13 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
 
           <div>
             {filteredArticles.length ? (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-5 md:grid-cols-2">
                 {filteredArticles.map((article) => (
                   <ArticleCard article={article} key={article.slug} />
                 ))}
               </div>
             ) : (
-              <div className="rounded-[1.8rem] border border-dashed border-border/80 bg-card px-6 py-10 text-center">
+              <div className="rounded-[1.5rem] bg-card px-6 py-10 text-center shadow-[var(--shadow-border)]">
                 <p className="text-lg font-semibold text-foreground">
                   Nema članaka koji odgovaraju ovom filteru.
                 </p>
@@ -255,7 +278,7 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
                   Pokušaj s drugom ključnom riječi ili poništi aktivne filtere.
                 </p>
                 <button
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
                   onClick={resetFilters}
                   type="button"
                 >
@@ -271,10 +294,10 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {articleCategories.map((category) => (
               <div
-                className="rounded-[1.5rem] border border-border/80 bg-card px-5 py-5 sm:px-6 sm:py-6"
+                className="rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] sm:px-6 sm:py-6"
                 key={category.title}
               >
-                <p className="text-xs uppercase tracking-[0.22em] text-primary-strong">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
                   {category.label}
                 </p>
                 <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground">

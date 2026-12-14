@@ -34,7 +34,7 @@ export function FaqPage() {
                 {group.items.map((item) => (
                   <details
                     key={item.question}
-                    className="rounded-[1.5rem] border border-border/80 bg-card px-5 py-5 sm:px-6"
+                    className="rounded-[1.25rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] sm:px-6"
                   >
                     <summary className="disclosure-summary cursor-pointer list-none text-lg font-medium text-foreground">
                       {item.question}
@@ -63,7 +63,7 @@ export function FaqPage() {
           ))}
         </section>
 
-        <section className="mt-10 rounded-[2rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Nisi našao odgovor?
           </h2>

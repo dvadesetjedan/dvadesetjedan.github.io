@@ -102,8 +102,8 @@ export function EventPage({ event }: { event: EventEntry }) {
       <main className="mx-auto max-w-5xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href={EVENTS_URL}>Svi događaji</BackLink>
 
-        <article className="overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/75">
-          <div className="relative">
+        <article className="overflow-hidden rounded-[1.75rem] bg-card/85 shadow-[var(--shadow-border)]">
+          <div className="relative bg-muted/50">
             {youtubeId ? (
               <a
                 aria-label={`Pogledaj ${event.title} aftermovie na YouTubeu`}
@@ -144,7 +144,7 @@ export function EventPage({ event }: { event: EventEntry }) {
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-black/10 transition-colors duration-150 group-hover:from-black/65" />
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex size-16 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-[translate,scale,background-color] duration-150 ease-out group-hover:-translate-y-0.5 group-hover:bg-[#f7931a] group-hover:text-[#160d04] group-active:scale-[0.96] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100 sm:size-20">
+                  <span className="flex size-16 items-center justify-center rounded-full border border-white/30 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-[translate,scale,background-color,color] duration-150 ease-out group-hover:-translate-y-0.5 group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-fg)] group-active:scale-[0.96] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100 sm:size-20">
                     <PlayCircle className="size-8 sm:size-10" />
                   </span>
                 </span>
@@ -255,22 +255,16 @@ export function EventPage({ event }: { event: EventEntry }) {
               </div>
 
               {isArchiveEvent(event) ? (
-                <p className="mt-8 rounded-[1.4rem] border border-primary/20 bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground sm:px-6">
+                <p className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)] sm:px-6">
                   Ovaj zapis koristi samo podatke koje možemo potkrijepiti
                   fotografijama, nazivima datoteka i postojećim sadržajem
                   repozitorija. Nepotvrđena logistika nije nadopunjavana.
                 </p>
               ) : (
-                <>
-                  <p className="mt-8 rounded-[1.4rem] border border-primary/20 bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground sm:px-6">
-                    Početnici su dobrodošli gdje je to u skladu s najavom
-                    događaja. Zadnje promjene provjeri na povezanoj službenoj
-                    stranici ili u Telegram najavama zajednice.
-                  </p>
-                  <p className="mt-4 rounded-[1.4rem] border border-border/80 bg-background/70 px-5 py-4 text-sm leading-7 text-muted-foreground sm:px-6">
-                    {eventMeta.freshnessNote}
-                  </p>
-                </>
+                <p className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)] sm:px-6">
+                  Početnici su dobrodošli gdje je to u skladu s najavom
+                  događaja. {eventMeta.freshnessNote}
+                </p>
               )}
             </div>
 

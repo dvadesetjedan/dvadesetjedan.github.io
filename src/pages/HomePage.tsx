@@ -88,10 +88,10 @@ function LiveCard({
 
   return (
     <a
-      className="group flex flex-col overflow-hidden rounded-[1.8rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+      className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
       href={href}
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-muted/40">
+      <div className="relative aspect-video w-full overflow-hidden bg-muted/50">
         <SafeImage
           key={resolvedImageSrc ?? "fallback"}
           alt={imageAlt}
@@ -120,14 +120,14 @@ function LiveCard({
             {eyebrow}
           </span>
         </div>
-        <span className="mt-3.5 block text-balance text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+        <span className="mt-3.5 line-clamp-2 block text-balance text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
           {title}
         </span>
-        <span className="mt-2.5 block text-sm leading-6 text-muted-foreground tabular-nums">
+        <span className="mt-2 block text-sm leading-6 text-muted-foreground tabular-nums">
           {meta}
         </span>
-        <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-foreground">
-          {cta}
+        <span className="mt-auto inline-flex items-center justify-between gap-2 border-t border-border/50 pt-4 text-sm font-medium text-primary-strong">
+          <span>{cta}</span>
           <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </span>
       </div>
@@ -193,7 +193,7 @@ export function HomePage() {
                 ? `Ljudi za stolovima u ${nextEvent.venue}, lokaciji sljedećeg DvadesetJedan druženja`
                 : "DvadesetJedan Bitcoin signal"
             }
-            className="absolute inset-0 h-full w-full object-cover object-[68%_center] transition-[filter] duration-200 dark:brightness-[0.72] dark:saturate-[0.85] motion-reduce:transition-none sm:object-center lg:object-right"
+            className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-[filter] duration-200 dark:brightness-[0.72] dark:saturate-[0.85] motion-reduce:transition-none sm:object-[64%_center] lg:object-right"
             decoding="async"
             fetchPriority="high"
             height={1080}
@@ -214,7 +214,7 @@ export function HomePage() {
                 <span className="size-2 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.13)]" />
                 Bitcoin-only / na našim jezicima
               </p>
-              <h1 className="safe-heading mt-7 max-w-4xl text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[#1e1811] dark:text-[#fff4e6] sm:text-6xl lg:text-[4.75rem]">
+              <h1 className="safe-heading mt-7 max-w-4xl text-balance text-4xl font-semibold leading-[1.01] tracking-[-0.042em] text-[#1e1811] dark:text-[#fff4e6] sm:text-6xl lg:text-[4.65rem]">
                 Bitcoin signal. Lokalna zajednica. Stvarna druženja.
               </h1>
               <p className="mt-7 max-w-2xl text-pretty text-base leading-8 text-[#5f4d3c] dark:text-[#d3bfa8] sm:text-xl">
@@ -253,18 +253,21 @@ export function HomePage() {
 
             {nextEvent ? (
               <a
-                className="mt-10 w-full rounded-[1.4rem] bg-[#fffaf4]/90 p-5 text-[#1e1811] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_16px_38px_rgba(52,35,14,0.12)] backdrop-blur-md transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[#fffaf4] hover:shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_18px_42px_rgba(52,35,14,0.15)] active:scale-[0.96] dark:bg-[#241b15]/92 dark:text-[#fff4e6] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_16px_38px_rgba(0,0,0,0.3)] dark:hover:bg-[#2d2119] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_18px_42px_rgba(0,0,0,0.36)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:max-w-md sm:p-6 lg:absolute lg:bottom-8 lg:right-8 lg:mt-0 lg:w-[22rem]"
+                className="group mt-10 flex w-full items-center justify-between gap-4 rounded-[1.25rem] bg-[#fffaf4]/88 px-5 py-4 text-[#1e1811] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_14px_34px_rgba(52,35,14,0.12)] backdrop-blur-md transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[#fffaf4] hover:shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_18px_40px_rgba(52,35,14,0.16)] active:scale-[0.96] dark:bg-[#241b15]/88 dark:text-[#fff4e6] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_16px_38px_rgba(0,0,0,0.34)] dark:hover:bg-[#2d2119] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_18px_42px_rgba(0,0,0,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:max-w-md lg:absolute lg:bottom-7 lg:right-8 lg:mt-0 lg:w-auto lg:min-w-[19rem] lg:max-w-[23rem]"
                 href={eventHref(nextEvent.slug)}
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
-                  Sljedeće druženje
-                </p>
-                <p className="mt-2 text-xl font-semibold tracking-[-0.03em]">
-                  {eventCityName(nextEvent)}
-                </p>
-                <p className="mt-2 text-pretty text-sm leading-6 text-[#6d5b4a] dark:text-[#c9b197] tabular-nums">
-                  {formatEventDate(nextEvent)} · {nextEvent.venue}
-                </p>
+                <div className="min-w-0">
+                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-primary-strong">
+                    Sljedeće druženje
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tracking-[-0.03em]">
+                    {eventCityName(nextEvent)}
+                  </p>
+                  <p className="mt-0.5 text-pretty text-xs leading-5 text-[#6d5b4a] dark:text-[#c9b197] tabular-nums">
+                    {formatEventDate(nextEvent)} · {nextEvent.venue}
+                  </p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-primary-strong transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
               </a>
             ) : null}
           </div>
@@ -406,7 +409,7 @@ export function HomePage() {
           className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20"
         >
           <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="flex flex-col justify-between rounded-[2rem] border border-border/80 bg-card px-6 py-8 sm:px-8 sm:py-9">
+            <div className="flex flex-col justify-between rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
                   Počni bez žurbe
@@ -455,7 +458,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="rounded-[2rem] border border-border/80 bg-card px-6 py-8 sm:px-8 sm:py-9">
+            <div className="rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
@@ -480,7 +483,7 @@ export function HomePage() {
 
                   return (
                     <a
-                      className="group block rounded-[1.35rem] border border-border/75 bg-background/70 px-5 py-4 transition-[translate,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:bg-background active:scale-[0.98] motion-reduce:transition-none"
+                      className="group block rounded-[1.125rem] bg-background/75 px-5 py-4 shadow-[var(--shadow-border)] transition-[translate,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none"
                       href={articleHref(article.slug)}
                       key={article.slug}
                     >

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { ArrowUpRight, Check, CheckCircle2, Copy, HeartHandshake } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -131,14 +131,16 @@ function NostrLinkCard({
 function LinkList({
   title,
   links,
+  note,
 }: {
   title: string
   links: CommunityProject["links"]
+  note?: ReactNode
 }) {
   if (!links.length) return null
 
   return (
-    <section className="rounded-[1.6rem] border border-border/80 bg-card px-6 py-6">
+    <section className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]">
       <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
         {title}
       </h2>
@@ -169,7 +171,7 @@ function LinkList({
 
           return (
             <div
-              className="rounded-[1rem] border border-border/80 bg-background px-4 py-3 text-sm leading-7 text-muted-foreground sm:px-6"
+              className="rounded-[1.125rem] bg-background/85 px-4 py-3 text-sm leading-7 text-muted-foreground shadow-[var(--shadow-border)] sm:px-5"
               key={`${link.label}-${link.href}`}
             >
               <span className="font-medium text-foreground">{link.label}:</span>{" "}
@@ -178,6 +180,7 @@ function LinkList({
           )
         })}
       </div>
+      {note ? <div className="mt-5 border-t border-border/60 pt-4">{note}</div> : null}
     </section>
   )
 }
@@ -217,7 +220,7 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
       <main className="mx-auto max-w-5xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href={COMMUNITY_PROJECTS_URL}>Iz zajednice</BackLink>
 
-        <article className="overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/75 px-6 py-8 sm:px-10 sm:py-12">
+        <article className="overflow-hidden rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-11">
           <div className="flex flex-wrap gap-2">
             <Badge variant="outline">
               {communityProjectCategoryLabels[project.category]}
@@ -230,50 +233,47 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
             </Badge>
           </div>
 
-          <h1 className="safe-heading mt-5 text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-6xl">
+          <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
             {project.title}
           </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">
             {project.summary}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span
-                className="rounded-full border border-border/80 bg-background px-3 py-1 text-xs text-muted-foreground"
-                key={tag}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+          <p className="mt-5 text-xs font-medium text-muted-foreground">
+            {project.tags.slice(0, 4).join(" · ")}
+          </p>
 
-          <div className="mt-10 space-y-5 text-base leading-8 text-foreground">
+          <div className="mt-8 space-y-5 text-base leading-8 text-foreground">
             {project.description.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
-          <p className="mt-8 rounded-[1.4rem] border border-primary/20 bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground sm:px-6">
-            {relationshipNote(project)}
-          </p>
+          {!project.description.some((paragraph) =>
+            paragraph.includes("Ovo nije službeni projekt DvadesetJedan zajednice"),
+          ) ? (
+            <p className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)] sm:px-6">
+              {relationshipNote(project)}
+            </p>
+          ) : null}
 
           {project.needsDetails ? (
-            <p className="mt-4 rounded-[1.4rem] border border-border/80 bg-background/70 px-5 py-4 text-sm leading-7 text-muted-foreground sm:px-6">
+            <p className="mt-4 rounded-[1.25rem] bg-background/80 px-5 py-4 text-sm leading-7 text-muted-foreground shadow-[var(--shadow-border)] sm:px-6">
               Ovaj unos je početna verzija. Projekt može poslati dodatni opis,
               linkove ili materijale za objavu.
             </p>
           ) : null}
         </article>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Kako možeš pomoći
           </h2>
           <ul className="mt-6 grid gap-3 text-base leading-8 text-muted-foreground md:grid-cols-2">
             {helpItems.map((item) => (
               <li className="flex gap-3" key={item}>
-                <CheckCircle2 className="mt-1 size-4 shrink-0 text-primary-strong" />
+                <CheckCircle2 className="mt-1.5 size-4 shrink-0 text-primary-strong" />
                 <span>{item}</span>
               </li>
             ))}
@@ -281,14 +281,14 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
         </section>
 
         {project.topics?.length ? (
-          <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+          <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
             <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
               Teme iz serijala
             </h2>
             <div className="mt-6 flex flex-wrap gap-2">
               {project.topics.map((topic) => (
                 <span
-                  className="rounded-full border border-border/80 bg-background px-3 py-1 text-sm text-muted-foreground"
+                  className="rounded-full bg-background/85 px-3 py-1 text-sm text-muted-foreground shadow-[var(--shadow-border)]"
                   key={topic}
                 >
                   {topic}
@@ -298,22 +298,24 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
           </section>
         ) : null}
 
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
+        <div className="mt-8 grid items-start gap-5 lg:grid-cols-2">
           <LinkList links={regularLinks} title="Linkovi projekta" />
-          <LinkList links={donationLinks} title="Podrži projekt" />
-        </div>
-
-        {donationLinks.length ? (
-          <section className="mt-5 rounded-[1.6rem] border border-primary/20 bg-primary/8 px-6 py-5">
-            <div className="flex gap-3">
-              <HeartHandshake className="mt-1 size-5 shrink-0 text-primary-strong" />
-              <div className="space-y-3 text-sm leading-7 text-foreground">
-                {project.donationNote ? <p>{project.donationNote}</p> : null}
-                <p>{donationDisclaimer}</p>
+          <LinkList
+            links={donationLinks}
+            note={
+              <div className="flex gap-3 text-xs leading-6 text-muted-foreground">
+                <HeartHandshake className="mt-0.5 size-4 shrink-0 text-primary-strong" />
+                <div className="space-y-1.5">
+                  {project.donationNote ? (
+                    <p className="text-foreground">{project.donationNote}</p>
+                  ) : null}
+                  <p>{donationDisclaimer}</p>
+                </div>
               </div>
-            </div>
-          </section>
-        ) : null}
+            }
+            title="Podrži projekt"
+          />
+        </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
           <ActionButton

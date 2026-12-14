@@ -1,12 +1,110 @@
-import { ArrowUpRight, PlayCircle, Send } from "lucide-react"
+import { ArrowUpRight, PlayCircle, Radio, Send } from "lucide-react"
+import { useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { PageHero } from "@/components/PageHero"
+import { SafeImage } from "@/components/SafeImage"
 import { YOUTUBE_URL } from "@/data/site"
-import { episodes } from "@/data/episodes"
+import { episodes, type EpisodeEntry } from "@/data/episodes"
 import { communityHref, episodeHref, formatEpisodeDate } from "@/lib/content"
+import { getYoutubeThumbnail } from "@/lib/images"
 import { usePageMeta } from "@/lib/usePageMeta"
+
+function EpisodeCard({
+  episode,
+  featured = false,
+}: {
+  episode: EpisodeEntry
+  featured?: boolean
+}) {
+  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const [failedPrimary, setFailedPrimary] = useState(false)
+  const imageSrc = failedPrimary
+    ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
+    : (thumbs?.jpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
+  const webpSrc = failedPrimary ? thumbs?.fallbackWebp : thumbs?.webp
+
+  return (
+    <a
+      className={`group overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none ${
+        featured
+          ? "grid md:grid-cols-[1.15fr_1fr]"
+          : "flex h-full flex-col"
+      }`}
+      href={episodeHref(episode.slug)}
+    >
+      <div
+        className={`relative overflow-hidden bg-muted/50 ${
+          featured
+            ? "aspect-video md:aspect-auto md:min-h-[19rem]"
+            : "aspect-video w-full"
+        }`}
+      >
+        <SafeImage
+          alt={`Thumbnail epizode: ${episode.title}`}
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+          fallbackClassName="h-full w-full object-cover"
+          height={720}
+          loading={featured ? "eager" : "lazy"}
+          onError={() => setFailedPrimary(true)}
+          pictureClassName="block h-full w-full"
+          sizes={
+            featured
+              ? "(min-width: 1280px) 660px, (min-width: 768px) 52vw, 95vw"
+              : "(min-width: 1024px) 380px, (min-width: 768px) 48vw, 95vw"
+          }
+          src={imageSrc}
+          webpSrc={webpSrc}
+          width={1280}
+        />
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
+          <PlayCircle className="size-3.5 text-[#f7a53c]" />
+          {featured ? "Najnovija epizoda" : "Epizoda"}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        {episode.publishedAt ? (
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground tabular-nums">
+            {formatEpisodeDate(episode.publishedAt)}
+          </p>
+        ) : null}
+        <h3
+          className={`safe-heading mt-2.5 font-semibold tracking-[-0.03em] text-foreground ${
+            featured ? "text-2xl sm:text-3xl" : "line-clamp-2 text-lg sm:text-xl"
+          }`}
+        >
+          {episode.title}
+        </h3>
+        {episode.needsShownotes ? (
+          <span className="mt-3 inline-flex w-fit rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
+            Sažetak treba dodati
+          </span>
+        ) : null}
+        <p
+          className={`mt-3 text-sm leading-7 text-muted-foreground ${
+            featured ? "" : "line-clamp-3"
+          }`}
+        >
+          {episode.summary}
+        </p>
+        <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-4 text-sm">
+          <span className="text-xs text-muted-foreground">
+            {episode.chapters?.length
+              ? `${episode.chapters.length} poglavlja`
+              : "Video i bilješke"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium text-primary-strong">
+            Pogledaj
+            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </span>
+        </div>
+      </div>
+    </a>
+  )
+}
 
 export function LivestreamPage() {
   usePageMeta(
@@ -20,192 +118,95 @@ export function LivestreamPage() {
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href="/">Početna</BackLink>
-        <section className="grid gap-8 overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
-          <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-              Livestream
-            </p>
-            <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
-              Livestream
-            </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              DvadesetJedan okuplja zajednicu kroz Bitcoin livestream: vijesti,
-              komentare, razgovore, pitanja uživo i regionalnu perspektivu.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+
+        <PageHero
+          actions={
+            <>
               <ActionButton
+                external={Boolean(YOUTUBE_URL)}
                 href={YOUTUBE_URL}
                 icon={<PlayCircle className="size-4" />}
-                external={Boolean(YOUTUBE_URL)}
                 primary
               >
                 Otvori YouTube kanal
               </ActionButton>
               <ActionButton
+                external
                 href={communityHref()}
                 icon={<Send className="size-4" />}
-                external
               >
                 Postavi pitanje u Telegram grupi
               </ActionButton>
+            </>
+          }
+          aside={
+            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Signal uživo
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-2xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
+                    {episodes.length}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    dokumentiranih emisija
+                  </p>
+                </div>
+                <div>
+                  <p className="inline-flex items-center gap-1.5 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                    <Radio className="size-4 text-primary-strong" />
+                    Nedjelja
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    uobičajeni termin
+                  </p>
+                </div>
+              </div>
+              {latestEpisode?.publishedAt ? (
+                <p className="mt-4 border-t border-border/60 pt-3.5 text-xs text-muted-foreground tabular-nums">
+                  Zadnja epizoda: {formatEpisodeDate(latestEpisode.publishedAt)}
+                </p>
+              ) : null}
             </div>
-          </div>
+          }
+          eyebrow="Livestream"
+          intro="DvadesetJedan okuplja zajednicu kroz Bitcoin livestream: vijesti, komentare, razgovore, pitanja uživo i regionalnu perspektivu."
+          title="Livestream"
+        />
 
-          <div className="mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center rounded-[2rem] border border-primary/25 bg-[#070707] p-7 shadow-soft">
-            <img
-              alt="Twenty One beacon ikona za livestream"
-              className="h-full w-full object-contain drop-shadow-[0_0_24px_rgba(247,147,26,0.35)]"
-              src="/images/twentyone-beacon.svg"
-              width={1009}
-              height={810}
-            />
-          </div>
-        </section>
-
-        <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6">
-            <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
+        {latestEpisode ? (
+          <section className="mt-10">
+            <h2 className="mb-5 text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
               Najnovija epizoda
-            </p>
-            {latestEpisode ? (
-              <>
-                <h2 className="safe-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
-                  <a
-                    className="hover:text-primary-strong"
-                    href={episodeHref(latestEpisode.slug)}
-                  >
-                    {latestEpisode.title}
-                  </a>
-                </h2>
-                {latestEpisode.publishedAt ? (
-                  <p className="mt-3 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    {formatEpisodeDate(latestEpisode.publishedAt)}
-                  </p>
-                ) : null}
-                {latestEpisode.needsShownotes ? (
-                  <p className="mt-3 inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
-                    Sažetak treba dodati
-                  </p>
-                ) : null}
-                <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  {latestEpisode.summary}
-                </p>
-                <div className="mt-6">
-                  <ActionButton
-                    href={episodeHref(latestEpisode.slug)}
-                    icon={<ArrowUpRight className="size-4" />}
-                    primary
-                  >
-                    Pogledaj epizodu
-                  </ActionButton>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
-                  Arhiva je još prazna
-                </h2>
-                <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  Trenutno nema ručno dodanih epizoda u arhivi. Najnovije
-                  livestreamove možeš pronaći na YouTube kanalu DvadesetJedan, a
-                  pitanja i prijedloge tema možeš poslati u Telegram grupi.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <ActionButton
-                    href={YOUTUBE_URL}
-                    icon={<PlayCircle className="size-4" />}
-                    external={Boolean(YOUTUBE_URL)}
-                    primary
-                  >
-                    Otvori YouTube kanal
-                  </ActionButton>
-                  <ActionButton
-                    href={communityHref()}
-                    icon={<Send className="size-4" />}
-                    external
-                  >
-                    Predloži temu u Telegram grupi
-                  </ActionButton>
-                </div>
-              </>
-            )}
-          </div>
+            </h2>
+            <EpisodeCard episode={latestEpisode} featured />
+          </section>
+        ) : null}
 
-          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6">
-            <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
-              Kako sudjelovati
-            </p>
-            <ul className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
-              <li>Prati prijenos i uključi se u razgovor.</li>
-              <li>Pošalji pitanje ili temu kroz Telegram grupu.</li>
-              <li>Podijeli korisne epizode s ljudima kojima mogu pomoći.</li>
-            </ul>
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6">
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
               Arhiva epizoda
             </h2>
-            {archive.length ? (
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                {archive.map((episode) => (
-                  <article
-                    key={episode.slug}
-                    className="rounded-[1.4rem] border border-border/70 bg-background/70 px-5 py-5 transition-colors hover:border-primary/40 sm:px-6"
-                  >
-                    {episode.publishedAt ? (
-                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                        {formatEpisodeDate(episode.publishedAt)}
-                      </p>
-                    ) : null}
-                    <h3 className="safe-heading text-xl font-semibold tracking-[-0.03em] text-foreground">
-                      <a
-                        className="hover:text-primary-strong"
-                        href={episodeHref(episode.slug)}
-                      >
-                        {episode.title}
-                      </a>
-                    </h3>
-                    {episode.needsShownotes ? (
-                      <p className="mt-3 inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
-                        Sažetak treba dodati
-                      </p>
-                    ) : null}
-                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                      {episode.summary}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-4">
-                <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
-                  Trenutno nema ručno dodanih epizoda u arhivi. Najnovije
-                  livestreamove možeš pronaći na YouTube kanalu DvadesetJedan, a
-                  pitanja i prijedloge tema možeš poslati u Telegram grupi.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <ActionButton
-                    href={YOUTUBE_URL}
-                    icon={<PlayCircle className="size-4" />}
-                    external={Boolean(YOUTUBE_URL)}
-                    primary
-                  >
-                    Otvori YouTube kanal
-                  </ActionButton>
-                  <ActionButton
-                    href={communityHref()}
-                    icon={<Send className="size-4" />}
-                    external
-                  >
-                    Predloži temu u Telegram grupi
-                  </ActionButton>
-                </div>
-              </div>
-            )}
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {archive.length} ranijih emisija
+            </p>
           </div>
+          {archive.length ? (
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {archive.map((episode) => (
+                <EpisodeCard episode={episode} key={episode.slug} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)]">
+              <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
+                Trenutno nema dodatnih epizoda u arhivi. Sve prijenose možeš
+                pratiti na YouTube kanalu DvadesetJedan.
+              </p>
+            </div>
+          )}
         </section>
       </main>
     </Layout>

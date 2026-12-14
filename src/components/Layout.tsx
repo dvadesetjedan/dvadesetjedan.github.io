@@ -14,7 +14,7 @@ export function Layout({ children }: { children: ReactNode }) {
         Preskoči na sadržaj
       </a>
       <Header />
-      <div id="main-content" tabIndex={-1} className="outline-none">
+      <div id="main-content" tabIndex={-1} className="relative z-0 isolate outline-none">
         {children}
       </div>
       <Footer />

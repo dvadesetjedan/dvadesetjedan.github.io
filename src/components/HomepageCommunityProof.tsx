@@ -1,4 +1,4 @@
-import { ArrowUpRight, Expand, MapPin, MessageCircle } from "lucide-react"
+import { ArrowUpRight, Expand, MapPin } from "lucide-react"
 import { useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -98,7 +98,7 @@ export function HomepageCommunityProof({
             {photoWall.map((photo, index) => (
               <figure
                 className={cn(
-                  "group relative h-72 min-w-[82vw] snap-center overflow-hidden rounded-[1.5rem] bg-[#242022] md:h-auto md:min-w-0",
+                  "group relative h-72 min-w-[82vw] snap-center overflow-hidden rounded-[1.5rem] bg-[#17120e] md:h-auto md:min-w-0",
                   photoWallClasses[index],
                 )}
                 key={photo.src}
@@ -128,7 +128,7 @@ export function HomepageCommunityProof({
                     width={1400}
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                  <span className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-black/65 text-white shadow-[0_0_0_1px_rgba(255,255,255,0.16)] backdrop-blur transition-[scale,background-color] duration-150 ease-out group-hover:bg-black/82 group-hover:scale-105">
+                  <span className="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-full bg-black/65 text-white shadow-[0_0_0_1px_rgba(255,255,255,0.16)] backdrop-blur transition-colors duration-150 ease-out group-hover:bg-black/82">
                     <Expand className="size-4" />
                   </span>
                 </button>
@@ -142,15 +142,15 @@ export function HomepageCommunityProof({
       </section>
 
       <section
-        className="scroll-mt-32 bg-[#242022] py-16 text-[#fff8ef] sm:py-24"
+        className="scroll-mt-32 bg-[#17120e] py-16 text-[#fff8ef] sm:py-24"
         id="druzenja"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-8 max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#a9ecd5]">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f7a53c]">
               Gdje se družimo
             </p>
-            <h2 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.055em] sm:text-6xl">
+            <h2 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">
               Lokalna mreža i sljedeća druženja.
             </h2>
           </div>
@@ -222,7 +222,7 @@ export function HomepageCommunityProof({
                     <ArrowUpRight className="size-4" />
                   </a>
                   <a
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#a9ecd5] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#f7a53c] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
                     href={communityHref()}
                     rel="noopener noreferrer"
                     target="_blank"
@@ -237,19 +237,21 @@ export function HomepageCommunityProof({
       </section>
 
       <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 sm:pt-24">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#242022] px-6 py-10 text-white sm:px-12 sm:py-14">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#17120e] px-6 py-10 text-white sm:px-12 sm:py-14">
           <SafeImage
             alt="DvadesetJedan Bitcoin druženje na Rabu."
-            className="absolute inset-0 h-full w-full object-cover opacity-55 outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+            className="absolute inset-0 h-full w-full object-cover object-[center_22%] opacity-60 outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
             height={900}
             sizes="(min-width: 1280px) 1280px, 100vw"
             src="/images/events/Rab meetup 2022.37.jpeg"
             width={1400}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#171315]/95 via-[#171315]/80 to-[#171315]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#140f0b]/95 via-[#140f0b]/78 to-[#140f0b]/25" />
           <div className="relative max-w-3xl">
-            <MessageCircle className="size-7 text-[#ffd35f]" />
-            <h2 className="mt-5 text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-6xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f7a53c]">
+              Lokalna mreža
+            </p>
+            <h2 className="mt-4 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.045em] sm:text-6xl">
               Bitcoin je globalan. Zajednica počinje lokalno.
             </h2>
             <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-white/75 sm:text-lg">

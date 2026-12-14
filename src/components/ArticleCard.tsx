@@ -12,7 +12,7 @@ export function ArticleCard({ article }: { article: ArticleMeta }) {
 
   return (
     <a
-      className="group block rounded-[1.6rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:px-6"
+      className="group flex h-full flex-col rounded-[1.5rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:px-6"
       href={articleHref(article.slug)}
     >
       <div className="flex flex-wrap gap-2">
@@ -45,9 +45,9 @@ export function ArticleCard({ article }: { article: ArticleMeta }) {
           {curation.blurb}
         </p>
       ) : null}
-      <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-strong">
+      <span className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-medium text-primary-strong">
         Čitaj članak
-        <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
       </span>
     </a>
   )

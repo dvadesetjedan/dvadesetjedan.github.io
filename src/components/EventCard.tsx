@@ -34,64 +34,65 @@ export function EventCard({ event }: { event: EventEntry }) {
 
   return (
     <a
-      className="group overflow-hidden rounded-[1.8rem] bg-card/70 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+      className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-card/85 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
       href={eventHref(event.slug)}
     >
-      <div className="relative">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/50">
         <SafeImage
           key={coverImage ?? "fallback"}
           alt={`${event.title} — ${locationLabel ?? event.city}`}
-          className={`h-60 w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
-          fallbackClassName={`h-60 w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
+          className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${event.coverObjectPosition ?? "object-center"}`}
+          fallbackClassName={`h-full w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
+          height={900}
           onError={() => {
             if (youtubeThumb && !useFallbackThumb) {
               setFailedThumbSrc(youtubeThumb.jpg)
             }
           }}
+          pictureClassName="block h-full w-full"
           sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 95vw"
           src={coverImage}
           webpSrc={coverWebp}
+          width={1440}
         />
         {youtubeId ? (
-          <span className="absolute bottom-4 right-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
+          <span className="absolute bottom-3.5 right-3.5 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
             <PlayCircle className="size-3.5" />
             {event.videoLabel ? "Aftermovie" : "Video zapis"}
           </span>
         ) : gallery?.photos.length ? (
-          <span className="absolute bottom-4 right-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
+          <span className="absolute bottom-3.5 right-3.5 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
             <Images className="size-3.5" />
             Fotografije · {gallery.photos.length}
           </span>
         ) : null}
       </div>
-      <div className="space-y-5 px-5 py-5 sm:px-6 sm:py-6">
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-2 tabular-nums">
-            <CalendarDays className="size-4" />
+      <div className="flex flex-1 flex-col px-5 py-5 sm:px-6 sm:py-6">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <CalendarDays className="size-3.5 text-primary-strong" />
             {formatEventDate(event)}
           </span>
-          <span className="inline-flex items-center gap-2">
-            <MapPinned className="size-4" />
+          <span className="inline-flex items-center gap-1.5">
+            <MapPinned className="size-3.5 text-primary-strong" />
             {event.city}, {event.country}
           </span>
         </div>
 
-        <div>
-          <h3 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            {event.title}
-          </h3>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            {event.summary}
-          </p>
-        </div>
+        <h3 className="mt-3.5 text-2xl font-semibold tracking-[-0.035em] text-foreground">
+          {event.title}
+        </h3>
+        <p className="mt-2.5 text-sm leading-7 text-muted-foreground">
+          {event.summary}
+        </p>
 
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
+        <div className="mt-auto flex items-center justify-between gap-4 border-t border-border/50 pt-4 text-sm">
+          <span className="truncate text-muted-foreground">
             {locationLabel ?? "Arhivski zapis"}
           </span>
-          <span className="inline-flex items-center gap-2 text-foreground">
+          <span className="inline-flex shrink-0 items-center gap-2 font-medium text-primary-strong">
             Detalji
-            <MoveRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            <MoveRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </span>
         </div>
       </div>

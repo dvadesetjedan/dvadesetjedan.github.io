@@ -129,6 +129,7 @@ const getThemeSnapshot = (): ColorTheme => getInitialTheme()
 const getServerThemeSnapshot = (): ColorTheme => "light"
 
 export function Header() {
+  const headerRef = useRef<HTMLElement>(null)
   const drawerRef = useRef<HTMLDialogElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLElement>(null)
@@ -180,6 +181,15 @@ export function Header() {
     const scroller = scrollerRef.current
     const sheet = sheetRef.current
     if (!drawer || !scroller || !sheet) return
+
+    const syncHeaderScroll = () => {
+      if (headerRef.current) {
+        headerRef.current.dataset.scrolled =
+          window.scrollY > 12 ? "true" : "false"
+      }
+    }
+    syncHeaderScroll()
+    window.addEventListener("scroll", syncHeaderScroll, { passive: true })
 
     const visibleThreshold = 1 / Math.max(1, window.innerWidth)
     const observer = new IntersectionObserver(
@@ -234,6 +244,7 @@ export function Header() {
     mediaQuery.addEventListener("change", onMediaChange)
 
     return () => {
+      window.removeEventListener("scroll", syncHeaderScroll)
       observer.disconnect()
       removeScrollFallback?.()
       drawer.removeEventListener("cancel", onCancel)
@@ -251,7 +262,10 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl">
+      <header
+        className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl transition-shadow duration-150"
+        ref={headerRef}
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
           <a
             aria-label="DvadesetJedan početna"
@@ -323,6 +337,7 @@ export function Header() {
               }
               className="relative inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
               onClick={toggleTheme}
+              onMouseDown={(event) => event.preventDefault()}
               type="button"
             >
               <span
@@ -441,7 +456,7 @@ export function Header() {
 
             <div className="mt-6 border-t border-border/70 pt-5">
               <a
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-border)] transition-transform active:scale-[0.96] motion-reduce:transition-none"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-3 text-sm font-semibold text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-transform active:scale-[0.96] motion-reduce:transition-none"
                 href={communityHref()}
                 onClick={closeDrawer}
                 rel="noopener noreferrer"

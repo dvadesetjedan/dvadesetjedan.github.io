@@ -221,7 +221,7 @@ export function ArticlePage({
               : undefined
           }
         >
-          <article className="min-w-0 rounded-[2.2rem] border border-border/80 bg-card/75 px-6 py-8 sm:px-10 sm:py-12">
+          <article className="min-w-0 rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-12">
             <header className="border-b border-border/75 pb-8">
               <div className="flex flex-wrap gap-2">
                 {curation ? (
@@ -236,11 +236,11 @@ export function ArticlePage({
                 ) : null}
               </div>
 
-              <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.04] tracking-[-0.05em] text-foreground sm:text-6xl">
+              <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.038em] text-foreground sm:text-5xl">
                 {article.title}
               </h1>
               {curation ? (
-                <p className="mt-5 max-w-3xl text-lg leading-8 text-foreground/85">
+                <p className="mt-5 max-w-3xl text-lg leading-8 text-foreground/85 sm:text-xl">
                   {curation.blurb}
                 </p>
               ) : null}
@@ -288,7 +288,7 @@ export function ArticlePage({
             </header>
 
             {hasToc ? (
-              <details className="mt-8 rounded-[1.4rem] border border-border/80 bg-background/70 px-5 py-3.5 xl:hidden">
+              <details className="mt-8 rounded-[1.25rem] bg-background/80 px-5 py-3.5 shadow-[var(--shadow-border)] xl:hidden">
                 <summary className="disclosure-summary cursor-pointer text-sm font-semibold text-foreground">
                   Sadržaj članka ({prepared.headings.length})
                 </summary>
@@ -341,14 +341,14 @@ export function ArticlePage({
             ) : null}
 
             {recommendedSlugs.length ? (
-              <section className="mt-12 rounded-[1.6rem] border border-border/80 bg-background/75 px-5 py-6 sm:px-6">
+              <section className="mt-12 border-t border-border/75 pt-10">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
                   Nastavi čitati
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
                   Preporučeno dalje
                 </h2>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {recommendedSlugs.map((slug) => {
                     const nextArticle = articles.find(
                       (entry) => entry.slug === slug,
@@ -357,7 +357,7 @@ export function ArticlePage({
 
                     return (
                       <a
-                        className="group flex flex-col justify-between rounded-[1.25rem] border border-border/80 bg-card px-4 py-4 transition-[translate,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-primary/40 motion-reduce:transition-none"
+                        className="group flex flex-col justify-between rounded-[1.25rem] bg-background/80 px-5 py-5 shadow-[var(--shadow-border)] transition-[translate,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
                         href={articleHref(slug)}
                         key={slug}
                       >
@@ -371,7 +371,7 @@ export function ArticlePage({
                             {nextArticle?.title ?? slug}
                           </p>
                         </div>
-                        <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground">
+                        <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-primary-strong group-hover:text-foreground">
                           Pročitaj članak
                           <ArrowRight className="size-3.5" />
                         </span>
@@ -382,7 +382,7 @@ export function ArticlePage({
               </section>
             ) : null}
 
-            <section className="mt-6 rounded-[1.6rem] border border-primary/20 bg-primary/6 px-5 py-6 sm:px-6">
+            <section className="mt-10 border-t border-border/75 pt-10">
               <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
                 Želiš produbiti ovu temu?
               </h2>
@@ -417,7 +417,7 @@ export function ArticlePage({
 
           {hasToc ? (
             <aside className="hidden xl:sticky xl:top-28 xl:block">
-              <div className="rounded-[1.6rem] border border-border/80 bg-card/85 px-5 py-5">
+              <div className="rounded-[1.5rem] bg-card/85 px-5 py-5 shadow-[var(--shadow-border)]">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Sadržaj članka
                 </p>

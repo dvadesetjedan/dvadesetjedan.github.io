@@ -13,7 +13,7 @@ function WorldMapHeroGraphic() {
   return (
     <figure
       aria-label="Stilizirana karta svijeta s DvadesetJedan regijom u narančastoj boji"
-      className="mt-8 overflow-hidden rounded-[1.8rem] border border-border/70 bg-[#050505] shadow-soft"
+      className="mt-8 overflow-hidden rounded-[1.5rem] bg-[#120e0b] shadow-[var(--shadow-border)]"
     >
       <img
         alt="DvadesetJedan na TwentyOne.World karti"
@@ -42,11 +42,12 @@ export function AboutPage() {
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href="/">Početna</BackLink>
-        <section className="overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12">
-          <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-            O projektu
+        <section className="overflow-hidden rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-11">
+          <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
+            <span className="size-1.5 rounded-full bg-primary" />
+            <span>O projektu</span>
           </p>
-          <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
+          <h1 className="safe-heading mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
             O projektu
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
@@ -61,7 +62,7 @@ export function AboutPage() {
           title="Što je DvadesetJedan?"
           intro="DvadesetJedan okuplja bitcoinere s Balkana kroz javni sadržaj, razgovore, prijevode, Telegram grupu i lokalna druženja. Projekt je namjerno Bitcoin-only: bez tokena, bez trading signala, bez obećanja prinosa i bez kratkoročnog hypea."
         >
-          <div className="rounded-[1.6rem] border border-border/80 bg-card px-6 py-6 text-base leading-8 text-foreground">
+          <div className="rounded-[1.5rem] bg-card px-6 py-6 text-base leading-8 text-foreground shadow-[var(--shadow-border)]">
             Lokalni jezik i regionalni kontekst nisu ukras, nego način da
             razgovor o Bitcoinu bude bliži stvarnim pitanjima ljudi iz našeg
             prostora.
@@ -72,7 +73,7 @@ export function AboutPage() {
           title="Zašto postoji?"
           intro="Većina ljudi prvi put čuje za Bitcoin kroz cijenu, medijske naslove, cikluse rasta i pada ili površne rasprave o kriptovalutama. Takav ulaz često stvara više buke nego razumijevanja. DvadesetJedan postoji kako bi se Bitcoin promatrao kroz pitanje novca, štednje, inflacije, osobne odgovornosti, samostalnog skrbništva i dugoročnog razmišljanja."
         >
-          <div className="rounded-[1.6rem] border border-border/80 bg-card px-6 py-6 text-base leading-8 text-foreground">
+          <div className="rounded-[1.5rem] bg-card px-6 py-6 text-base leading-8 text-foreground shadow-[var(--shadow-border)]">
             Cilj nije reći ljudima što da misle, nego stvoriti bolji prostor za
             pitanja, izvore i dublje razumijevanje.
           </div>
@@ -82,7 +83,7 @@ export function AboutPage() {
           title="Zašto Balkan treba Bitcoin signal?"
           intro="Balkan dobro poznaje inflaciju, nestabilne institucije, migracije, valutne promjene i nepovjerenje u papirnati novac. Zato Bitcoin ovdje nije apstraktna tema, nego konkretno pitanje slobode, štednje, odgovornosti i dugoročnog planiranja."
         >
-          <div className="rounded-[1.6rem] border border-border/80 bg-card px-6 py-6 text-base leading-8 text-foreground">
+          <div className="rounded-[1.5rem] bg-card px-6 py-6 text-base leading-8 text-foreground shadow-[var(--shadow-border)]">
             Regionalni signal pomaže da se globalna tema prevede u svakodnevni
             život, bez kopiranja tuđeg jezika, hypea ili tržišne buke.
           </div>

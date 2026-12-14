@@ -2,7 +2,7 @@ import { ArrowUpRight, MapPin } from "lucide-react"
 
 export function TwentyOneWorldNetwork({ href }: { href: string }) {
   return (
-    <div className="overflow-hidden rounded-[2rem] bg-[#050505] text-[#fff8ee] shadow-[var(--shadow-border)]">
+    <div className="overflow-hidden rounded-[1.75rem] bg-[#14100d] text-[#fff8ee] shadow-[var(--shadow-border)]">
       <div className="grid gap-7 px-5 pb-3 pt-7 sm:px-8 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-10">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f7931a]">
@@ -63,7 +63,7 @@ export function TwentyOneWorldNetwork({ href }: { href: string }) {
           </p>
         </div>
         <a
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f7931a] px-5 py-3 text-sm font-semibold text-[#160d04] transition-[translate,scale,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[#ffa52f] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-fit"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-3 text-sm font-semibold text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-fit"
           href={href}
           rel="noopener noreferrer"
           target="_blank"

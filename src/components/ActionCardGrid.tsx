@@ -18,7 +18,7 @@ export function ActionCardGrid({ items }: ActionCardGridProps) {
       {items.map((item) => (
         <div
           key={item.title}
-          className="rounded-[1.6rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6"
+          className="flex h-full flex-col rounded-[1.5rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6"
         >
           <h3 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
             {item.title}
@@ -26,7 +26,7 @@ export function ActionCardGrid({ items }: ActionCardGridProps) {
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
             {item.text}
           </p>
-          <div className="mt-5">
+          <div className="mt-auto pt-5">
             <ActionButton
               href={item.href}
               icon={<ArrowUpRight className="size-4" />}

@@ -63,9 +63,9 @@ export function TopicsPage() {
           {topicGroups.map((group) => (
             <div
               key={group.title}
-              className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6"
+              className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]"
             >
-              <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
+              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
                 {group.title}
               </h2>
               <div className="mt-6 space-y-4">
@@ -75,7 +75,7 @@ export function TopicsPage() {
                   return topic ? (
                     <div
                       key={topic.title}
-                      className="rounded-[1.2rem] border border-border/70 bg-background/70 px-4 py-4 sm:px-6"
+                      className="rounded-[1.125rem] bg-background/80 px-4 py-4 shadow-[var(--shadow-border)] sm:px-5"
                     >
                       <h3 className="text-lg font-semibold tracking-[-0.03em] text-foreground">
                         {topic.title}
@@ -91,7 +91,7 @@ export function TopicsPage() {
           ))}
         </section>
 
-        <section className="mt-10 rounded-[2rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Predloži sljedeću temu
           </h2>

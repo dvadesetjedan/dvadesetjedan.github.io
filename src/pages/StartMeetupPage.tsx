@@ -13,6 +13,7 @@ import {
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { PageHero } from "@/components/PageHero"
 import {
   CITIES_URL,
   CITY_MEETUP_ISSUE_URL,
@@ -89,20 +90,9 @@ export function StartMeetupPage() {
       <main className="meetup-print-scope mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         <BackLink href={EVENTS_URL}>Događaji</BackLink>
 
-        <section className="grid gap-8 overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/70 px-6 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
-          <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
-              Meetup Starter Kit
-            </p>
-            <h1 className="safe-heading mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-7xl">
-              Pokreni Bitcoin kavu u svom gradu.
-            </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              Ne trebaš dvoranu, sponzore ni predavanje. Dvoje ljudi na kavi već
-              je pravi Bitcoin meetup. Evo konkretnog načina kako krenuti mirno,
-              javno i bez komplikacija.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+        <PageHero
+          actions={
+            <>
               <ActionButton
                 external
                 href={githubPrefillUrl}
@@ -118,40 +108,58 @@ export function StartMeetupPage() {
               >
                 Javi se u Telegram
               </ActionButton>
+            </>
+          }
+          aside={
+            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Brzi pregled
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm text-foreground">
+                <li className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Format</span>
+                  <span className="font-semibold tabular-nums">5 koraka</span>
+                </li>
+                <li className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Minimum</span>
+                  <span className="font-semibold tabular-nums">
+                    2 osobe = meetup
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Materijal</span>
+                  <span className="font-semibold">A4/A5 QR kartica</span>
+                </li>
+              </ul>
             </div>
-          </div>
-
-          <div className="mx-auto flex aspect-square w-full max-w-[16rem] items-center justify-center rounded-[2rem] border border-primary/25 bg-[#070707] p-7 shadow-soft">
-            <img
-              alt="Twenty One lokalni meetup znak"
-              className="h-full w-full object-contain drop-shadow-[0_0_24px_rgba(247,147,26,0.35)]"
-              height={238}
-              src="/images/twentyone-space.svg"
-              width={296}
-            />
-          </div>
-        </section>
+          }
+          eyebrow="Meetup Starter Kit"
+          intro="Ne trebaš dvoranu, sponzore ni predavanje. Dvoje ljudi na kavi već je pravi Bitcoin meetup. Evo konkretnog načina kako krenuti mirno, javno i bez komplikacija."
+          title="Pokreni Bitcoin kavu u svom gradu."
+        />
 
         <section className="mt-10">
           <div className="max-w-3xl">
-            <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
               Korak po korak
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
               5 koraka do prvog druženja
             </h2>
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
             {meetupSteps.map((step, index) => (
               <article
-                className="rounded-[1.6rem] border border-border/80 bg-card px-5 py-6"
+                className={`rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] ${
+                  index < 2 ? "lg:col-span-3" : "lg:col-span-2"
+                }`}
                 key={step.title}
               >
-                <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary/14 text-sm font-semibold text-primary-strong tabular-nums">
-                  {index + 1}
+                <span className="inline-flex h-8 items-center rounded-full bg-primary/14 px-3 text-xs font-semibold tracking-[0.12em] text-primary-strong tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 text-lg font-semibold tracking-[-0.025em] text-foreground">
+                <h3 className="mt-4 text-xl font-semibold tracking-[-0.03em] text-foreground">
                   {step.title}
                 </h3>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -162,7 +170,7 @@ export function StartMeetupPage() {
           </div>
         </section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-10">
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <div className="flex items-center gap-3">
             <ShieldCheck className="size-6 shrink-0 text-primary-strong" />
             <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
@@ -176,10 +184,10 @@ export function StartMeetupPage() {
           <ul className="mt-6 grid gap-3 text-base leading-8 text-foreground md:grid-cols-2">
             {cultureRules.map((rule) => (
               <li
-                className="flex gap-3 rounded-[1.2rem] border border-border/70 bg-background/70 px-4 py-3.5 text-sm leading-7"
+                className="flex gap-3 rounded-[1.125rem] bg-background/75 px-4 py-3.5 text-sm leading-7 shadow-[var(--shadow-border)]"
                 key={rule}
               >
-                <Coffee className="mt-1 size-4 shrink-0 text-primary-strong" />
+                <Coffee className="mt-1.5 size-4 shrink-0 text-primary-strong" />
                 <span>{rule}</span>
               </li>
             ))}
@@ -187,11 +195,11 @@ export function StartMeetupPage() {
         </section>
 
         <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-8">
-            <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
+          <div className="rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
               Gotov tekst za Telegram
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.04em] text-foreground">
               Predložak najave
             </h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -214,13 +222,13 @@ export function StartMeetupPage() {
               value={cityName}
             />
 
-            <blockquote className="mt-5 rounded-[1.4rem] border border-border/80 bg-background px-5 py-4 text-sm leading-7 text-foreground">
+            <blockquote className="mt-5 rounded-[1.125rem] bg-background px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)]">
               {announcementText}
             </blockquote>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <button
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-[var(--shadow-border)] transition-[translate,scale,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-primary/90 active:scale-[0.96] motion-reduce:transition-none"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)] active:scale-[0.96] motion-reduce:transition-none"
                 onClick={() => void copyAnnouncement()}
                 type="button"
               >
@@ -241,12 +249,12 @@ export function StartMeetupPage() {
             </div>
           </div>
 
-          <div className="meetup-print-sheet rounded-[1.8rem] border border-border/80 bg-card px-6 py-8 sm:px-8">
+          <div className="meetup-print-sheet rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8">
             <div className="meetup-print-hide">
-              <p className="text-sm uppercase tracking-[0.22em] text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
                 Prepoznatljiv stol
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
+              <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.04em] text-foreground">
                 Stolna kartica za ispis
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -260,10 +268,10 @@ export function StartMeetupPage() {
               </p>
             </div>
 
-            <figure className="meetup-print-card mt-6 overflow-hidden rounded-[1.4rem] border border-border/80 bg-white p-3">
+            <figure className="meetup-print-card mt-6 flex items-center justify-center rounded-[1.25rem] bg-[#ebe2d5] p-5 dark:bg-[#14100d] sm:p-7">
               <img
                 alt="DvadesetJedan stolna kartica za ispis — 21 Bitcoin kava sa skenabilnim QR kodom za početni vodič"
-                className="mx-auto max-h-[26rem] w-auto object-contain"
+                className="max-h-[25rem] w-auto rounded-lg bg-white object-contain shadow-[0_14px_34px_rgba(30,20,10,0.16)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)]"
                 height={1188}
                 src="/files/dvadesetjedan-stolna-kartica.svg"
                 width={840}
@@ -272,7 +280,7 @@ export function StartMeetupPage() {
 
             <div className="meetup-print-hide mt-6 flex flex-wrap gap-3">
               <a
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-[var(--shadow-border)] transition-[translate,scale,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-primary/90 active:scale-[0.96] motion-reduce:transition-none"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)] active:scale-[0.96] motion-reduce:transition-none"
                 download="dvadesetjedan-stolna-kartica.svg"
                 href="/files/dvadesetjedan-stolna-kartica.svg"
               >
@@ -280,7 +288,7 @@ export function StartMeetupPage() {
                 <span>Preuzmi stolnu karticu (SVG)</span>
               </a>
               <button
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-card px-5 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background active:scale-[0.96] motion-reduce:transition-none"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-background px-5 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none"
                 onClick={() => window.print()}
                 type="button"
               >
