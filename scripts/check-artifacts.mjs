@@ -86,6 +86,7 @@ if (exists("sitemap.xml")) {
     "/dogadaji/",
     "/livestream/",
     "/gradovi/",
+    "/pokreni-meetup/",
     "/zajednica/",
     "/iz-zajednice/",
     "/iz-zajednice/bitchamler/",
@@ -103,6 +104,11 @@ if (exists("sitemap.xml")) {
   if (sitemap.includes("https://dvadesetjedan.com/events/")) {
     failures.push(
       "Legacy redirect /events/ ne smije biti canonical sitemap URL.",
+    )
+  }
+  if (sitemap.includes("interni-koncept-21")) {
+    failures.push(
+      "Interna neindeksirana ruta /interni-koncept-21/ ne smije biti u sitemapu.",
     )
   }
 }
@@ -217,6 +223,7 @@ for (const ssgRoute of [
   "clanci/selo-i-mocnik/index.html",
   "dogadaji/index.html",
   "gradovi/kraljevica/index.html",
+  "pokreni-meetup/index.html",
   "faq/index.html",
   "livestream/index.html",
 ]) {
@@ -240,6 +247,7 @@ for (const ssgRoute of [
 for (const [routeFile, ogFile] of [
   ["clanci/selo-i-mocnik/index.html", "og/clanci-selo-i-mocnik.png"],
   ["gradovi/kraljevica/index.html", "og/gradovi-kraljevica.png"],
+  ["pokreni-meetup/index.html", "og/pokreni-meetup.png"],
   ["iz-zajednice/bitchamler/index.html", "og/iz-zajednice-bitchamler.png"],
 ]) {
   if (!exists(ogFile)) {
@@ -272,6 +280,29 @@ if (exists("livestream/dvadesetjedan-livestream-2026-12-06/index.html")) {
       "Epizoda livestream/dvadesetjedan-livestream-2026-12-06/index.html ne sadrži Clip poglavlja u JSON-LD.",
     )
   }
+}
+
+if (!exists("interni-koncept-21/index.html")) {
+  failures.push("Nedostaje neindeksirana ruta dist/interni-koncept-21/index.html.")
+} else {
+  const internalHtml = fs.readFileSync(
+    path.join(distDir, "interni-koncept-21/index.html"),
+    "utf8",
+  )
+  if (!internalHtml.includes('content="noindex, nofollow, noarchive"')) {
+    failures.push(
+      "dist/interni-koncept-21/index.html mora imati noindex, nofollow, noarchive.",
+    )
+  }
+  if (!internalHtml.includes("<main") || !internalHtml.includes("<h1")) {
+    failures.push(
+      "SSG sadržaj nije pre-renderiran u dist/interni-koncept-21/index.html.",
+    )
+  }
+}
+
+if (!exists("files/dvadesetjedan-stolna-kartica.svg")) {
+  failures.push("Nedostaje dist/files/dvadesetjedan-stolna-kartica.svg.")
 }
 
 for (const filePath of walkFiles(distDir)) {

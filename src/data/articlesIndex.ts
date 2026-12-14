@@ -37,6 +37,7 @@ export const articleMetas: ArticleMeta[] = [
     image: "/social-preview.svg",
     originalUrl:
       "https://dvadesetjedan.com/zasto-je-vazna-decentralizacija-bitcoina/",
+    readingTimeMinutes: 5,
   },
   {
     slug: "selo-i-mocnik",
@@ -48,6 +49,7 @@ export const articleMetas: ArticleMeta[] = [
     tags: ["Prijevod"],
     image: "/social-preview.svg",
     originalUrl: "https://dvadesetjedan.com/selo-i-mocnik/",
+    readingTimeMinutes: 56,
   },
   {
     slug: "niko-ne-moze-zabraniti-bitcoin",
@@ -59,6 +61,7 @@ export const articleMetas: ArticleMeta[] = [
     tags: ["Prijevod"],
     image: "/social-preview.svg",
     originalUrl: "https://dvadesetjedan.com/niko-ne-moze-zabraniti-bitcoin/",
+    readingTimeMinutes: 13,
   },
   {
     slug: "never-stop-learning",
@@ -70,6 +73,7 @@ export const articleMetas: ArticleMeta[] = [
     tags: ["Bitcoin", "Prijevod"],
     image: "/social-preview.svg",
     originalUrl: "https://dvadesetjedan.com/never-stop-learning/",
+    readingTimeMinutes: 1,
   },
   {
     slug: "latin-american-bitcoin-perspective",
@@ -82,6 +86,7 @@ export const articleMetas: ArticleMeta[] = [
     image: "/social-preview.svg",
     originalUrl:
       "https://dvadesetjedan.com/latin-american-bitcoin-perspective/",
+    readingTimeMinutes: 1,
   },
   {
     slug: "btc-scenarij-uspjeha",
@@ -93,6 +98,7 @@ export const articleMetas: ArticleMeta[] = [
     tags: ["Prijevod"],
     image: "/social-preview.svg",
     originalUrl: "https://dvadesetjedan.com/btc-scenarij-uspjeha/",
+    readingTimeMinutes: 41,
   },
   {
     slug: "borba-protiv-monetarnog-kolonijalizma-pomocu-otvorenog-koda",
@@ -105,6 +111,7 @@ export const articleMetas: ArticleMeta[] = [
     image: "/social-preview.svg",
     originalUrl:
       "https://dvadesetjedan.com/borba-protiv-monetarnog-kolonijalizma-pomocu-otvorenog-koda/",
+    readingTimeMinutes: 35,
   },
   {
     slug: "bitcoin-privatnost-najbolje-prakse",
@@ -117,6 +124,7 @@ export const articleMetas: ArticleMeta[] = [
     image: "/social-preview.svg",
     originalUrl:
       "https://dvadesetjedan.com/bitcoin-privatnost-najbolje-prakse/",
+    readingTimeMinutes: 7,
   },
   {
     slug: "bitcoin-je-vrijeme",
@@ -128,6 +136,7 @@ export const articleMetas: ArticleMeta[] = [
     tags: ["Bitcoin"],
     image: "/social-preview.svg",
     originalUrl: "https://dvadesetjedan.com/bitcoin-je-vrijeme/",
+    readingTimeMinutes: 27,
   },
   {
     slug: "bitcoin-daje-ti-krila",
@@ -139,5 +148,6 @@ export const articleMetas: ArticleMeta[] = [
     tags: ["Bitcoin", "Prijevod"],
     image: "/social-preview.svg",
     originalUrl: "https://dvadesetjedan.com/bitcoin-daje-ti-krila/",
+    readingTimeMinutes: 8,
   },
 ]

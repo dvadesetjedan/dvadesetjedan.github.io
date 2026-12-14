@@ -18,6 +18,8 @@ export type Route =
   | { type: "event"; slug: string }
   | { type: "cities" }
   | { type: "city"; slug: string }
+  | { type: "startMeetup" }
+  | { type: "internalConcept" }
   | { type: "notFound"; path: string }
 
 const routeAliases = new Map([
@@ -94,6 +96,8 @@ export function parseRouteFromPath(pathname: string): Route {
       : { type: "notFound", path: cleanPath }
   }
   if (cleanPath === "/gradovi/") return { type: "cities" }
+  if (cleanPath === "/pokreni-meetup/") return { type: "startMeetup" }
+  if (cleanPath === "/interni-koncept-21/") return { type: "internalConcept" }
   if (cleanPath.startsWith("/gradovi/")) {
     const slug = cleanPath.replace(/^\/gradovi\//, "").replace(/\/$/, "")
 

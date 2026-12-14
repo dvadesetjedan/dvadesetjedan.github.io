@@ -9,6 +9,7 @@ type PageMetaOptions = {
   imageAlt?: string
   ogType?: "website" | "article" | "video.other"
   noindex?: boolean
+  nofollow?: boolean
 }
 
 function updateMeta(selector: string, value: string) {
@@ -74,6 +75,7 @@ function defaultOgImageForPath(pathname: string) {
   const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`
   if (
     normalized === "/" ||
+    normalized === "/interni-koncept-21/" ||
     /^\/dogadaji\/[^/]+\/$/.test(normalized) ||
     /^\/livestream\/[^/]+\/$/.test(normalized)
   ) {
@@ -114,13 +116,16 @@ export function usePageMeta(
     const shouldNoindex =
       options.noindex ?? title.startsWith("Stranica nije pronađena")
 
+    const robotsContent = shouldNoindex
+      ? options.nofollow
+        ? "noindex, nofollow, noarchive"
+        : "noindex, follow"
+      : "index, follow"
+
     updateCanonical(canonicalUrl)
 
     updateMeta('meta[name="description"]', description ?? metaDescription)
-    updateMeta(
-      'meta[name="robots"]',
-      shouldNoindex ? "noindex, follow" : "index, follow",
-    )
+    updateMeta('meta[name="robots"]', robotsContent)
 
     updateMeta('meta[property="og:title"]', metaTitle)
     updateMeta('meta[property="og:description"]', metaDescription)
@@ -155,6 +160,7 @@ export function usePageMeta(
     options.imageAlt,
     options.ogType,
     options.noindex,
+    options.nofollow,
     pathname,
   ])
 }

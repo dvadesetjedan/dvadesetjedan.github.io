@@ -1,4 +1,4 @@
-import { ArrowUpRight, Expand, MapPin, MessageCircle, Play } from "lucide-react"
+import { ArrowUpRight, Expand, MapPin, MessageCircle } from "lucide-react"
 import { useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -11,7 +11,7 @@ import {
   type GalleryPhoto,
 } from "@/data/eventGalleries"
 import { events, type ScheduledEventEntry } from "@/data/events"
-import { EVENTS_URL, LIVESTREAM_URL, YOUTUBE_URL } from "@/data/site"
+import { EVENTS_URL, START_MEETUP_URL } from "@/data/site"
 import { communityHref, eventHref, formatEventDate } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
@@ -210,79 +210,33 @@ export function HomepageCommunityProof({
               >
                 <p className="font-semibold">Nema druženja u tvom gradu?</p>
                 <p className="mt-2 text-pretty text-sm leading-6 text-white/60">
-                  Javi se u Telegram grupi i pokreni ga. Zajednica će se
-                  dogovoriti ručno, a potvrđeni termin možemo dodati ovdje.
+                  Javi se u Telegram grupi ili otvori vodič s predloškom najave
+                  i stolnom karticom za prvu Bitcoin kavu.
                 </p>
-                <a
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#a9ecd5] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
-                  href={communityHref()}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Javi se zajednici <ArrowUpRight className="size-4" />
-                </a>
+                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                  <a
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#ffd35f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
+                    href={START_MEETUP_URL}
+                  >
+                    Otvori vodič za prvu kavu{" "}
+                    <ArrowUpRight className="size-4" />
+                  </a>
+                  <a
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#a9ecd5] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
+                    href={communityHref()}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Javi se zajednici <ArrowUpRight className="size-4" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section
-        className="mx-auto max-w-7xl scroll-mt-32 px-5 py-16 sm:px-8 sm:py-24"
-        id="signal"
-      >
-        <div className="grid overflow-hidden rounded-[2rem] border border-foreground/10 bg-card shadow-soft lg:grid-cols-[1.2fr_0.8fr] lg:items-stretch">
-          <div className="relative aspect-video overflow-hidden bg-black lg:aspect-auto lg:min-h-[30rem]">
-            <SafeImage
-              alt="Prikaz stvarnog DvadesetJedan livestreama s više sudionika u razgovoru."
-              className="absolute inset-0 h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-              height={900}
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              src="/images/livestream/dvadesetjedan-signal-uzivo.png"
-              width={1600}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
-            <span className="absolute bottom-5 left-5 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white backdrop-blur sm:bottom-6 sm:left-6">
-              <span className="size-2 rounded-full bg-red-500" />
-              Stvarni kadar uživo
-            </span>
-          </div>
-
-          <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary-strong">
-              Signal uživo
-            </p>
-            <h2 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.055em] text-foreground sm:text-5xl">
-              Najčešće nedjeljom razgovaramo o Bitcoinu.
-            </h2>
-            <p className="mt-5 text-pretty text-base leading-8 text-muted-foreground">
-              Prolazimo kroz novosti iz Bitcoin svijeta, tehnologiju, ekonomiju
-              i ideje koje su obilježile tjedan — bez tradinga, tokena i praznog
-              hypea.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ActionButton
-                className="w-full sm:w-fit"
-                href={LIVESTREAM_URL}
-                icon={<Play className="ml-0.5 size-4" />}
-                primary
-              >
-                Gledaj livestream
-              </ActionButton>
-              <ActionButton
-                className="w-full sm:w-fit"
-                external
-                href={YOUTUBE_URL}
-                icon={<ArrowUpRight className="size-4" />}
-              >
-                YouTube kanal
-              </ActionButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
+      <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 sm:pt-24">
         <div className="relative overflow-hidden rounded-[2rem] bg-[#242022] px-6 py-10 text-white sm:px-12 sm:py-14">
           <SafeImage
             alt="DvadesetJedan Bitcoin druženje na Rabu."

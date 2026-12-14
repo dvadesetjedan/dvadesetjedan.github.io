@@ -144,6 +144,7 @@ const coreEyebrows = {
   "/livestream/": "SIGNAL UŽIVO",
   "/dogadaji/": "DRUŽENJA UŽIVO",
   "/gradovi/": "LOKALNA MREŽA",
+  "/pokreni-meetup/": "MEETUP STARTER KIT",
   "/iz-zajednice/": "IZ ZAJEDNICE",
 }
 

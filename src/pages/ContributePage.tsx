@@ -6,6 +6,7 @@ import { Layout } from "@/components/Layout"
 import {
   COMMUNITY_PROJECT_ISSUE_URL,
   GITHUB_URL,
+  START_MEETUP_URL,
   contributionItems,
 } from "@/data/site"
 import { communityHref } from "@/lib/content"
@@ -152,12 +153,18 @@ export function ContributePage() {
             o Bitcoinu, to je dovoljno za početak. Javi se u Telegram grupi s
             gradom, okvirnim datumom i jednostavnom lokacijom.
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap gap-3">
+            <ActionButton
+              href={START_MEETUP_URL}
+              icon={<ArrowUpRight className="size-4" />}
+              primary
+            >
+              Otvori Meetup Starter Kit
+            </ActionButton>
             <ActionButton
               href={communityHref()}
               icon={<Send className="size-4" />}
               external
-              primary
             >
               Predloži događaj
             </ActionButton>

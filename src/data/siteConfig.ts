@@ -12,6 +12,7 @@ export const siteConfig = {
   socials: {
     youtube: "https://www.youtube.com/@dvadesetjedan/streams",
     telegram: "https://t.me/+ud6ARwb7rX5lZjU0",
+    telegramAnnouncements: "https://t.me/dvadesetjedan21",
     meetupsTelegram: "https://t.me/dvadesetjedan21/9382",
     x: "https://x.com/dvadesetjedan21",
     github: "https://github.com/dvadesetjedan/dvadesetjedan.github.io",

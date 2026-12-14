@@ -1,4 +1,5 @@
-import { ArrowUpRight, CheckCircle2, HeartHandshake } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ArrowUpRight, Check, CheckCircle2, Copy, HeartHandshake } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
@@ -72,6 +73,61 @@ function downloadName(link: CommunityProject["links"][number]) {
   return link.href.split("/").filter(Boolean).pop()
 }
 
+function NostrLinkCard({
+  link,
+}: {
+  link: CommunityProject["links"][number]
+}) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
+  const copyNpub = async () => {
+    try {
+      await navigator.clipboard.writeText(link.href)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <div className="rounded-[1.25rem] border border-border/80 bg-background px-4 py-4 sm:px-5">
+      <p className="text-sm font-medium text-foreground">{link.label}</p>
+      <p className="mt-2 break-all font-mono text-xs leading-6 text-muted-foreground">
+        {link.href}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        <button
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-card px-4 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:bg-background"
+          onClick={() => void copyNpub()}
+          type="button"
+        >
+          {copied ? (
+            <Check className="size-3.5 text-primary-strong" />
+          ) : (
+            <Copy className="size-3.5" />
+          )}
+          <span>{copied ? "Kopirano" : "Kopiraj npub"}</span>
+        </button>
+        <a
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border/80 px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40"
+          href={`https://njump.me/${link.href}`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <span>Otvori na njump.me</span>
+          <ArrowUpRight className="size-3.5" />
+        </a>
+      </div>
+    </div>
+  )
+}
+
 function LinkList({
   title,
   links,
@@ -87,18 +143,31 @@ function LinkList({
         {title}
       </h2>
       <div className="mt-5 grid gap-3">
-        {links.map((link) =>
-          isNavigableHref(link.href) ? (
-            <ActionButton
-              download={downloadName(link)}
-              external={link.href.startsWith("http")}
-              href={link.href}
-              icon={<ArrowUpRight className="size-4" />}
-              key={`${link.label}-${link.href}`}
-            >
-              {link.label}
-            </ActionButton>
-          ) : (
+        {links.map((link) => {
+          if (isNavigableHref(link.href)) {
+            return (
+              <ActionButton
+                download={downloadName(link)}
+                external={link.href.startsWith("http")}
+                href={link.href}
+                icon={<ArrowUpRight className="size-4" />}
+                key={`${link.label}-${link.href}`}
+              >
+                {link.label}
+              </ActionButton>
+            )
+          }
+
+          if (link.type === "nostr" && link.href.startsWith("npub1")) {
+            return (
+              <NostrLinkCard
+                key={`${link.label}-${link.href}`}
+                link={link}
+              />
+            )
+          }
+
+          return (
             <div
               className="rounded-[1rem] border border-border/80 bg-background px-4 py-3 text-sm leading-7 text-muted-foreground sm:px-6"
               key={`${link.label}-${link.href}`}
@@ -106,8 +175,8 @@ function LinkList({
               <span className="font-medium text-foreground">{link.label}:</span>{" "}
               <span className="break-all">{link.href}</span>
             </div>
-          ),
-        )}
+          )
+        })}
       </div>
     </section>
   )

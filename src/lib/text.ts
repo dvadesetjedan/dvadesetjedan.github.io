@@ -5,6 +5,32 @@ export function stripHtml(input: string) {
     .trim()
 }
 
+export function normalizeSearchText(input: string) {
+  return input
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .replace(/ž/g, "z")
+    .replace(/č|ć/g, "c")
+    .replace(/š/g, "s")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+}
+
+function decodeHtmlEntities(input: string) {
+  return input
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#8211;|&ndash;/g, "–")
+    .replace(/&#8212;|&mdash;/g, "—")
+    .replace(/&#8216;|&#8217;/g, "'")
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&#0?38;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+}
+
 export function truncateText(input: string, maxLength = 160) {
   if (input.length <= maxLength) return input
   return `${input.slice(0, maxLength - 1).trimEnd()}…`
@@ -196,4 +222,67 @@ export function sanitizeLegacyArticleHtml(input: string) {
 
       return nextTag
     })
+}
+
+export type ArticleHeading = {
+  id: string
+  text: string
+  level: 2 | 3
+}
+
+function headingSlug(text: string) {
+  return (
+    normalizeSearchText(text)
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "poglavlje"
+  )
+}
+
+export function prepareArticleContent(input: string): {
+  html: string
+  headings: ArticleHeading[]
+  readingTimeMinutes: number
+} {
+  const sanitized = sanitizeLegacyArticleHtml(input)
+  const words = stripHtml(sanitized).split(/\s+/).filter(Boolean).length
+  const readingTimeMinutes = Math.max(1, Math.round(words / 200))
+
+  const h2Matches = [...sanitized.matchAll(/<h2\b[^>]*>/gi)]
+  const h3Matches = [...sanitized.matchAll(/<h3\b[^>]*>/gi)]
+  const targetLevel: 2 | 3 | null =
+    h2Matches.length >= 2 ? 2 : h2Matches.length === 0 && h3Matches.length >= 2 ? 3 : null
+
+  if (!targetLevel) {
+    return { html: sanitized, headings: [], readingTimeMinutes }
+  }
+
+  const headings: ArticleHeading[] = []
+  const usedIds = new Map<string, number>()
+  const headingPattern = new RegExp(
+    `<h${targetLevel}(\\b[^>]*)>([\\s\\S]*?)<\\/h${targetLevel}>`,
+    "gi",
+  )
+
+  const html = sanitized.replace(
+    headingPattern,
+    (fullMatch, rawAttrs: string, innerHtml: string) => {
+      const text = decodeHtmlEntities(stripHtml(innerHtml))
+      if (!text) return fullMatch
+
+      const baseId = headingSlug(text)
+      const count = (usedIds.get(baseId) ?? 0) + 1
+      usedIds.set(baseId, count)
+      const id = count === 1 ? baseId : `${baseId}-${count}`
+
+      headings.push({ id, text, level: targetLevel })
+
+      const attrsWithoutIdTabindex = rawAttrs
+        .replace(/\s+\bid=(["']).*?\1/gi, "")
+        .replace(/\s+\btabindex=(["']).*?\1/gi, "")
+
+      return `<h${targetLevel}${attrsWithoutIdTabindex} id="${id}" tabindex="-1">${innerHtml}</h${targetLevel}>`
+    },
+  )
+
+  return { html, headings, readingTimeMinutes }
 }

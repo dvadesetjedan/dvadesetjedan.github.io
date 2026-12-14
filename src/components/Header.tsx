@@ -22,6 +22,7 @@ import {
   LIVESTREAM_URL,
   RESOURCES_URL,
   SAFETY_URL,
+  START_MEETUP_URL,
   TOPICS_URL,
   media,
   navigation,
@@ -70,6 +71,7 @@ function isActiveNavigationItem(route: Route, href: string) {
     "/pocni-ovdje/": "beginners",
     "/zajednica/": "community",
     "/doprinesi/": "contribute",
+    "/pokreni-meetup/": "startMeetup",
   }
 
   return routeByHref[href] === route.type
@@ -103,6 +105,7 @@ const drawerSections = [
       { label: "Livestream", href: LIVESTREAM_URL },
       { label: "Događaji", href: EVENTS_URL },
       { label: "Gradovi", href: CITIES_URL },
+      { label: "Pokreni meetup", href: START_MEETUP_URL },
     ],
   },
   {

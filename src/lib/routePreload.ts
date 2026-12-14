@@ -90,6 +90,14 @@ export async function preloadInitialRoute(
       const m = await import("@/pages/CityPage")
       return { PageComponent: m.CityPage }
     }
+    case "startMeetup": {
+      const m = await import("@/pages/StartMeetupPage")
+      return { PageComponent: m.StartMeetupPage }
+    }
+    case "internalConcept": {
+      const m = await import("@/pages/InternalConceptPage")
+      return { PageComponent: m.InternalConceptPage }
+    }
     case "notFound":
     default:
       return {}

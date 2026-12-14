@@ -1,5 +1,14 @@
 import { useState, type ReactNode } from "react"
-import { ArrowRight, Coffee, MapPinned, Radio } from "lucide-react"
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Coffee,
+  Compass,
+  MapPinned,
+  Radio,
+  ShieldCheck,
+} from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { HomepageCommunityProof } from "@/components/HomepageCommunityProof"
@@ -9,6 +18,7 @@ import { SafeImage } from "@/components/SafeImage"
 import { Section } from "@/components/Section"
 import { TelegramIcon } from "@/components/Icons"
 import { TwentyOneWorldNetwork } from "@/components/TwentyOneWorldNetwork"
+import { articleMetas } from "@/data/articlesIndex"
 import { cities } from "@/data/cities"
 import { latestEpisode } from "@/data/latestEpisode"
 import {
@@ -18,13 +28,22 @@ import {
   events,
   type EventEntry,
 } from "@/data/events"
-import { CONTRIBUTE_URL, LIVESTREAM_URL, media } from "@/data/site"
 import {
+  ARTICLES_URL,
+  BEGINNERS_URL,
+  LIVESTREAM_URL,
+  SAFETY_URL,
+  START_MEETUP_URL,
+  media,
+} from "@/data/site"
+import {
+  articleHref,
   communityHref,
   episodeHref,
   eventHref,
   formatEpisodeDate,
   formatEventDate,
+  getArticleCuration,
 } from "@/lib/content"
 import { getYoutubeThumbnail } from "@/lib/images"
 import { usePageMeta } from "@/lib/usePageMeta"
@@ -129,6 +148,40 @@ export function HomePage() {
     .filter((event) => getEventStatus(event, now) === "upcoming")
     .sort((left, right) => eventSortTime(left) - eventSortTime(right))
   const nextEvent = upcomingEvents[0]
+  const canonicalSlugs = [
+    "niko-ne-moze-zabraniti-bitcoin",
+    "btc-scenarij-uspjeha",
+    "bitcoin-je-vrijeme",
+  ] as const
+  const canonicalArticles = canonicalSlugs
+    .map((slug) => articleMetas.find((article) => article.slug === slug))
+    .filter((article): article is (typeof articleMetas)[number] =>
+      Boolean(article),
+    )
+
+  const entryPaths = [
+    {
+      title: "Tek upoznaješ Bitcoin?",
+      text: "21 korak bez žurbe i osnove sigurnosti prije prve kupnje.",
+      href: BEGINNERS_URL,
+      cta: "Kreni od koraka 1",
+      icon: <Compass className="size-4" />,
+    },
+    {
+      title: "Pratiš tjedni signal?",
+      text: "Nedjeljni livestreamovi i odabrani prijevodi bez tržišne buke.",
+      href: "#signal",
+      cta: "Pogledaj signal",
+      icon: <Radio className="size-4" />,
+    },
+    {
+      title: "Tražiš ljude uživo?",
+      text: "Karta gradova, sljedeća druženja ili vodič za prvu kavu.",
+      href: "#druzenja",
+      cta: "Pronađi grad",
+      icon: <MapPinned className="size-4" />,
+    },
+  ] as const
 
   return (
     <Layout>
@@ -191,7 +244,7 @@ export function HomePage() {
 
               <a
                 className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-[#5f4d3c] underline decoration-black/20 underline-offset-4 transition-colors duration-150 ease-out hover:text-[#1e1811] hover:decoration-primary dark:text-[#d3bfa8] dark:decoration-white/25 dark:hover:text-[#fff4e6]"
-                href="#pokreni-druzenje"
+                href={START_MEETUP_URL}
               >
                 Već ideš na kavu? Pokreni druženje.
                 <ArrowRight className="size-4" />
@@ -218,10 +271,49 @@ export function HomePage() {
         </section>
 
         <section
-          aria-labelledby="sada-heading"
-          className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10"
+          aria-label="Odakle krećeš?"
+          className="border-b border-border/70 bg-card/65"
         >
-          <div className="flex items-end justify-between gap-6">
+          <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              Odakle krećeš?
+            </p>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {entryPaths.map((path) => (
+                <a
+                  className="group flex flex-col justify-between rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                  href={path.href}
+                  key={path.title}
+                >
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/14 text-primary-strong">
+                        {path.icon}
+                      </span>
+                      <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground">
+                        {path.title}
+                      </h2>
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                      {path.text}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary-strong">
+                    {path.cta}
+                    <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="sada-heading"
+          className="mx-auto max-w-7xl scroll-mt-28 px-5 py-8 sm:px-8 sm:py-10"
+          id="signal"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
                 Uživo sada
@@ -233,6 +325,13 @@ export function HomePage() {
                 Što se događa u DvadesetJedan
               </h2>
             </div>
+            <a
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
+              href={LIVESTREAM_URL}
+            >
+              Svi livestreamovi
+              <ArrowRight className="size-4" />
+            </a>
           </div>
 
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -289,7 +388,7 @@ export function HomePage() {
               <LiveCard
                 cta="Pokreni druženje"
                 eyebrow="Tvoj grad"
-                href={CONTRIBUTE_URL}
+                href={START_MEETUP_URL}
                 icon={<Coffee className="size-4" />}
                 imageAlt="DvadesetJedan druženje uživo"
                 imageSrc={media.heroUrl}
@@ -301,6 +400,116 @@ export function HomePage() {
         </section>
 
         <HomepageCommunityProof upcomingEvents={upcomingEvents} />
+
+        <section
+          aria-labelledby="pisani-signal-heading"
+          className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20"
+        >
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <div className="flex flex-col justify-between rounded-[2rem] border border-border/80 bg-card px-6 py-8 sm:px-8 sm:py-9">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
+                  Počni bez žurbe
+                </p>
+                <h2
+                  className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-4xl"
+                  id="pisani-signal-heading"
+                >
+                  21 korak i sigurnost prije kupnje.
+                </h2>
+                <p className="mt-4 text-base leading-8 text-muted-foreground">
+                  Ako tek istražuješ Bitcoin, najvažnije je razumjeti što je
+                  novac, po čemu se Bitcoin razlikuje od altcoina i kako čuvati
+                  vlastite ključeve bez žurbe.
+                </p>
+                <ul className="mt-6 space-y-3 text-sm leading-6 text-foreground">
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
+                    <span>Što je Bitcoin i zašto je ponuda ograničena na 21 milijun</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
+                    <span>Zašto samostalno skrbništvo i seed phrase dolaze prije iznosa</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
+                    <span>Kako prepoznati najčešće početničke zamke i phishing</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ActionButton
+                  href={BEGINNERS_URL}
+                  icon={<Compass className="size-4" />}
+                  primary
+                >
+                  Počni ovdje (21 korak)
+                </ActionButton>
+                <ActionButton
+                  href={SAFETY_URL}
+                  icon={<ShieldCheck className="size-4" />}
+                >
+                  Vodič za sigurnost
+                </ActionButton>
+              </div>
+            </div>
+
+            <div className="rounded-[2rem] border border-border/80 bg-card px-6 py-8 sm:px-8 sm:py-9">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
+                    Pisani signal
+                  </p>
+                  <h3 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+                    3 temeljna teksta
+                  </h3>
+                </div>
+                <a
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
+                  href={ARTICLES_URL}
+                >
+                  Svi članci
+                  <ArrowUpRight className="size-4" />
+                </a>
+              </div>
+
+              <div className="mt-6 space-y-3">
+                {canonicalArticles.map((article) => {
+                  const curation = getArticleCuration(article.slug)
+
+                  return (
+                    <a
+                      className="group block rounded-[1.35rem] border border-border/75 bg-background/70 px-5 py-4 transition-[translate,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:bg-background active:scale-[0.98] motion-reduce:transition-none"
+                      href={articleHref(article.slug)}
+                      key={article.slug}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span className="font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                          {curation?.topic ?? "Članak"}
+                        </span>
+                        {article.readingTimeMinutes ? (
+                          <span className="tabular-nums">
+                            {article.readingTimeMinutes} min čitanja
+                          </span>
+                        ) : null}
+                      </div>
+                      <h4 className="mt-2 flex items-center justify-between gap-3 text-lg font-semibold tracking-[-0.03em] text-foreground">
+                        <span>{article.title}</span>
+                        <BookOpen className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary-strong" />
+                      </h4>
+                      {curation ? (
+                        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                          {curation.blurb}
+                        </p>
+                      ) : null}
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
 
         <Section
           title="Jedan lokalni čvor. Dio veće mreže."

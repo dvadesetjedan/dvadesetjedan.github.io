@@ -1,18 +1,26 @@
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
+import { ArrowRight, Compass, Send, ShieldCheck } from "lucide-react"
 
 import type { ArticleEntry } from "@/data/articles"
 import type { ArticleMeta } from "@/data/articlesIndex"
+import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
-import { ARTICLES_URL } from "@/data/site"
+import {
+  ARTICLES_URL,
+  BEGINNERS_URL,
+  SAFETY_URL,
+  articleCurations,
+} from "@/data/site"
 import {
   articleHref,
+  communityHref,
   formatArticleDate,
   getArticleCuration,
   isTranslatedArticle,
 } from "@/lib/content"
 import {
-  sanitizeLegacyArticleHtml,
+  prepareArticleContent,
   stripHtml,
   truncateText,
 } from "@/lib/text"
@@ -54,103 +62,258 @@ export function ArticlePage({
     truncateText(stripHtml(article.excerpt)),
   )
 
+  const progressRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const desktopTocRef = useRef<HTMLElement>(null)
+
   const curation = getArticleCuration(article.slug)
-  const recommendedNext = article.recommendedNextSlugs ?? []
   const externalOriginalUrl = article.originalUrl?.startsWith(
     "https://dvadesetjedan.com/",
   )
     ? undefined
     : article.originalUrl
-  const safeContentHtml = useMemo(
-    () => sanitizeLegacyArticleHtml(article.contentHtml),
+
+  const prepared = useMemo(
+    () => prepareArticleContent(article.contentHtml),
     [article.contentHtml],
   )
+  const readingMinutes =
+    article.readingTimeMinutes ?? prepared.readingTimeMinutes
+
+  const recommendedSlugs = useMemo(() => {
+    if (article.recommendedNextSlugs?.length) {
+      return article.recommendedNextSlugs
+    }
+
+    const currentIndex = articleCurations.findIndex(
+      (entry) => entry.slug === article.slug,
+    )
+    if (currentIndex >= 0) {
+      const firstNext =
+        articleCurations[(currentIndex + 1) % articleCurations.length]
+      const secondNext =
+        articleCurations[(currentIndex + 2) % articleCurations.length]
+      return [firstNext.slug, secondNext.slug].filter(
+        (slug) => slug !== article.slug,
+      )
+    }
+
+    return articles
+      .filter((entry) => entry.slug !== article.slug)
+      .slice(0, 2)
+      .map((entry) => entry.slug)
+  }, [article.recommendedNextSlugs, article.slug, articles])
+
+  useEffect(() => {
+    const progressEl = progressRef.current
+
+    let removeProgressFallback: (() => void) | undefined
+    if (progressEl) {
+      const updateProgress = () => {
+        const scrollable =
+          document.documentElement.scrollHeight - window.innerHeight
+        const ratio =
+          scrollable > 0
+            ? Math.min(1, Math.max(0, window.scrollY / scrollable))
+            : 0
+        progressEl.style.transform = `scaleX(${ratio})`
+      }
+
+      updateProgress()
+      window.addEventListener("scroll", updateProgress, { passive: true })
+      window.addEventListener("resize", updateProgress, { passive: true })
+      removeProgressFallback = () => {
+        window.removeEventListener("scroll", updateProgress)
+        window.removeEventListener("resize", updateProgress)
+      }
+    }
+
+    const navEl = desktopTocRef.current
+    const bodyEl = contentRef.current
+    if (!navEl || !bodyEl || prepared.headings.length < 2) {
+      return () => {
+        removeProgressFallback?.()
+      }
+    }
+
+    const links = [...navEl.querySelectorAll<HTMLAnchorElement>("a[href^='#']")]
+    if (!links.length) {
+      return () => {
+        removeProgressFallback?.()
+      }
+    }
+
+    if (CSS.supports("scroll-target-group: auto")) {
+      const syncAriaCurrent = () => {
+        const currentLink = navEl.querySelector("a:target-current")
+        links.forEach((link) => {
+          link.setAttribute("aria-current", link === currentLink ? "true" : "false")
+        })
+      }
+
+      syncAriaCurrent()
+      document.addEventListener("scrollend", syncAriaCurrent)
+      return () => {
+        removeProgressFallback?.()
+        document.removeEventListener("scrollend", syncAriaCurrent)
+      }
+    }
+
+    const headingElements = prepared.headings
+      .map((heading) => bodyEl.querySelector<HTMLElement>(`#${heading.id}`))
+      .filter((el): el is HTMLElement => Boolean(el))
+
+    if (!headingElements.length) {
+      return () => {
+        removeProgressFallback?.()
+      }
+    }
+
+    const setActiveId = (activeId: string) => {
+      links.forEach((link) => {
+        const isActive = link.getAttribute("href") === `#${activeId}`
+        link.classList.toggle("target-current", isActive)
+        link.setAttribute("aria-current", isActive ? "true" : "false")
+      })
+    }
+
+    setActiveId(headingElements[0].id)
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting)
+        if (visible?.target.id) {
+          setActiveId(visible.target.id)
+        }
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 },
+    )
+
+    headingElements.forEach((heading) => observer.observe(heading))
+
+    return () => {
+      removeProgressFallback?.()
+      observer.disconnect()
+    }
+  }, [prepared.headings])
+
+  const hasToc = prepared.headings.length >= 2
 
   return (
     <Layout>
-      <main className="mx-auto max-w-5xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
+      <div
+        aria-hidden="true"
+        className="reading-progress-bar"
+        ref={progressRef}
+      />
+
+      <main
+        className={`mx-auto px-5 pb-16 pt-10 sm:px-8 sm:pt-14 ${
+          hasToc ? "max-w-7xl" : "max-w-4xl"
+        }`}
+      >
         <BackLink href={ARTICLES_URL}>Svi članci</BackLink>
 
-        <article className="overflow-hidden rounded-[2.2rem] border border-border/80 bg-card/75">
-          <div className="flex h-[20rem] w-full items-center justify-center border-b border-border/80 bg-[#070707] px-8 py-10 sm:h-[24rem]">
-            <img
-              alt=""
-              className="h-full max-h-[14rem] w-full object-contain drop-shadow-[0_0_28px_rgba(247,147,26,0.38)] sm:max-h-[17rem]"
-              src="/images/twentyone-beacon.svg"
-              width={1009}
-              height={810}
-            />
-          </div>
+        <div
+          className={
+            hasToc
+              ? "grid gap-10 xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start"
+              : undefined
+          }
+        >
+          <article className="min-w-0 rounded-[2.2rem] border border-border/80 bg-card/75 px-6 py-8 sm:px-10 sm:py-12">
+            <header className="border-b border-border/75 pb-8">
+              <div className="flex flex-wrap gap-2">
+                {curation ? (
+                  <span className="inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
+                    {curation.topic}
+                  </span>
+                ) : null}
+                {isTranslatedArticle(article) ? (
+                  <span className="inline-flex rounded-full bg-foreground/6 px-3 py-1 text-xs font-medium text-muted-foreground">
+                    Prijevod
+                  </span>
+                ) : null}
+              </div>
 
-          <div className="px-6 py-8 sm:px-10 sm:py-12">
-            <div className="flex flex-wrap gap-2">
+              <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.04] tracking-[-0.05em] text-foreground sm:text-6xl">
+                {article.title}
+              </h1>
               {curation ? (
-                <span className="inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
-                  {curation.topic}
-                </span>
+                <p className="mt-5 max-w-3xl text-lg leading-8 text-foreground/85">
+                  {curation.blurb}
+                </p>
               ) : null}
-              {isTranslatedArticle(article) ? (
-                <span className="inline-flex rounded-full bg-foreground/6 px-3 py-1 text-xs font-medium text-muted-foreground">
-                  Prijevod
-                </span>
-              ) : null}
-            </div>
 
-            <h1 className="safe-heading mt-5 text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-6xl">
-              {article.title}
-            </h1>
-            {curation ? (
-              <p className="mt-4 max-w-3xl text-base leading-8 text-foreground/80">
-                {curation.blurb}
-              </p>
-            ) : null}
-
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
-              <span className="tabular-nums">
-                {formatArticleDate(article.date)}
-              </span>
-              {article.author ? <span>Autor: {article.author}</span> : null}
-              {article.translator ? (
-                <span>Prijevod: {article.translator}</span>
-              ) : null}
-              {article.difficulty ? (
-                <span>{difficultyLabels[article.difficulty]}</span>
-              ) : null}
-              {article.readingTimeMinutes ? (
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-muted-foreground">
                 <span className="tabular-nums">
-                  {article.readingTimeMinutes} min čitanja
+                  {formatArticleDate(article.date)}
                 </span>
-              ) : null}
-              {article.tags.length ? (
-                <span>{article.tags.join(" • ")}</span>
-              ) : null}
-              {article.type ? (
-                <span>Tip: {articleTypeLabels[article.type]}</span>
-              ) : null}
-              {article.sourceName ? (
-                <span>Izvor: {article.sourceName}</span>
-              ) : null}
-              {article.permissionStatus &&
-              article.permissionStatus !== "unknown" ? (
-                <span>
-                  Dozvola: {permissionLabels[article.permissionStatus]}
+                <span className="font-medium text-foreground tabular-nums">
+                  {readingMinutes} min čitanja
                 </span>
-              ) : null}
-              {externalOriginalUrl ? (
-                <a
-                  href={externalOriginalUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Originalna objava
-                </a>
-              ) : null}
-            </div>
+                {article.author ? <span>Autor: {article.author}</span> : null}
+                {article.translator ? (
+                  <span>Prijevod: {article.translator}</span>
+                ) : null}
+                {article.difficulty ? (
+                  <span>{difficultyLabels[article.difficulty]}</span>
+                ) : null}
+                {article.tags.length ? (
+                  <span>{article.tags.join(" • ")}</span>
+                ) : null}
+                {article.type ? (
+                  <span>Tip: {articleTypeLabels[article.type]}</span>
+                ) : null}
+                {article.sourceName ? (
+                  <span>Izvor: {article.sourceName}</span>
+                ) : null}
+                {article.permissionStatus &&
+                article.permissionStatus !== "unknown" ? (
+                  <span>
+                    Dozvola: {permissionLabels[article.permissionStatus]}
+                  </span>
+                ) : null}
+                {externalOriginalUrl ? (
+                  <a
+                    className="underline underline-offset-4 hover:text-foreground"
+                    href={externalOriginalUrl}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Originalna objava
+                  </a>
+                ) : null}
+              </div>
+            </header>
+
+            {hasToc ? (
+              <details className="mt-8 rounded-[1.4rem] border border-border/80 bg-background/70 px-5 py-3.5 xl:hidden">
+                <summary className="disclosure-summary cursor-pointer text-sm font-semibold text-foreground">
+                  Sadržaj članka ({prepared.headings.length})
+                </summary>
+                <nav aria-label="Sadržaj članka na mobitelu" className="mt-3">
+                  <ol className="space-y-2 border-l border-border/80 pl-4 text-sm text-muted-foreground">
+                    {prepared.headings.map((heading) => (
+                      <li key={heading.id}>
+                        <a
+                          className="inline-flex min-h-9 items-center py-1 hover:text-foreground"
+                          href={`#${heading.id}`}
+                        >
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              </details>
+            ) : null}
 
             {/* Legacy repository-controlled HTML. Migration path: docs/article-migration.md. */}
             <div
               className="wp-content mt-10 text-base leading-8 text-foreground"
-              dangerouslySetInnerHTML={{ __html: safeContentHtml }}
+              dangerouslySetInnerHTML={{ __html: prepared.html }}
+              ref={contentRef}
             />
 
             {article.slug === "bitcoin-je-vrijeme" ? (
@@ -177,32 +340,109 @@ export function ArticlePage({
               </p>
             ) : null}
 
-            {recommendedNext.length ? (
-              <section className="mt-10 rounded-[1.5rem] border border-border/80 bg-background/70 px-5 py-5 sm:px-6">
-                <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
+            {recommendedSlugs.length ? (
+              <section className="mt-12 rounded-[1.6rem] border border-border/80 bg-background/75 px-5 py-6 sm:px-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
+                  Nastavi čitati
+                </p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
                   Preporučeno dalje
                 </h2>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {recommendedNext.map((slug) => {
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {recommendedSlugs.map((slug) => {
                     const nextArticle = articles.find(
                       (entry) => entry.slug === slug,
                     )
+                    const nextCuration = getArticleCuration(slug)
 
                     return (
                       <a
-                        key={slug}
-                        className="inline-flex min-h-11 items-center rounded-full border border-border/80 px-4 py-2 text-sm font-medium text-foreground hover:border-primary/40"
+                        className="group flex flex-col justify-between rounded-[1.25rem] border border-border/80 bg-card px-4 py-4 transition-[translate,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-primary/40 motion-reduce:transition-none"
                         href={articleHref(slug)}
+                        key={slug}
                       >
-                        {nextArticle?.title ?? slug}
+                        <div>
+                          {nextCuration ? (
+                            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong">
+                              {nextCuration.topic}
+                            </span>
+                          ) : null}
+                          <p className="mt-1.5 font-semibold tracking-[-0.02em] text-foreground">
+                            {nextArticle?.title ?? slug}
+                          </p>
+                        </div>
+                        <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground">
+                          Pročitaj članak
+                          <ArrowRight className="size-3.5" />
+                        </span>
                       </a>
                     )
                   })}
                 </div>
               </section>
             ) : null}
-          </div>
-        </article>
+
+            <section className="mt-6 rounded-[1.6rem] border border-primary/20 bg-primary/6 px-5 py-6 sm:px-6">
+              <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+                Želiš produbiti ovu temu?
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                Prođi početni redoslijed od 21 koraka, provjeri osnove
+                sigurnosti ili postavi pitanje u Telegram grupi.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <ActionButton
+                  href={BEGINNERS_URL}
+                  icon={<Compass className="size-4" />}
+                  primary
+                >
+                  Počni ovdje (21 korak)
+                </ActionButton>
+                <ActionButton
+                  href={SAFETY_URL}
+                  icon={<ShieldCheck className="size-4" />}
+                >
+                  Sigurnost
+                </ActionButton>
+                <ActionButton
+                  external
+                  href={communityHref()}
+                  icon={<Send className="size-4" />}
+                >
+                  Raspravi u Telegramu
+                </ActionButton>
+              </div>
+            </section>
+          </article>
+
+          {hasToc ? (
+            <aside className="hidden xl:sticky xl:top-28 xl:block">
+              <div className="rounded-[1.6rem] border border-border/80 bg-card/85 px-5 py-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Sadržaj članka
+                </p>
+                <nav
+                  aria-label="Sadržaj članka"
+                  className="article-toc mt-4"
+                  ref={desktopTocRef}
+                >
+                  <ul className="space-y-1 text-sm">
+                    {prepared.headings.map((heading) => (
+                      <li key={heading.id}>
+                        <a
+                          className="block border-l-2 border-border/70 py-1.5 pl-3 text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+                          href={`#${heading.id}`}
+                        >
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </div>
+            </aside>
+          ) : null}
+        </div>
       </main>
     </Layout>
   )

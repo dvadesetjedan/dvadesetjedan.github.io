@@ -309,6 +309,7 @@
   letter-spacing: -0.04em;
   line-height: 1.12;
   margin-top: 2.75rem;
+  scroll-margin-top: 6.5rem;
   text-wrap: balance;
 }
 
@@ -324,6 +325,7 @@
   letter-spacing: -0.03em;
   line-height: 1.2;
   margin-top: 2.25rem;
+  scroll-margin-top: 6.5rem;
   text-wrap: balance;
 }
 
@@ -458,6 +460,61 @@ details[open] > .disclosure-summary::after {
 
   .disclosure-summary::after {
     transition: none;
+  }
+}
+
+.reading-progress-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  height: 3px;
+  background: var(--primary);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.article-toc {
+  scroll-target-group: auto;
+}
+
+.article-toc a:is(:target-current, .target-current) {
+  color: var(--foreground);
+  border-left-color: var(--primary);
+  font-weight: 600;
+}
+
+@media print {
+  body:has(.meetup-print-scope) {
+    background: #ffffff !important;
+  }
+
+  body:has(.meetup-print-scope) header,
+  body:has(.meetup-print-scope) footer,
+  .meetup-print-scope > *:not(.grid),
+  .meetup-print-scope > .grid > *:not(.meetup-print-sheet),
+  .meetup-print-hide {
+    display: none !important;
+  }
+
+  .meetup-print-scope,
+  .meetup-print-sheet,
+  .meetup-print-card {
+    border: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .meetup-print-card img {
+    max-height: 98vh !important;
+    width: auto !important;
+    margin: 0 auto !important;
   }
 }
 

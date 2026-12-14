@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1188" viewBox="0 0 840 1188">
+  <title>DvadesetJedan stolna kartica za ispis — Bitcoin kava</title>
+  <rect width="840" height="1188" fill="#ffffff"/>
+  <g transform="rotate(180 420 297)">
+    
+    <rect x="44" y="40" width="752" height="514" rx="28" fill="#ffffff" stroke="#e2d7c7" stroke-width="2"/>
+    <rect x="76" y="72" width="214" height="34" rx="17" fill="#fff3e2" stroke="#f7931a" stroke-width="1.5"/>
+    <circle cx="98" cy="89" r="5" fill="#f7931a"/>
+    <text x="113" y="94" fill="#a34f00" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">21 · BITCOIN-ONLY</text>
+
+    <text x="76" y="176" fill="#1e1811" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5">Bitcoin kava</text>
+    <text x="76" y="222" fill="#433526" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="500">Slobodno sjedni.</text>
+    <text x="76" y="256" fill="#433526" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="500">Početnici su dobrodošli.</text>
+
+    <line x1="76" y1="300" x2="520" y2="300" stroke="#ebe0d0" stroke-width="1.5"/>
+    <text x="76" y="338" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400">Otvoreni razgovor o Bitcoinu, novcu i sigurnosti.</text>
+    <text x="76" y="366" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400">Svatko plaća svoje piće · Bez fotkanja bez pristanka</text>
+    <text x="76" y="394" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400">Bez altcoina, prodaje i investicijskih savjeta</text>
+
+    <g transform="translate(566, 98)">
+      <rect x="-12" y="-12" width="212" height="242" rx="18" fill="#ffffff" stroke="#e2d7c7" stroke-width="1.5"/>
+      <g transform="scale(5.6970)" shape-rendering="crispEdges">
+        <path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#1e1811" d="M2 2.5h7m9 0h1m1 0h3m1 0h7M2 3.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h2m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m4 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h4m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h6m1 0h1m4 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h2m1 0h2m1 0h3m2 0h2M2 10.5h1m1 0h5m4 0h2m2 0h1m1 0h1m1 0h1m2 0h5M3 11.5h1m1 0h3m1 0h7m2 0h9m3 0h1M2 12.5h3m2 0h3m4 0h4m4 0h1m3 0h1M2 13.5h2m1 0h3m2 0h1m2 0h3m2 0h1m6 0h3m1 0h1M3 14.5h3m1 0h2m1 0h3m3 0h5m6 0h2M2 15.5h3m4 0h3m6 0h5m1 0h3m3 0h1M2 16.5h1m2 0h1m2 0h6m3 0h3m3 0h1m1 0h4M7 17.5h1m4 0h2m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1M3 18.5h1m1 0h2m1 0h1m2 0h1m2 0h1m4 0h1m7 0h2M2 19.5h1m2 0h1m4 0h2m1 0h4m1 0h1m2 0h6m1 0h1m1 0h1M2 20.5h1m1 0h3m1 0h3m1 0h1m2 0h4m1 0h1m1 0h1m5 0h1M2 21.5h1m4 0h1m2 0h6m1 0h2m1 0h1m1 0h1m2 0h2m2 0h1M2 22.5h1m2 0h8m1 0h1m1 0h1m2 0h1m2 0h5m1 0h3M10 23.5h4m5 0h2m1 0h1m3 0h5M2 24.5h7m3 0h1m4 0h3m1 0h2m1 0h1m1 0h3M2 25.5h1m5 0h1m1 0h2m1 0h2m1 0h2m3 0h2m3 0h1m2 0h2M2 26.5h1m1 0h3m1 0h1m1 0h2m2 0h1m4 0h1m2 0h5m1 0h1M2 27.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h4M2 28.5h1m1 0h3m1 0h1m1 0h3m2 0h3m1 0h2m1 0h1m1 0h6M2 29.5h1m5 0h1m2 0h1m1 0h2m1 0h1m1 0h1m3 0h1m3 0h2m1 0h1M2 30.5h7m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1"/>
+      </g>
+      <text x="94" y="214" text-anchor="middle" fill="#1e1811" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Skeniraj za početni vodič</text>
+    </g>
+
+    <line x1="76" y1="470" x2="764" y2="470" stroke="#ebe0d0" stroke-width="1.5"/>
+    <text x="76" y="510" fill="#1e1811" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="17" font-weight="700">DvadesetJedan</text>
+    <text x="234" y="510" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400">Otvorena Bitcoin zajednica</text>
+    <text x="764" y="510" text-anchor="end" fill="#a34f00" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="700">dvadesetjedan.com/pocni-ovdje</text>
+  
+  </g>
+  <line x1="24" y1="594" x2="816" y2="594" stroke="#b8a894" stroke-width="1.5" stroke-dasharray="8 8"/>
+  <text x="420" y="586" text-anchor="middle" fill="#8c7a66" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" letter-spacing="2">PRESAVIJ PO OVOJ LINIJI</text>
+  <g transform="translate(0 594)">
+    
+    <rect x="44" y="40" width="752" height="514" rx="28" fill="#ffffff" stroke="#e2d7c7" stroke-width="2"/>
+    <rect x="76" y="72" width="214" height="34" rx="17" fill="#fff3e2" stroke="#f7931a" stroke-width="1.5"/>
+    <circle cx="98" cy="89" r="5" fill="#f7931a"/>
+    <text x="113" y="94" fill="#a34f00" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">21 · BITCOIN-ONLY</text>
+
+    <text x="76" y="176" fill="#1e1811" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5">Bitcoin kava</text>
+    <text x="76" y="222" fill="#433526" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="500">Slobodno sjedni.</text>
+    <text x="76" y="256" fill="#433526" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="500">Početnici su dobrodošli.</text>
+
+    <line x1="76" y1="300" x2="520" y2="300" stroke="#ebe0d0" stroke-width="1.5"/>
+    <text x="76" y="338" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400">Otvoreni razgovor o Bitcoinu, novcu i sigurnosti.</text>
+    <text x="76" y="366" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400">Svatko plaća svoje piće · Bez fotkanja bez pristanka</text>
+    <text x="76" y="394" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400">Bez altcoina, prodaje i investicijskih savjeta</text>
+
+    <g transform="translate(566, 98)">
+      <rect x="-12" y="-12" width="212" height="242" rx="18" fill="#ffffff" stroke="#e2d7c7" stroke-width="1.5"/>
+      <g transform="scale(5.6970)" shape-rendering="crispEdges">
+        <path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#1e1811" d="M2 2.5h7m9 0h1m1 0h3m1 0h7M2 3.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h2m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m4 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h4m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h6m1 0h1m4 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h2m1 0h2m1 0h3m2 0h2M2 10.5h1m1 0h5m4 0h2m2 0h1m1 0h1m1 0h1m2 0h5M3 11.5h1m1 0h3m1 0h7m2 0h9m3 0h1M2 12.5h3m2 0h3m4 0h4m4 0h1m3 0h1M2 13.5h2m1 0h3m2 0h1m2 0h3m2 0h1m6 0h3m1 0h1M3 14.5h3m1 0h2m1 0h3m3 0h5m6 0h2M2 15.5h3m4 0h3m6 0h5m1 0h3m3 0h1M2 16.5h1m2 0h1m2 0h6m3 0h3m3 0h1m1 0h4M7 17.5h1m4 0h2m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1M3 18.5h1m1 0h2m1 0h1m2 0h1m2 0h1m4 0h1m7 0h2M2 19.5h1m2 0h1m4 0h2m1 0h4m1 0h1m2 0h6m1 0h1m1 0h1M2 20.5h1m1 0h3m1 0h3m1 0h1m2 0h4m1 0h1m1 0h1m5 0h1M2 21.5h1m4 0h1m2 0h6m1 0h2m1 0h1m1 0h1m2 0h2m2 0h1M2 22.5h1m2 0h8m1 0h1m1 0h1m2 0h1m2 0h5m1 0h3M10 23.5h4m5 0h2m1 0h1m3 0h5M2 24.5h7m3 0h1m4 0h3m1 0h2m1 0h1m1 0h3M2 25.5h1m5 0h1m1 0h2m1 0h2m1 0h2m3 0h2m3 0h1m2 0h2M2 26.5h1m1 0h3m1 0h1m1 0h2m2 0h1m4 0h1m2 0h5m1 0h1M2 27.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h4M2 28.5h1m1 0h3m1 0h1m1 0h3m2 0h3m1 0h2m1 0h1m1 0h6M2 29.5h1m5 0h1m2 0h1m1 0h2m1 0h1m1 0h1m3 0h1m3 0h2m1 0h1M2 30.5h7m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1"/>
+      </g>
+      <text x="94" y="214" text-anchor="middle" fill="#1e1811" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Skeniraj za početni vodič</text>
+    </g>
+
+    <line x1="76" y1="470" x2="764" y2="470" stroke="#ebe0d0" stroke-width="1.5"/>
+    <text x="76" y="510" fill="#1e1811" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="17" font-weight="700">DvadesetJedan</text>
+    <text x="234" y="510" fill="#6d5b4a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400">Otvorena Bitcoin zajednica</text>
+    <text x="764" y="510" text-anchor="end" fill="#a34f00" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="700">dvadesetjedan.com/pocni-ovdje</text>
+  
+  </g>
+</svg>

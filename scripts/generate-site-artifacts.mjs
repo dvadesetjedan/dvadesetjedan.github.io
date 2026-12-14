@@ -30,6 +30,7 @@ const organizationReference = {
   sameAs: [
     "https://www.youtube.com/@dvadesetjedan/streams",
     "https://t.me/+ud6ARwb7rX5lZjU0",
+    "https://t.me/dvadesetjedan21",
     "https://x.com/dvadesetjedan21",
     "https://www.meetup.com/dvadeset-jedan/",
     "https://github.com/dvadesetjedan/dvadesetjedan.github.io",
@@ -92,6 +93,11 @@ const coreRoutes = [
     "/gradovi/",
     "Gradovi | DvadesetJedan",
     "Regionalne DvadesetJedan ulazne točke za gradove, lokalne događaje i pokretanje Bitcoin-only susreta.",
+  ],
+  [
+    "/pokreni-meetup/",
+    "Pokreni meetup | DvadesetJedan",
+    "Praktični vodič kako pokrenuti Bitcoin kavu u svom gradu: 5 koraka, pravila zajednice, predložak najave i stolna kartica za ispis.",
   ],
   [
     "/zajednica/",
@@ -881,7 +887,7 @@ function renderHead(route, assetTags, fontPreloads, resourceHints) {
         } catch {}
       })()
     </script>
-    <meta name="robots" content="${route.noindex ? "noindex, follow" : "index, follow"}" />
+    <meta name="robots" content="${route.nofollow ? "noindex, nofollow, noarchive" : route.noindex ? "noindex, follow" : "index, follow"}" />
     <link rel="canonical" href="${canonical}" />
     <link rel="alternate" type="application/rss+xml" title="DvadesetJedan RSS" href="${siteUrl}/rss.xml" />
     <link rel="alternate" type="application/feed+json" title="DvadesetJedan JSON Feed" href="${siteUrl}/feed.json" />
@@ -1091,7 +1097,20 @@ const routes = [
 const legacyRedirects = loadLegacyRedirects()
 const ogCount = await generateOgImages(distDir, routes)
 
+const unlistedRoutes = [
+  {
+    path: "/interni-koncept-21/",
+    title: "Interni koncept 2.0 | DvadesetJedan",
+    description:
+      "Interni interaktivni prototip DvadesetJedan 2.0 za raspravu zajednice.",
+    type: "page",
+    noindex: true,
+    nofollow: true,
+  },
+]
+
 for (const route of routes) writeRoute(template, route, renderRoute)
+for (const route of unlistedRoutes) writeRoute(template, route, renderRoute)
 for (const redirect of legacyRedirects) writeLegacyRedirect(redirect)
 
 fs.writeFileSync(

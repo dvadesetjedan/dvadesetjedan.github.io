@@ -131,6 +131,18 @@ const CityPage = lazy(() =>
   })),
 )
 
+const StartMeetupPage = lazy(() =>
+  import("@/pages/StartMeetupPage").then((module) => ({
+    default: module.StartMeetupPage,
+  })),
+)
+
+const InternalConceptPage = lazy(() =>
+  import("@/pages/InternalConceptPage").then((module) => ({
+    default: module.InternalConceptPage,
+  })),
+)
+
 function resolveInitialRoute(): Route {
   if (typeof window === "undefined") return { type: "home" }
 
@@ -438,6 +450,20 @@ function App({
       ) : (
         <NotFoundPage />
       )
+      break
+    }
+    case "startMeetup": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : StartMeetupPage
+      page = <Page />
+      break
+    }
+    case "internalConcept": {
+      const Page = usePreloadedComponent
+        ? initialPageComponent!
+        : InternalConceptPage
+      page = <Page />
       break
     }
     case "notFound":

@@ -32,6 +32,9 @@ export function ArticleCard({ article }: { article: ArticleMeta }) {
       </h3>
       <p className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground tabular-nums">
         {formatArticleDate(article.date)}
+        {article.readingTimeMinutes
+          ? ` · ${article.readingTimeMinutes} min čitanja`
+          : ""}
       </p>
       <div
         className="mt-3 text-sm leading-7 text-muted-foreground"

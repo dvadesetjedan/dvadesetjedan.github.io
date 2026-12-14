@@ -36,6 +36,7 @@ function isActiveFooterLink(route: Route, href: string) {
     "/pocni-ovdje/": "beginners",
     "/zajednica/": "community",
     "/doprinesi/": "contribute",
+    "/pokreni-meetup/": "startMeetup",
   }
 
   return routeByHref[href] === route.type

@@ -16,6 +16,7 @@ const validInternalPrefixes = [
   "/livestream/",
   "/dogadaji/",
   "/gradovi/",
+  "/pokreni-meetup/",
   "/zajednica/",
   "/iz-zajednice/",
   "/doprinesi/",
