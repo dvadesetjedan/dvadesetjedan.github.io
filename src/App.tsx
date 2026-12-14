@@ -9,6 +9,10 @@ import {
   type ReactNode,
 } from "react"
 
+import {
+  RouteTransitionBar,
+  type RouteTransitionState,
+} from "@/components/RouteTransitionBar"
 import { loadArticleContent } from "@/data/articleContent/loaders"
 import { articleMetas } from "@/data/articlesIndex"
 import { cities } from "@/data/cities"
@@ -17,6 +21,7 @@ import { HomePage } from "@/pages/HomePage"
 import { LoadingPage } from "@/pages/LoadingPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { RouteContext } from "@/lib/routeContext"
+import { getCachedRoute, preloadRoute } from "@/lib/routePreload"
 import {
   cleanPathFromLegacyHash,
   parseRouteFromPath,
@@ -143,6 +148,31 @@ const InternalConceptPage = lazy(() =>
   })),
 )
 
+function getInternalNavigationUrl(target: EventTarget | null): URL | null {
+  if (!(target instanceof Element)) return null
+
+  const anchor = target.closest<HTMLAnchorElement>("a[href]")
+  if (!anchor) return null
+  if (anchor.hasAttribute("download")) return null
+  if (anchor.target && anchor.target !== "_self") return null
+
+  const url = new URL(anchor.href, window.location.href)
+  if (url.origin !== window.location.origin) return null
+  if (/\/[^/]+\.[a-z0-9]{2,8}$/i.test(url.pathname)) return null
+
+  return url
+}
+
+function shouldPreloadOnIntent(): boolean {
+  if (typeof navigator === "undefined") return true
+
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection
+
+  return !connection?.saveData
+}
+
 function resolveInitialRoute(): Route {
   if (typeof window === "undefined") return { type: "home" }
 
@@ -166,6 +196,9 @@ function App({
   initialArticleContent?: string
 } = {}) {
   const navigationKind = useRef<"initial" | "push" | "pop">("initial")
+  const navRequestIdRef = useRef(0)
+  const finishTimerRef = useRef<number | null>(null)
+  const [navBarState, setNavBarState] = useState<RouteTransitionState>("idle")
   const [route, setRoute] = useState<Route>(
     () => initialRoute ?? resolveInitialRoute(),
   )
@@ -178,10 +211,90 @@ function App({
   )
 
   useEffect(() => {
-    const onPopState = () => {
-      navigationKind.current = "pop"
-      setRoute(parseRouteFromPath(window.location.pathname))
+    const clearFinishTimer = () => {
+      if (finishTimerRef.current !== null) {
+        window.clearTimeout(finishTimerRef.current)
+        finishTimerRef.current = null
+      }
+    }
+
+    const commitRoute = (
+      nextRoute: Route,
+      kind: "push" | "pop",
+      pushUrl?: string,
+      loadedArticleContent?: string,
+    ) => {
+      document.documentElement.dataset.navigated = "true"
+
+      if (kind === "push" && pushUrl) {
+        window.history.pushState(null, "", pushUrl)
+      }
+
+      if (
+        nextRoute.type === "article" &&
+        loadedArticleContent !== undefined
+      ) {
+        setArticleContents((prev) =>
+          prev[nextRoute.slug] !== undefined
+            ? prev
+            : { ...prev, [nextRoute.slug]: loadedArticleContent },
+        )
+      }
+
+      navigationKind.current = kind
+      setRoute(nextRoute)
       window.dispatchEvent(new Event("dvadesetjedan:navigation"))
+    }
+
+    const finishProgressBar = () => {
+      clearFinishTimer()
+      setNavBarState("finishing")
+      finishTimerRef.current = window.setTimeout(() => {
+        finishTimerRef.current = null
+        setNavBarState("idle")
+      }, 240)
+    }
+
+    const navigateTo = (
+      nextRoute: Route,
+      kind: "push" | "pop",
+      url?: URL,
+    ) => {
+      const requestId = ++navRequestIdRef.current
+      const pushUrl = url
+        ? `${url.pathname}${url.search}${url.hash}`
+        : undefined
+      const cached = getCachedRoute(nextRoute)
+
+      if (cached !== null) {
+        clearFinishTimer()
+        setNavBarState("idle")
+        commitRoute(nextRoute, kind, pushUrl, cached.articleContent)
+        return
+      }
+
+      clearFinishTimer()
+      setNavBarState("loading")
+
+      void preloadRoute(nextRoute)
+        .then((loaded) => {
+          if (requestId !== navRequestIdRef.current) return
+          commitRoute(nextRoute, kind, pushUrl, loaded.articleContent)
+          finishProgressBar()
+        })
+        .catch(() => {
+          if (requestId !== navRequestIdRef.current) return
+          setNavBarState("idle")
+          if (url) {
+            window.location.assign(url.href)
+          } else {
+            window.location.reload()
+          }
+        })
+    }
+
+    const onPopState = () => {
+      navigateTo(parseRouteFromPath(window.location.pathname), "pop")
     }
 
     const onClick = (event: MouseEvent) => {
@@ -196,35 +309,41 @@ function App({
         return
       }
 
-      const target = event.target
-      if (!(target instanceof Element)) return
-
-      const anchor = target.closest<HTMLAnchorElement>("a[href]")
-      if (!anchor) return
-      if (anchor.hasAttribute("download")) return
-      if (anchor.target && anchor.target !== "_self") return
-
-      const url = new URL(anchor.href, window.location.href)
-      if (url.origin !== window.location.origin) return
-      if (/\/[^/]+\.[a-z0-9]{2,8}$/i.test(url.pathname)) return
+      const url = getInternalNavigationUrl(event.target)
+      if (!url) return
 
       event.preventDefault()
-      navigationKind.current = "push"
-      window.history.pushState(
-        null,
-        "",
-        `${url.pathname}${url.search}${url.hash}`,
-      )
-      setRoute(parseRouteFromPath(url.pathname))
-      window.dispatchEvent(new Event("dvadesetjedan:navigation"))
+      navigateTo(parseRouteFromPath(url.pathname), "push", url)
+    }
+
+    const onIntent = (event: Event) => {
+      if (!shouldPreloadOnIntent()) return
+      if (event instanceof PointerEvent && event.pointerType === "touch") return
+
+      const url = getInternalNavigationUrl(event.target)
+      if (!url) return
+      if (url.pathname === window.location.pathname) return
+
+      const nextRoute = parseRouteFromPath(url.pathname)
+      if (getCachedRoute(nextRoute) === null) {
+        void preloadRoute(nextRoute).catch(() => {})
+      }
     }
 
     window.history.scrollRestoration = "auto"
     window.addEventListener("popstate", onPopState)
     document.addEventListener("click", onClick)
+    document.addEventListener("pointerover", onIntent, { passive: true })
+    document.addEventListener("focusin", onIntent, { passive: true })
+    document.addEventListener("touchstart", onIntent, { passive: true })
+
     return () => {
+      clearFinishTimer()
       window.removeEventListener("popstate", onPopState)
       document.removeEventListener("click", onClick)
+      document.removeEventListener("pointerover", onIntent)
+      document.removeEventListener("focusin", onIntent)
+      document.removeEventListener("touchstart", onIntent)
     }
   }, [])
 
@@ -323,52 +442,52 @@ function App({
   const usePreloadedComponent = Boolean(
     initialPageComponent && initialRoute && route === initialRoute,
   )
+  const cachedRoute = getCachedRoute(route)
+  const ResolvedPage = usePreloadedComponent
+    ? initialPageComponent
+    : cachedRoute?.PageComponent
 
   switch (route.type) {
     case "home":
       page = <HomePage />
       break
     case "about": {
-      const Page = usePreloadedComponent ? initialPageComponent! : AboutPage
+      const Page = ResolvedPage ?? AboutPage
       page = <Page />
       break
     }
     case "topics": {
-      const Page = usePreloadedComponent ? initialPageComponent! : TopicsPage
+      const Page = ResolvedPage ?? TopicsPage
       page = <Page />
       break
     }
     case "faq": {
-      const Page = usePreloadedComponent ? initialPageComponent! : FaqPage
+      const Page = ResolvedPage ?? FaqPage
       page = <Page />
       break
     }
     case "resources": {
-      const Page = usePreloadedComponent ? initialPageComponent! : ResourcesPage
+      const Page = ResolvedPage ?? ResourcesPage
       page = <Page />
       break
     }
     case "safety": {
-      const Page = usePreloadedComponent ? initialPageComponent! : SafetyPage
+      const Page = ResolvedPage ?? SafetyPage
       page = <Page />
       break
     }
     case "livestream": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : LivestreamPage
+      const Page = ResolvedPage ?? LivestreamPage
       page = <Page />
       break
     }
     case "livestreamEpisode": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : LivestreamEpisodePage
+      const Page = ResolvedPage ?? LivestreamEpisodePage
       page = <Page slug={route.slug} />
       break
     }
     case "articles": {
-      const Page = usePreloadedComponent ? initialPageComponent! : ArticlesPage
+      const Page = ResolvedPage ?? ArticlesPage
       page = <Page articles={articleMetas} />
       break
     }
@@ -378,8 +497,9 @@ function App({
         break
       }
 
-      const contentHtml = articleContents[selectedArticleMeta.slug]
-      const Page = usePreloadedComponent ? initialPageComponent! : ArticlePage
+      const contentHtml =
+        articleContents[selectedArticleMeta.slug] ?? cachedRoute?.articleContent
+      const Page = ResolvedPage ?? ArticlePage
       page =
         contentHtml !== undefined ? (
           <Page
@@ -387,64 +507,52 @@ function App({
             articles={articleMetas}
           />
         ) : (
-          <LoadingPage
-            eyebrow="Članci"
-            message="Pripremamo odabrani članak."
-            title="Učitavamo članak."
-          />
+          <LoadingPage title="Učitavanje članka" />
         )
       break
     }
     case "beginners": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : BeginnersPage
+      const Page = ResolvedPage ?? BeginnersPage
       page = <Page articles={articleMetas} />
       break
     }
     case "contribute": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : ContributePage
+      const Page = ResolvedPage ?? ContributePage
       page = <Page />
       break
     }
     case "community": {
-      const Page = usePreloadedComponent ? initialPageComponent! : CommunityPage
+      const Page = ResolvedPage ?? CommunityPage
       page = <Page />
       break
     }
     case "communityProjects": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : CommunityProjectsPage
+      const Page = ResolvedPage ?? CommunityProjectsPage
       page = <Page />
       break
     }
     case "communityProject": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : CommunityProjectPage
+      const Page = ResolvedPage ?? CommunityProjectPage
       page = <Page slug={route.slug} />
       break
     }
     case "events": {
-      const Page = usePreloadedComponent ? initialPageComponent! : EventsPage
+      const Page = ResolvedPage ?? EventsPage
       page = <Page cities={cities} events={events} />
       break
     }
     case "event": {
-      const Page = usePreloadedComponent ? initialPageComponent! : EventPage
+      const Page = ResolvedPage ?? EventPage
       page = selectedEvent ? <Page event={selectedEvent} /> : <NotFoundPage />
       break
     }
     case "cities": {
-      const Page = usePreloadedComponent ? initialPageComponent! : CitiesPage
+      const Page = ResolvedPage ?? CitiesPage
       page = <Page cities={cities} events={events} />
       break
     }
     case "city": {
-      const Page = usePreloadedComponent ? initialPageComponent! : CityPage
+      const Page = ResolvedPage ?? CityPage
       page = selectedCity ? (
         <Page city={selectedCity} events={events} />
       ) : (
@@ -453,16 +561,12 @@ function App({
       break
     }
     case "startMeetup": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : StartMeetupPage
+      const Page = ResolvedPage ?? StartMeetupPage
       page = <Page />
       break
     }
     case "internalConcept": {
-      const Page = usePreloadedComponent
-        ? initialPageComponent!
-        : InternalConceptPage
+      const Page = ResolvedPage ?? InternalConceptPage
       page = <Page />
       break
     }
@@ -475,20 +579,13 @@ function App({
 
   return (
     <RouteContext.Provider value={route}>
+      <RouteTransitionBar state={navBarState} />
       {route.type === "home" ||
       route.type === "notFound" ||
-      usePreloadedComponent ? (
+      Boolean(ResolvedPage) ? (
         page
       ) : (
-        <Suspense
-          fallback={
-            <LoadingPage
-              eyebrow="DvadesetJedan"
-              message="Pripremamo traženu stranicu."
-              title="Učitavamo sadržaj."
-            />
-          }
-        >
+        <Suspense fallback={<LoadingPage title="Učitavanje stranice" />}>
           {page}
         </Suspense>
       )}
