@@ -1,0 +1,79 @@
+name: Sync Weekly Livestream
+
+on:
+  schedule:
+    # 18:00 UTC = 20:00 CEST (ljeto), 19:00 UTC = 20:00 CET (zima)
+    - cron: "0 18 * * 0"
+    - cron: "0 19 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-livestreams
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Europe/Zagreb hour (20:00)
+        id: tz_check
+        if: github.event_name == 'schedule'
+        run: |
+          HOUR=$(TZ=Europe/Zagreb date +%H)
+          echo "Trenutni sat u Europe/Zagreb: $HOUR"
+          if [ "$HOUR" = "20" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python & yt-dlp
+        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yt-dlp
+        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        run: pip install --quiet --upgrade yt-dlp
+
+      - name: Sync livestreams
+        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        run: node scripts/sync-livestreams.mjs
+
+      - name: Check for changes
+        id: git_diff
+        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        run: |
+          if [ -n "$(git status --porcelain src/data/episodes.ts)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Format, check, commit & push
+        if: steps.git_diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npx prettier --write src/data/episodes.ts
+          npm run check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DATE=$(TZ=Europe/Zagreb date +%Y-%m-%d)
+          git add src/data/episodes.ts
+          git commit -m "Add ${DATE} livestream episode"
+          git push origin main
