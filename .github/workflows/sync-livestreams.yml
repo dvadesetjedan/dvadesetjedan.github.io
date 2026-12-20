@@ -64,11 +64,11 @@ jobs:
         if: steps.git_diff.outputs.changed == 'true'
         run: |
           npm ci
-          npx prettier --write src/data/episodes.ts
+          npx prettier --write src/data/episodes.ts src/data/latestEpisode.ts
           npm run check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           DATE=$(TZ=Europe/Zagreb date +%Y-%m-%d)
-          git add src/data/episodes.ts
+          git add src/data/episodes.ts src/data/latestEpisode.ts
           git commit -m "Add ${DATE} livestream episode"
           git push origin main

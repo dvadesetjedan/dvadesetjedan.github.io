@@ -3,6 +3,7 @@ import path from "node:path"
 
 const CHANNEL_HANDLE = "dvadesetjedan"
 const EPISODES_PATH = path.resolve("src/data/episodes.ts")
+const LATEST_EPISODE_PATH = path.resolve("src/data/latestEpisode.ts")
 const YT_API_BASE = "https://www.googleapis.com/youtube/v3"
 
 async function ytGet(endpoint, params) {
@@ -183,6 +184,22 @@ async function main() {
   const updated = source.slice(0, insertAt) + serialized + source.slice(insertAt)
 
   fs.writeFileSync(EPISODES_PATH, updated, "utf8")
+
+  const newest = newEntries[0]
+  const latestContent = `import type { EpisodeEntry } from "@/data/episodes"
+
+export const latestEpisode: Pick<
+  EpisodeEntry,
+  "slug" | "title" | "youtubeUrl" | "publishedAt"
+> = {
+  slug: ${JSON.stringify(newest.slug)},
+  title: ${JSON.stringify(newest.title)},
+  youtubeUrl: ${JSON.stringify(newest.youtubeUrl)},
+  publishedAt: ${JSON.stringify(newest.publishedAt)},
+}
+`
+  fs.writeFileSync(LATEST_EPISODE_PATH, latestContent, "utf8")
+
   console.log(
     `Dodano ${newEntries.length} novih livestream epizoda: ${newEntries.map((e) => e.slug).join(", ")}`
   )
