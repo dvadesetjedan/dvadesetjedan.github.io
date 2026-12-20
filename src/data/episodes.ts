@@ -18,6 +18,44 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-12-20",
+    title:
+      "Kako izgleda cijena bitcoina kad promijenimo mjerilo? | DvadesetJedan Uživo #231",
+    summary:
+      "Pavao na logaritamskom grafu uspoređuje današnju cijenu bitcoina s prijašnjim ciklusima. Sa Stefanom, Mihailom i Arvinom razgovara o tome tko bira sigurnosne postavke novčanika i kako visina naknade utječe na svakodnevna plaćanja. Pred kraj stiže i poziv u Beograd na proslavu 18. rođendana Bitcoina.",
+    description:
+      "Pavao na logaritamskom grafu uspoređuje današnju cijenu bitcoina s prijašnjim ciklusima. Sa Stefanom, Mihailom i Arvinom razgovara o tome tko bira sigurnosne postavke novčanika i kako visina naknade utječe na svakodnevna plaćanja. Pred kraj stiže i poziv u Beograd na proslavu 18. rođendana Bitcoina.\n\n00:00 Uvod i pozdravi iz chata\n01:53 Tjedni pregled cijene bitcoina\n04:25 Koliko još traje rudarenje novih bitcoina?\n08:32 Strah na tržištu\n10:32 Ista cijena na logaritamskom grafu\n24:35 Kako se rast mijenja iz ciklusa u ciklus\n30:29 Što model predviđa za 2028. i 2029.?\n42:44 Rasprava o nadogradnji Bitcoinovih potpisa\n51:57 Sloboda izbora i zadane postavke novčanika\n56:59 Povjerenje institucija, ETF-ovi i samostalno čuvanje bitcoina\n1:37:13 Mihailo se uključuje u razgovor o riziku\n2:04:11 Što novčanik prepušta korisniku?\n2:26:30 AI i stare snimke noćnog neba\n2:46:01 Kako tehnologija mijenja vrijednost rada\n3:09:40 Naknade, plaćanje i konačna namira\n3:31:08 Što sa Satoshijevim bitcoinima?\n3:51:16 Susret u Beogradu 3. 1. za 18. rođendan Bitcoina\n3:56:07 Kako tržište gleda na kvantna računala\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=QQ7Inwe_Y90",
+    publishedAt: "2026-12-20",
+    chapters: [
+      { time: "00:00", title: "Uvod i pozdravi iz chata" },
+      { time: "01:53", title: "Tjedni pregled cijene bitcoina" },
+      { time: "04:25", title: "Koliko još traje rudarenje novih bitcoina?" },
+      { time: "08:32", title: "Strah na tržištu" },
+      { time: "10:32", title: "Ista cijena na logaritamskom grafu" },
+      { time: "24:35", title: "Kako se rast mijenja iz ciklusa u ciklus" },
+      { time: "30:29", title: "Što model predviđa za 2028. i 2029.?" },
+      { time: "42:44", title: "Rasprava o nadogradnji Bitcoinovih potpisa" },
+      { time: "51:57", title: "Sloboda izbora i zadane postavke novčanika" },
+      {
+        time: "56:59",
+        title: "Povjerenje institucija, ETF-ovi i samostalno čuvanje bitcoina",
+      },
+      { time: "1:37:13", title: "Mihailo se uključuje u razgovor o riziku" },
+      { time: "2:04:11", title: "Što novčanik prepušta korisniku?" },
+      { time: "2:26:30", title: "AI i stare snimke noćnog neba" },
+      { time: "2:46:01", title: "Kako tehnologija mijenja vrijednost rada" },
+      { time: "3:09:40", title: "Naknade, plaćanje i konačna namira" },
+      { time: "3:31:08", title: "Što sa Satoshijevim bitcoinima?" },
+      {
+        time: "3:51:16",
+        title: "Susret u Beogradu 3. 1. za 18. rođendan Bitcoina",
+      },
+      { time: "3:56:07", title: "Kako tržište gleda na kvantna računala" },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-12-13",
     title:
       "Dvije brave za isti bitcoin? Kako bi radile nove adrese | DvadesetJedan Uživo #230",
