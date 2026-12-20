@@ -18,6 +18,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.git_diff.outputs.changed }}
     steps:
       - name: Check Europe/Zagreb DST offset (20:07)
         id: tz_check
@@ -72,3 +74,12 @@ jobs:
           git add src/data/episodes.ts src/data/latestEpisode.ts
           git commit -m "Add ${DATE} livestream episode"
           git push origin main
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
