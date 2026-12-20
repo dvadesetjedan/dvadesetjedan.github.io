@@ -44,18 +44,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Setup Python & yt-dlp
+      - name: Sync livestreams (YouTube Data API v3)
         if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install yt-dlp
-        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
-        run: pip install --quiet --upgrade yt-dlp
-
-      - name: Sync livestreams
-        if: github.event_name == 'workflow_dispatch' || steps.tz_check.outputs.run == 'true'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node scripts/sync-livestreams.mjs
 
       - name: Check for changes

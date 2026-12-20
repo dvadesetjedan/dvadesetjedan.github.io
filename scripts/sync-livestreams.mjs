@@ -1,20 +1,41 @@
-import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
-const STREAMS_URL = "https://www.youtube.com/@dvadesetjedan/streams"
+const CHANNEL_HANDLE = "dvadesetjedan"
 const EPISODES_PATH = path.resolve("src/data/episodes.ts")
+const YT_API_BASE = "https://www.googleapis.com/youtube/v3"
 
-function runYtDlp(args) {
-  return execFileSync("yt-dlp", ["--no-update", ...args], {
-    encoding: "utf8",
-    maxBuffer: 20 * 1024 * 1024,
-  })
+async function ytGet(endpoint, params) {
+  const apiKey = (process.env.YOUTUBE_API_KEY || "").trim()
+  if (!apiKey) {
+    throw new Error("Nedostaje environment varijabla YOUTUBE_API_KEY.")
+  }
+  const url = new URL(`${YT_API_BASE}/${endpoint}`)
+  for (const [k, v] of Object.entries(params)) {
+    url.searchParams.set(k, String(v))
+  }
+  url.searchParams.set("key", apiKey)
+
+  const res = await fetch(url)
+  const text = await res.text()
+  if (!res.ok) {
+    throw new Error(`YouTube API HTTP ${res.status} (${endpoint}): ${text.slice(0, 500)}`)
+  }
+  return JSON.parse(text)
 }
 
-function formatDate(raw) {
-  if (!raw || !/^\d{8}$/.test(raw)) return null
-  return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`
+function formatZagrebDate(isoTimestamp) {
+  if (!isoTimestamp) return null
+  const date = new Date(isoTimestamp)
+  if (Number.isNaN(date.getTime())) return null
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Zagreb",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date)
+  const get = (type) => parts.find((p) => p.type === type)?.value
+  return `${get("year")}-${get("month")}-${get("day")}`
 }
 
 function parseChapters(description) {
@@ -60,7 +81,7 @@ function serializeEntry(entry) {
   return lines.join("\n")
 }
 
-function main() {
+async function main() {
   const source = fs.readFileSync(EPISODES_PATH, "utf8")
   const existingIds = new Set(
     [...source.matchAll(/youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/g)].map(
@@ -71,42 +92,58 @@ function main() {
     [...source.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1])
   )
 
-  const flatOut = runYtDlp([
-    "--flat-playlist",
-    "--playlist-end",
-    "5",
-    "--dump-json",
-    STREAMS_URL,
-  ])
+  // 1. Dohvati uploads playlist ID za @dvadesetjedan (1 quota unit)
+  const channelData = await ytGet("channels", {
+    part: "contentDetails",
+    forHandle: CHANNEL_HANDLE,
+  })
+  const uploadsPlaylistId =
+    channelData.items?.[0]?.contentDetails?.relatedPlaylists?.uploads
+  if (!uploadsPlaylistId) {
+    throw new Error(`Nije pronađen uploads playlist za @${CHANNEL_HANDLE}.`)
+  }
 
-  const candidates = flatOut
-    .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => JSON.parse(line))
-    .filter((item) => item.id && !existingIds.has(item.id) && item.duration)
+  // 2. Dohvati zadnjih 15 videa s kanala (1 quota unit)
+  const playlistData = await ytGet("playlistItems", {
+    part: "contentDetails",
+    playlistId: uploadsPlaylistId,
+    maxResults: 15,
+  })
+  const candidateIds = (playlistData.items || [])
+    .map((item) => item.contentDetails?.videoId)
+    .filter((id) => id && !existingIds.has(id))
 
-  if (candidates.length === 0) {
-    console.log("Nema novih završenih livestreamova.")
+  if (candidateIds.length === 0) {
+    console.log("Nema novih videa na kanalu.")
+    return
+  }
+
+  // 3. Dohvati detalje i filtriraj isključivo završene livestreamove (1 quota unit)
+  const videosData = await ytGet("videos", {
+    part: "snippet,liveStreamingDetails",
+    id: candidateIds.join(","),
+  })
+
+  const finishedStreams = (videosData.items || []).filter(
+    (v) =>
+      v.liveStreamingDetails &&
+      v.liveStreamingDetails.actualEndTime &&
+      v.snippet?.liveBroadcastContent === "none"
+  )
+
+  if (finishedStreams.length === 0) {
+    console.log("Nema novih završenih livestreamova za dodavanje.")
     return
   }
 
   const newEntries = []
-  for (const item of candidates) {
-    const fullOut = runYtDlp([
-      "--skip-download",
-      "--dump-json",
-      `https://www.youtube.com/watch?v=${item.id}`,
-    ])
-    const meta = JSON.parse(fullOut)
-    if (meta.live_status !== "was_live") {
-      console.log(`Preskačem ${item.id} (live_status=${meta.live_status}).`)
-      continue
-    }
-
+  for (const video of finishedStreams) {
+    const snippet = video.snippet || {}
+    const live = video.liveStreamingDetails || {}
     const publishedAt =
-      formatDate(meta.release_date) ||
-      formatDate(meta.upload_date) ||
-      new Date().toISOString().slice(0, 10)
+      formatZagrebDate(live.actualStartTime) ||
+      formatZagrebDate(snippet.publishedAt) ||
+      formatZagrebDate(new Date().toISOString())
 
     let slug = `dvadesetjedan-livestream-${publishedAt}`
     if (existingSlugs.has(slug)) {
@@ -116,28 +153,23 @@ function main() {
     }
     existingSlugs.add(slug)
 
-    const description = (meta.description || "").trim()
-    const summary = firstParagraph(description) || meta.title
+    const description = (snippet.description || "").trim()
+    const summary = firstParagraph(description) || snippet.title
     const chapters = parseChapters(description)
 
     newEntries.push({
       slug,
-      title: meta.title,
+      title: snippet.title,
       summary,
       description,
-      youtubeUrl: `https://www.youtube.com/watch?v=${item.id}`,
+      youtubeUrl: `https://www.youtube.com/watch?v=${video.id}`,
       publishedAt,
       chapters,
       needsShownotes: chapters.length === 0,
     })
   }
 
-  if (newEntries.length === 0) {
-    console.log("Nema novih was_live livestreamova za dodavanje.")
-    return
-  }
-
-  // Sort newest first by publishedAt
+  // Sortiraj od najnovijeg prema starijem
   newEntries.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
   const marker = "export const episodes: EpisodeEntry[] = [\n"
@@ -152,8 +184,11 @@ function main() {
 
   fs.writeFileSync(EPISODES_PATH, updated, "utf8")
   console.log(
-    `Dodano ${newEntries.length} novih epizoda: ${newEntries.map((e) => e.slug).join(", ")}`
+    `Dodano ${newEntries.length} novih livestream epizoda: ${newEntries.map((e) => e.slug).join(", ")}`
   )
 }
 
-main()
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})
