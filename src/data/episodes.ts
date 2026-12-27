@@ -18,6 +18,60 @@ export type EpisodeEntry = {
 
 export const episodes: EpisodeEntry[] = [
   {
+    slug: "dvadesetjedan-livestream-2026-12-27",
+    title:
+      "Spasimo kitove! A tko čuva bitcoin malih štediša? | DvadesetJedan Uživo #232",
+    summary:
+      "Kad se nakon godina mirovanja pomaknu stari bitcoini, što nam transakcija doista govori o njihovu vlasniku? Pavao, Stefan i Arvin razgovaraju o Satoshijevim bitcoinima, tragu koji ostaje nakon kupnje hardverskog novčanika i tome zašto ista naknada malom štediši i velikom vlasniku ne znači isto. Tu se rodila i šala o spašavanju kitova.",
+    description:
+      "Kad se nakon godina mirovanja pomaknu stari bitcoini, što nam transakcija doista govori o njihovu vlasniku? Pavao, Stefan i Arvin razgovaraju o Satoshijevim bitcoinima, tragu koji ostaje nakon kupnje hardverskog novčanika i tome zašto ista naknada malom štediši i velikom vlasniku ne znači isto. Tu se rodila i šala o spašavanju kitova.\n\n00:00 Blagdanski pozdravi iz zajednice\n01:30 Bitcoin blizu 50.000 dolara\n07:47 Zašto Pavao mjeri vrijeme u blokovima\n18:57 Koliko je cijena daleko od dugoročnog trenda?\n27:59 Najava tečaja za Bitcoin Core\n32:38 Kina i proizvodnja opreme za rudarenje\n38:19 Što se događa s blokovima kad padne rudarska snaga?\n48:53 Treba li korisnik birati između jednog i dva potpisa?\n1:02:55 Bitkey, AfterShip i podaci o kupcima\n1:11:04 Freenet i otvoreni internet\n1:16:21 Što novčanik prepušta tuđem nodu?\n1:22:50 Umjetna inteligencija, strah i tržište\n1:40:01 Glasine o Satoshijevu dokumentu\n1:51:36 Nova pravila za kitove i male štediše\n2:03:03 Što možemo zaključiti iz pomicanja starih bitcoina?\n2:23:15 Može li hardverski novčanik s vremenom postati nesiguran?\n2:29:55 Odakle „Spasimo kitove“?\n2:38:50 Zašto kitovi drukčije gledaju na istu naknadu?\n2:55:46 Izbori u Srbiji\n2:59:56 Kako nastaju kratki isječci za kanal\n3:04:21 Lightning i priprema za skuplje transakcije\n3:09:12 Susret nakon sljedeće emisije i novogodišnji pozdravi\n\nDvadesetJedan:\nWeb: https://dvadesetjedan.com/\nTelegram: https://t.me/dvadesetjedan21\nX: https://x.com/dvadesetjedan21",
+    youtubeUrl: "https://www.youtube.com/watch?v=Y4wFx1B4uYk",
+    publishedAt: "2026-12-27",
+    chapters: [
+      { time: "00:00", title: "Blagdanski pozdravi iz zajednice" },
+      { time: "01:30", title: "Bitcoin blizu 50.000 dolara" },
+      { time: "07:47", title: "Zašto Pavao mjeri vrijeme u blokovima" },
+      { time: "18:57", title: "Koliko je cijena daleko od dugoročnog trenda?" },
+      { time: "27:59", title: "Najava tečaja za Bitcoin Core" },
+      { time: "32:38", title: "Kina i proizvodnja opreme za rudarenje" },
+      {
+        time: "38:19",
+        title: "Što se događa s blokovima kad padne rudarska snaga?",
+      },
+      {
+        time: "48:53",
+        title: "Treba li korisnik birati između jednog i dva potpisa?",
+      },
+      { time: "1:02:55", title: "Bitkey, AfterShip i podaci o kupcima" },
+      { time: "1:11:04", title: "Freenet i otvoreni internet" },
+      { time: "1:16:21", title: "Što novčanik prepušta tuđem nodu?" },
+      { time: "1:22:50", title: "Umjetna inteligencija, strah i tržište" },
+      { time: "1:40:01", title: "Glasine o Satoshijevu dokumentu" },
+      { time: "1:51:36", title: "Nova pravila za kitove i male štediše" },
+      {
+        time: "2:03:03",
+        title: "Što možemo zaključiti iz pomicanja starih bitcoina?",
+      },
+      {
+        time: "2:23:15",
+        title: "Može li hardverski novčanik s vremenom postati nesiguran?",
+      },
+      { time: "2:29:55", title: "Odakle „Spasimo kitove“?" },
+      {
+        time: "2:38:50",
+        title: "Zašto kitovi drukčije gledaju na istu naknadu?",
+      },
+      { time: "2:55:46", title: "Izbori u Srbiji" },
+      { time: "2:59:56", title: "Kako nastaju kratki isječci za kanal" },
+      { time: "3:04:21", title: "Lightning i priprema za skuplje transakcije" },
+      {
+        time: "3:09:12",
+        title: "Susret nakon sljedeće emisije i novogodišnji pozdravi",
+      },
+    ],
+    needsShownotes: false,
+  },
+  {
     slug: "dvadesetjedan-livestream-2026-12-20",
     title:
       "Kako izgleda cijena bitcoina kad promijenimo mjerilo? | DvadesetJedan Uživo #231",
