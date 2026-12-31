@@ -13,6 +13,7 @@ export const RESOURCES_URL = "/resursi/"
 export const ARTICLES_URL = "/clanci/"
 export const BEGINNERS_URL = "/pocni-ovdje/"
 export const SAFETY_URL = "/sigurnost/"
+export const BITCOIN_CORE_COURSE_URL = "/bitcoin-core-tecaj/"
 export const EVENTS_URL = "/dogadaji/"
 export const CITIES_URL = "/gradovi/"
 export const START_MEETUP_URL = "/pokreni-meetup/"
@@ -30,6 +31,7 @@ export const MEMPOOL_URL = "https://mempool.space/"
 export const navigation = [
   { label: "O projektu", href: ABOUT_URL },
   { label: "Počni ovdje", href: BEGINNERS_URL },
+  { label: "Tečaj", href: BITCOIN_CORE_COURSE_URL },
   { label: "Članci", href: ARTICLES_URL },
   { label: "Livestream", href: LIVESTREAM_URL },
   { label: "Događaji", href: EVENTS_URL },
@@ -434,6 +436,11 @@ export const footerLinks = [
   { label: "Doprinesi", href: CONTRIBUTE_URL, external: false },
   { label: "FAQ", href: FAQ_URL, external: false },
   { label: "Sigurnost", href: SAFETY_URL, external: false },
+  {
+    label: "Bitcoin Core tečaj",
+    href: BITCOIN_CORE_COURSE_URL,
+    external: false,
+  },
   { label: "GitHub", href: GITHUB_URL, external: true },
   { label: "TwentyOne.World", href: media.twentyOneUrl, external: true },
   { label: "Whitepaper", href: WHITEPAPER_URL, external: true },

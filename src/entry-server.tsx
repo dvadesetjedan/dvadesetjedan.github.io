@@ -13,6 +13,7 @@ import { AboutPage } from "@/pages/AboutPage"
 import { ArticlePage } from "@/pages/ArticlePage"
 import { ArticlesPage } from "@/pages/ArticlesPage"
 import { BeginnersPage } from "@/pages/BeginnersPage"
+import { BitcoinCoreCoursePage } from "@/pages/BitcoinCoreCoursePage"
 import { CitiesPage } from "@/pages/CitiesPage"
 import { CityPage } from "@/pages/CityPage"
 import { CommunityPage } from "@/pages/CommunityPage"
@@ -54,6 +55,9 @@ export function renderRoute(pathname: string): string {
       break
     case "safety":
       page = <SafetyPage />
+      break
+    case "bitcoinCoreCourse":
+      page = <BitcoinCoreCoursePage />
       break
     case "livestream":
       page = <LivestreamPage />

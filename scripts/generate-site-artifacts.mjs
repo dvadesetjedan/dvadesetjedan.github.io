@@ -75,6 +75,11 @@ const coreRoutes = [
     "Početnički Bitcoin sigurnosni vodič: seed phrase, privatni ključevi, exchange, phishing, Telegram i meetupi.",
   ],
   [
+    "/bitcoin-core-tecaj/",
+    "Bitcoin Core Self-Custody Tečaj | DvadesetJedan",
+    "Besplatni interaktivni tečaj samostalnog skrbništva nad Bitcoinom: generički hardver, Linux, Bitcoin Core, KeePassXC, GPG i PSBT na DvadesetJedan.",
+  ],
+  [
     "/clanci/",
     "Članci | DvadesetJedan",
     "Pisani Bitcoin signal DvadesetJedan zajednice: početni redoslijed čitanja, tematski putokazi i arhiva tekstova.",

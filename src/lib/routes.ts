@@ -5,6 +5,7 @@ export type Route =
   | { type: "faq" }
   | { type: "resources" }
   | { type: "safety" }
+  | { type: "bitcoinCoreCourse" }
   | { type: "livestream" }
   | { type: "livestreamEpisode"; slug: string }
   | { type: "articles" }
@@ -60,6 +61,9 @@ export function parseRouteFromPath(pathname: string): Route {
   if (cleanPath === "/faq/") return { type: "faq" }
   if (cleanPath === "/resursi/") return { type: "resources" }
   if (cleanPath === "/sigurnost/") return { type: "safety" }
+  if (cleanPath === "/bitcoin-core-tecaj/") {
+    return { type: "bitcoinCoreCourse" }
+  }
   if (cleanPath === "/livestream/") return { type: "livestream" }
   if (cleanPath.startsWith("/livestream/")) {
     const slug = cleanPath.replace(/^\/livestream\//, "").replace(/\/$/, "")

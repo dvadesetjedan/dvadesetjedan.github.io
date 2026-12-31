@@ -13,6 +13,7 @@ import {
   ABOUT_URL,
   ARTICLES_URL,
   BEGINNERS_URL,
+  BITCOIN_CORE_COURSE_URL,
   CITIES_URL,
   COMMUNITY_PAGE_URL,
   COMMUNITY_PROJECTS_URL,
@@ -68,6 +69,7 @@ function isActiveNavigationItem(route: Route, href: string) {
     "/faq/": "faq",
     "/resursi/": "resources",
     "/sigurnost/": "safety",
+    "/bitcoin-core-tecaj/": "bitcoinCoreCourse",
     "/pocni-ovdje/": "beginners",
     "/zajednica/": "community",
     "/doprinesi/": "contribute",
@@ -94,6 +96,7 @@ const drawerSections = [
       { label: "Počni ovdje", href: BEGINNERS_URL },
       { label: "Članci", href: ARTICLES_URL },
       { label: "Sigurnost", href: SAFETY_URL },
+      { label: "Bitcoin Core tečaj", href: BITCOIN_CORE_COURSE_URL },
       { label: "Teme", href: TOPICS_URL },
       { label: "Resursi", href: RESOURCES_URL },
       { label: "FAQ", href: FAQ_URL },
@@ -302,7 +305,7 @@ export function Header() {
 
           <nav
             aria-label={headerCopy.navigationLabel}
-            className="hidden items-center gap-4 text-sm text-muted-foreground min-[1160px]:flex xl:gap-6"
+            className="hidden items-center gap-3.5 text-sm text-muted-foreground min-[1160px]:flex xl:gap-5"
           >
             {navigation.map((item) => {
               const isActive = isActiveNavigationItem(route, item.href)

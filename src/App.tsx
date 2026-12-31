@@ -58,6 +58,12 @@ const SafetyPage = lazy(() =>
   })),
 )
 
+const BitcoinCoreCoursePage = lazy(() =>
+  import("@/pages/BitcoinCoreCoursePage").then((module) => ({
+    default: module.BitcoinCoreCoursePage,
+  })),
+)
+
 const LivestreamPage = lazy(() =>
   import("@/pages/LivestreamPage").then((module) => ({
     default: module.LivestreamPage,
@@ -473,6 +479,11 @@ function App({
     }
     case "safety": {
       const Page = ResolvedPage ?? SafetyPage
+      page = <Page />
+      break
+    }
+    case "bitcoinCoreCourse": {
+      const Page = ResolvedPage ?? BitcoinCoreCoursePage
       page = <Page />
       break
     }

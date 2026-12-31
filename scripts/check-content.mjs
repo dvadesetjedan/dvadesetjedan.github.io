@@ -248,6 +248,7 @@ const knownRoutes = new Set([
   "/faq/",
   "/resursi/",
   "/sigurnost/",
+  "/bitcoin-core-tecaj/",
   "/clanci/",
   "/livestream/",
   "/dogadaji/",

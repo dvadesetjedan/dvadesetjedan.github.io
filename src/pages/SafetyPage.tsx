@@ -1,4 +1,4 @@
-import { ArrowUpRight, Send, ShieldCheck } from "lucide-react"
+import { ArrowUpRight, BookOpen, Send, ShieldCheck } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
@@ -6,7 +6,11 @@ import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
 import { Section } from "@/components/Section"
 import { safetySections } from "@/data/safety"
-import { ARTICLES_URL, BEGINNERS_URL } from "@/data/site"
+import {
+  ARTICLES_URL,
+  BEGINNERS_URL,
+  BITCOIN_CORE_COURSE_URL,
+} from "@/data/site"
 import { communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
@@ -69,6 +73,32 @@ export function SafetyPage() {
             ))}
           </div>
         </Section>
+
+        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+            <BookOpen className="size-4" />
+            <span>Sljedeći korak · Samostalno skrbništvo</span>
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
+            Spreman za vlastiti Bitcoin Core trezor?
+          </h2>
+          <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">
+            Kada savladaš osnovne sigurnosne navike, prođi besplatni
+            interaktivni tečaj na kojem učiš kako čuvati Bitcoin u GPG-šifriranom
+            Bitcoin Core novčaniku i koristiti obično generičko računalo s
+            čistim Linuxom za kreiranje novčanika i potpisivanje transakcija —
+            bez hardverskih novčanika.
+          </p>
+          <div className="mt-6">
+            <ActionButton
+              href={BITCOIN_CORE_COURSE_URL}
+              icon={<BookOpen className="size-4" />}
+              primary
+            >
+              Otvori Bitcoin Core tečaj
+            </ActionButton>
+          </div>
+        </section>
 
         <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">

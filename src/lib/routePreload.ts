@@ -67,6 +67,11 @@ async function loadUncachedRoute(route: Route): Promise<PreloadedRoute> {
       componentCache.set(route.type, m.SafetyPage)
       return { PageComponent: m.SafetyPage }
     }
+    case "bitcoinCoreCourse": {
+      const m = await import("@/pages/BitcoinCoreCoursePage")
+      componentCache.set(route.type, m.BitcoinCoreCoursePage)
+      return { PageComponent: m.BitcoinCoreCoursePage }
+    }
     case "livestream": {
       const m = await import("@/pages/LivestreamPage")
       componentCache.set(route.type, m.LivestreamPage)

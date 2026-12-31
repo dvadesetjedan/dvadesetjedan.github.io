@@ -140,6 +140,7 @@ export function routeOgKey(route) {
 const coreEyebrows = {
   "/pocni-ovdje/": "POČETNI PUT",
   "/sigurnost/": "SIGURNOST",
+  "/bitcoin-core-tecaj/": "BITCOIN CORE TEČAJ",
   "/clanci/": "PISANI SIGNAL",
   "/livestream/": "SIGNAL UŽIVO",
   "/dogadaji/": "DRUŽENJA UŽIVO",

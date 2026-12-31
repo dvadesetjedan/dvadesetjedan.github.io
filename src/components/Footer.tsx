@@ -2,6 +2,7 @@ import {
   ABOUT_URL,
   ARTICLES_URL,
   BEGINNERS_URL,
+  BITCOIN_CORE_COURSE_URL,
   BITCOIN_CORE_URL,
   CITIES_URL,
   COMMUNITY_PAGE_URL,
@@ -57,6 +58,7 @@ function isActiveFooterLink(route: Route, href: string) {
     "/faq/": "faq",
     "/resursi/": "resources",
     "/sigurnost/": "safety",
+    "/bitcoin-core-tecaj/": "bitcoinCoreCourse",
     "/pocni-ovdje/": "beginners",
     "/zajednica/": "community",
     "/doprinesi/": "contribute",
@@ -81,6 +83,7 @@ const footerColumns: ReadonlyArray<{
     items: [
       { label: "Počni ovdje", href: BEGINNERS_URL },
       { label: "Sigurnost", href: SAFETY_URL },
+      { label: "Bitcoin Core tečaj", href: BITCOIN_CORE_COURSE_URL },
       { label: "Članci", href: ARTICLES_URL },
       { label: "Teme", href: TOPICS_URL },
       { label: "Resursi", href: RESOURCES_URL },

@@ -12,6 +12,7 @@ const validInternalPrefixes = [
   "/faq/",
   "/resursi/",
   "/sigurnost/",
+  "/bitcoin-core-tecaj/",
   "/clanci/",
   "/livestream/",
   "/dogadaji/",
