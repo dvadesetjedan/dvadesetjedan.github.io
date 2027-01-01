@@ -7,6 +7,8 @@ import { withBasePath } from "@/lib/routes"
 function languageCode(variant?: ArticleMeta["languageVariant"]) {
   if (variant === "hr") return "HR"
   if (variant === "sr-latn") return "SR"
+  if (variant === "bs") return "BS"
+  if (variant === "me") return "ME"
   return undefined
 }
 
@@ -98,7 +100,9 @@ export function ArticleCard({
         )}
 
         <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-primary-strong">
-          Čitaj esej
+          {(article.readingTimeMinutes ?? 0) <= 1
+            ? "Čitaj bilješku"
+            : "Čitaj esej"}
           <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </span>
       </div>

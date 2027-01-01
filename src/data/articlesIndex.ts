@@ -64,6 +64,7 @@ export const articleMetas: ArticleMeta[] = [
     originalYear: 2021,
     languageVariant: "hr",
     readingTimeMinutes: 56,
+    permissionStatus: "confirmed",
     recommendedNextSlugs: [
       "borba-protiv-monetarnog-kolonijalizma-pomocu-otvorenog-koda",
     ],
@@ -73,7 +74,7 @@ export const articleMetas: ArticleMeta[] = [
     title: "Niko ne može zabraniti Bitcoin",
     date: "2025-07-29 12:53:29",
     excerpt:
-      "<p>Ideja da država može nekako zabraniti bitcoin je jedna od poslednjih faza tuge, tačno pred prihvatanje realnosti. Posledica ove rečenice je priznanje da bitcoin “funkcioniše”. U stvari, ona predstavlja činjenicu da bitcoin funkcioniše toliko dobro da on preti…</p>\n",
+      "<p>Ideja da država može nekako zabraniti bitcoin je jedna od poslednjih faza tuge, tačno pred prihvatanje realnosti. Posledica ove rečenice je priznanje da bitcoin „funkcioniše”. U stvari, ona predstavlja činjenicu da bitcoin funkcioniše toliko dobro da on preti…</p>\n",
     shareDescription:
       "Parker Lewis objašnjava zašto zabrana Bitcoina u praksi nailazi na ekonomska i tehnička ograničenja.",
     categories: ["Bitcoin", "Prijevodi"],
@@ -92,7 +93,7 @@ export const articleMetas: ArticleMeta[] = [
     title: "Nikad ne prestani učiti",
     date: "2025-07-29 12:52:36",
     excerpt:
-      "<p>U novinama i na televiziji, Bitcoin je često prezentiran kao zlatni novčić sa “B” simbolom na licu. Zbog toga, mnogo ljudi koji ne znaju što je Bitcoin misle da tako zapravo i izgleda. No u stvarnosti, Bitcoin je…</p>\n",
+      "<p>U novinama i na televiziji, Bitcoin je često prezentiran kao zlatni novčić sa „B” simbolom na licu. Zbog toga, mnogo ljudi koji ne znaju što je Bitcoin misle da tako zapravo i izgleda. No u stvarnosti, Bitcoin je…</p>\n",
     shareDescription:
       "Kratka bilješka o tome što Bitcoin doista jest i zašto se razumijevanje gradi strpljivo, korak po korak.",
     categories: ["Bitcoin", "Prijevodi"],
@@ -158,6 +159,7 @@ export const articleMetas: ArticleMeta[] = [
     originalYear: 2021,
     languageVariant: "hr",
     readingTimeMinutes: 35,
+    permissionStatus: "confirmed",
     recommendedNextSlugs: ["selo-i-mocnik"],
   },
   {
@@ -165,7 +167,7 @@ export const articleMetas: ArticleMeta[] = [
     title: "Bitcoin privatnost najbolje prakse",
     date: "2025-07-29 12:30:27",
     excerpt:
-      "<p>Postoji sveto carstvo privatnosti za svakog čoveka gde on bira i pravi odluke – carstvo stvoreno na bazičnim pravima i slobode koje zakon, generalno, ne sme narušavati. Džefri Fišer, Arhiepiskop Canterberija (1959) Pre ne toliko dugo, uobičajen režim…</p>\n",
+      "<p>Postoji sveto carstvo privatnosti za svakog čoveka gde on bira i pravi odluke – carstvo stvoreno na bazičnim pravima i slobode koje zakon, generalno, ne sme narušavati. — Džefri Fišer, arhiepiskop Kenterberija (1959.) Pre ne toliko dugo, uobičajen režim…</p>\n",
     shareDescription:
       "Praktične navike Gigija i Matta Odella za zaštitu privatnosti, adresa i podataka pri korištenju Bitcoina.",
     categories: ["Bitcoin", "Prijevodi"],
@@ -184,7 +186,7 @@ export const articleMetas: ArticleMeta[] = [
     title: "Bitcoin je vrijeme",
     date: "2025-07-29 12:26:32",
     excerpt:
-      "<p>Jedan svjetleći sat na nebu Proglasio da vrijeme nije ni krivo ni ispravno. Robert Frost, Upoznat s noći (1928.) Vrijeme je za nas još uvijek velika misterija. To nije ništa više od koncepta; ne znamo da li uopće postoji…</p>\n",
+      "<p>Jedan svjetleći sat na nebu proglasio da vrijeme nije ni krivo ni ispravno. — Robert Frost, Upoznat s noći (1928.)</p>\n",
     shareDescription:
       "Gigi objašnjava kako Bitcoin mjeri vrijeme bez centralnog sata i zašto to omogućuje pouzdanu evidenciju.",
     categories: ["Bitcoin", "Prijevodi"],
@@ -202,7 +204,7 @@ export const articleMetas: ArticleMeta[] = [
     title: "Bitcoin daje ti krila",
     date: "2025-07-29 12:20:29",
     excerpt:
-      "<p>Kad bi janjadi iznenada izrasla krila, lavovi bi umrli od gladi Suvereni pojedinac (The Sovereign Individual) Svitanje informacijskog doba uvodi megapolitički preokret koji prijeti potkopavanjem moći nacionalne države. Glavne prijelomne točke u megapolitici obično su bile popraćene tehnološkim…</p>\n",
+      "<p>Kad bi janjadi iznenada izrasla krila, lavovi bi umrli od gladi. — Suvereni pojedinac (The Sovereign Individual). Svitanje informacijskog doba uvodi megapolitički preokret koji prijeti potkopavanjem moći nacionalne države…</p>\n",
     shareDescription:
       "Esej o tome kako digitalni novac mijenja odnos pojedinca, vlasništva i državne kontrole.",
     categories: ["Bitcoin", "Prijevodi"],

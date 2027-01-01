@@ -433,14 +433,13 @@ export function HomePage() {
 
                       <div className="space-y-3 border-t border-border/60 pt-4">
                         <div className="flex flex-wrap items-center gap-2">
-                          <ActionButton
-                            className="px-4 py-2.5 text-xs sm:text-sm"
+                          <a
+                            className="inline-flex min-h-11 w-fit max-w-full min-w-0 items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-xs font-semibold leading-snug text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-[translate,scale,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)] active:scale-[0.96] motion-reduce:transition-none sm:text-sm"
                             href={eventHref(nextEvent.slug)}
-                            primary
                           >
-                            Detalji susreta
-                            <ArrowRight className="ml-0.5 size-4" />
-                          </ActionButton>
+                            <span>Detalji susreta</span>
+                            <ArrowRight className="size-4 shrink-0" />
+                          </a>
                           <a
                             className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-2 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
                             download={`${nextEvent.slug}-${nextEvent.start.slice(0, 10)}.ics`}
