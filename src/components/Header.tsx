@@ -427,7 +427,7 @@ export function Header() {
                         aria-current={isActive ? "page" : undefined}
                         className={`block rounded-xl px-3.5 py-2.5 transition-colors ${
                           isActive
-                            ? "bg-primary/14 text-foreground"
+                            ? "bg-secondary text-foreground ring-1 ring-primary/40"
                             : "text-foreground hover:bg-secondary/70"
                         }`}
                         href={withBasePath(item.href)}
@@ -554,7 +554,7 @@ export function Header() {
                             aria-current={isActive ? "page" : undefined}
                             className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-base font-medium transition-colors ${
                               isActive
-                                ? "bg-primary/14 text-foreground"
+                                ? "bg-secondary text-foreground ring-1 ring-primary/40"
                                 : "text-muted-foreground hover:bg-card hover:text-foreground"
                             }`}
                             href={withBasePath(item.href)}

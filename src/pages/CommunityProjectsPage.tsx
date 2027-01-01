@@ -74,9 +74,7 @@ function ProjectCard({ project }: { project: CommunityProject }) {
 
   return (
     <article
-      className={`flex h-full flex-col rounded-[1.5rem] px-5 py-6 shadow-[var(--shadow-border)] sm:px-6 ${
-        project.status === "archive" ? "bg-primary/8" : "bg-card"
-      }`}
+      className="flex h-full flex-col rounded-[1.5rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6"
     >
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">

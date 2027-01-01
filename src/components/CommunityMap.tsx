@@ -132,7 +132,7 @@ export function CommunityMap({
       <div className="absolute right-3 top-3 z-10 flex gap-2 rounded-full border border-white/10 bg-black/70 p-1.5 backdrop-blur">
         <button
           aria-label="Povećaj kartu"
-          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f] disabled:opacity-40"
+          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e] disabled:opacity-40"
           disabled={zoom >= 1.75}
           onClick={() => setZoom((value) => Math.min(1.75, value + 0.25))}
           type="button"
@@ -141,7 +141,7 @@ export function CommunityMap({
         </button>
         <button
           aria-label="Smanji kartu"
-          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f] disabled:opacity-40"
+          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e] disabled:opacity-40"
           disabled={zoom <= 1}
           onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
           type="button"
@@ -150,7 +150,7 @@ export function CommunityMap({
         </button>
         <button
           aria-label="Vrati početni prikaz karte"
-          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
+          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
           onClick={() => setZoom(1)}
           type="button"
         >
@@ -174,9 +174,9 @@ export function CommunityMap({
         </desc>
         <defs>
           <radialGradient id="community-region-glow" cx="50%" cy="54%" r="55%">
-            <stop offset="0%" stopColor="#f7931a" stopOpacity="0.26" />
-            <stop offset="55%" stopColor="#f7931a" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#f7931a" stopOpacity="0" />
+            <stop offset="0%" stopColor="#475569" stopOpacity="0.2" />
+            <stop offset="55%" stopColor="#475569" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#475569" stopOpacity="0" />
           </radialGradient>
           <filter
             id="community-marker-glow"
@@ -271,7 +271,7 @@ export function CommunityMap({
                   cy={point.y}
                   fill="none"
                   r={isSelected ? 16 : hasUpcoming ? 13 : hasHistory ? 11 : 8}
-                  stroke={highlighted || isSelected ? "#fff6e8" : "#f7931a"}
+                  stroke={highlighted || isSelected ? "#ffffff" : "#f7931a"}
                   strokeOpacity={
                     isSelected || hasUpcoming ? 1 : highlighted ? 0.72 : 0.45
                   }
@@ -281,7 +281,7 @@ export function CommunityMap({
                 <circle
                   cx={point.x}
                   cy={point.y}
-                  fill={highlighted ? "#fff6e8" : "#f7931a"}
+                  fill={highlighted ? "#ffffff" : "#f7931a"}
                   fillOpacity={highlighted ? 1 : 0.85}
                   r={hasUpcoming ? 7 : highlighted ? 5.5 : 4}
                   stroke="#f7931a"
@@ -307,7 +307,7 @@ export function CommunityMap({
 
             return (
               <text
-                fill={isSelected ? "#ffd35f" : "#e5e7eb"}
+                fill={isSelected ? "#ff9f2e" : "#e5e7eb"}
                 fillOpacity={isSelected ? 1 : 0.84}
                 fontSize={isSelected ? 11.5 / Math.sqrt(zoom) : 10 / Math.sqrt(zoom)}
                 fontWeight={isSelected ? 700 : 500}
@@ -330,11 +330,11 @@ export function CommunityMap({
       <div className="border-t border-white/10 px-5 py-5 sm:px-6">
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/65">
           <span className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[#fff6e8] ring-2 ring-white" />
+            <span className="size-2.5 rounded-full bg-[#ffffff] ring-2 ring-white" />
             Nadolazeće
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[#fff6e8] ring-2 ring-[#f7931a]" />
+            <span className="size-2.5 rounded-full bg-[#ffffff] ring-2 ring-[#f7931a]" />
             Prošli susreti
           </span>
           <span className="inline-flex items-center gap-2">
@@ -361,7 +361,7 @@ export function CommunityMap({
               </p>
               {activeMetrics?.nextEvent ? (
                 <a
-                  className="mt-3 block text-sm font-medium text-[#ffd35f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
+                  className="mt-3 block text-sm font-medium text-[#ff9f2e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
                   href={eventHref(activeMetrics.nextEvent.slug)}
                 >
                   Sljedeće: {formatEventDate(activeMetrics.nextEvent)} ·{" "}
@@ -374,7 +374,7 @@ export function CommunityMap({
               )}
             </div>
             <a
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition-colors hover:border-[#f7931a] hover:text-[#ffd35f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd35f]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition-colors hover:border-[#f7931a] hover:text-[#ff9f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
               href={cityHref(activeCity.slug)}
             >
               Stranica grada

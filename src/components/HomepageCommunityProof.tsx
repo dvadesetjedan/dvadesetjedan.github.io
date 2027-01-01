@@ -59,7 +59,7 @@ export function HomepageCommunityProof() {
               </p>
             </div>
             <a
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#ffd35f] hover:text-white"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#ff9f2e] hover:text-white"
               href={withBasePath(EVENTS_URL)}
             >
               Svi susreti i karta gradova

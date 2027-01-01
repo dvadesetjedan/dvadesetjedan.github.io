@@ -80,7 +80,7 @@ const PICTOGRAM_ICON_MAP: Record<CoursePictogramTopic, LucideIcon> = {
 }
 
 const PICTOGRAM_TONE_CLASSES: Record<CoursePictogramTone, string> = {
-  amber: "bg-primary/14 text-primary-strong",
+  amber: "bg-secondary text-primary-strong ring-1 ring-primary/30",
   teal: "bg-chart-2/15 text-chart-2",
   espresso: "bg-secondary text-foreground",
   alert: "bg-destructive/13 text-destructive",
@@ -228,7 +228,7 @@ function renderSvgZoneGlyph(
       <circle
         cx={cx}
         cy={cy}
-        fill={selected ? "rgba(247, 147, 26, 0.16)" : "var(--muted)"}
+        fill={selected ? "var(--secondary)" : "var(--card)"}
         r="12"
       />
       {zoneId === "entropy" ? (
@@ -706,7 +706,7 @@ export function InteractiveGpgLayersDiagram() {
             badge: "A",
             radius: 112,
             stroke: "var(--primary)",
-            fill: "rgba(247, 147, 26, 0.11)",
+            fill: "var(--secondary)",
             title: "Vanjski GPG sloj A (Dokumenti.gpg · 5–6 KB)",
             desc: "Skriva javne adrese, povijest transakcija i samu činjenicu da je unutra Bitcoin. Otključava se KeePassXC šifrom A.",
           },
@@ -716,7 +716,7 @@ export function InteractiveGpgLayersDiagram() {
             badge: "A",
             radius: 98,
             stroke: "var(--primary)",
-            fill: "rgba(247, 147, 26, 0.11)",
+            fill: "var(--secondary)",
             title: "Prvi GPG sloj A (.gpg)",
             desc: "Omotava wallet.dat i skriva sve metapodatke. Otključava se šifrom A.",
           },
@@ -810,7 +810,7 @@ export function InteractiveGpgLayersDiagram() {
                   r="14"
                 />
                 <text
-                  fill="#fffaf4"
+                  fill="#ffffff"
                   fontSize="12"
                   fontWeight="700"
                   textAnchor="middle"
@@ -892,7 +892,7 @@ export function InteractiveGpgLayersDiagram() {
             </div>
           </div>
 
-          <div className="rounded-xl bg-primary/10 px-4 py-3.5 text-xs leading-6 text-foreground">
+          <div className="rounded-xl border border-primary/25 bg-secondary px-4 py-3.5 text-xs leading-6 text-foreground">
             <div className="flex flex-wrap items-center gap-2 font-semibold">
               <FileLock2 className="size-4 text-primary-strong" />
               <span>
@@ -1470,7 +1470,7 @@ export function LessonArchitectureVisual({
               </ul>
             </div>
 
-            <div className="flex flex-col items-center justify-center rounded-xl bg-primary/10 px-4 py-3 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-primary/25 bg-secondary px-4 py-3 text-center">
               <CoursePictogram size="sm" tone="amber" topic="usb-stick" />
               <ArrowDownUp className="mt-1.5 size-4 text-primary-strong lg:rotate-90" />
               <p className="mt-1 font-mono text-xs font-semibold text-foreground">

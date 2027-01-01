@@ -370,7 +370,7 @@ export function EventsPage({
                 </div>
                 <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8">
                   <div>
-                    <span className="inline-flex rounded-full bg-primary/14 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-strong">
+                    <span className="inline-flex rounded-full border border-primary/35 bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-strong">
                       Svake treće srijede
                     </span>
                     <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-muted-foreground">

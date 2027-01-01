@@ -61,7 +61,7 @@ export function ArticleCard({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             {curation ? (
-              <span className="inline-flex rounded-full bg-primary/12 px-2.5 py-0.5 font-medium text-primary-strong">
+              <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 font-medium text-primary-strong">
                 {curation.topic}
               </span>
             ) : null}

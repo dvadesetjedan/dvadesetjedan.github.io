@@ -50,7 +50,7 @@ function NumberedCard({
 }) {
   return (
     <article className="rounded-[1.5rem] border border-border/80 bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6">
-      <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary-strong">
+      <span className="inline-flex size-8 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-primary-strong">
         {index + 1}
       </span>
       <h3 className="mt-5 text-xl font-semibold tracking-[-0.03em] text-foreground">
@@ -254,7 +254,7 @@ export function BitcoinMoneyBelgradePage() {
           title="Podržite pilot event"
           intro="Za prvi pilot ne tražimo veliki konferencijski budžet. Cilj je pokriti osnovne troškove organizacije, puta, smještaja, prostora za meetup, snimanja, fotografije, promocije i jednostavnog druženja nakon programa."
         >
-          <div className="rounded-[1.8rem] border border-primary/20 bg-primary/8 px-6 py-6 sm:px-10">
+          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6 sm:px-10">
             <h3 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
               Okvirni budžet pilota: 3.000-7.000 €
             </h3>

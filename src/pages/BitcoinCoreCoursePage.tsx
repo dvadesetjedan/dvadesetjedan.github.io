@@ -1198,7 +1198,7 @@ export function BitcoinCoreCoursePage() {
                 </span>
               ) : null}
               {lesson.chapterGroup ? (
-                <span className="rounded-full bg-primary/12 px-3 py-1 font-semibold text-primary-strong">
+                <span className="rounded-full bg-secondary px-3 py-1 font-semibold text-primary-strong">
                   {lesson.chapterGroup}
                 </span>
               ) : null}
@@ -1221,7 +1221,7 @@ export function BitcoinCoreCoursePage() {
               aria-pressed={isFlagged}
               className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold shadow-[var(--shadow-border)] transition-[background-color,color,scale] duration-150 active:scale-[0.96] motion-reduce:transition-none ${
                 isFlagged
-                  ? "bg-primary/18 text-primary-strong"
+                  ? "bg-secondary text-primary-strong ring-1 ring-primary/45"
                   : "bg-card text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => toggleFlagLesson(lesson.id)}
@@ -1350,7 +1350,7 @@ export function BitcoinCoreCoursePage() {
           id={`video-stage-${lesson.id}`}
         >
           {activeEmbedUrl && playingVideo ? (
-            <div className="aspect-video overflow-hidden rounded-[1.5rem] bg-[#17110d] shadow-[var(--shadow-border)]">
+            <div className="aspect-video overflow-hidden rounded-[1.5rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
               <iframe
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -1381,13 +1381,13 @@ export function BitcoinCoreCoursePage() {
                 className="pointer-events-none absolute inset-0 -z-10"
                 style={{
                   background:
-                    "linear-gradient(105deg, rgba(13, 15, 18, 0.96) 0%, rgba(21, 24, 29, 0.89) 55%, rgba(21, 24, 29, 0.72) 100%), radial-gradient(circle at 14% 20%, rgba(247, 147, 26, 0.2), transparent 46%)",
+                    "linear-gradient(105deg, rgba(13, 15, 18, 0.96) 0%, rgba(21, 24, 29, 0.9) 55%, rgba(21, 24, 29, 0.78) 100%)",
                 }}
               />
 
               <div className="relative z-10 flex flex-col justify-between gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#ffd9a9] backdrop-blur-xs">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#f3f4f6] backdrop-blur-xs">
                     <PlayCircle className="size-4 shrink-0 text-[#f7931a]" />
                     <span>
                       {lesson.videoPlaceholderBadge ??
@@ -1739,8 +1739,8 @@ export function BitcoinCoreCoursePage() {
                             <span
                               className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold shadow-[var(--shadow-border)] tabular-nums ${
                                 isBookmarkedHere
-                                  ? "bg-primary/20 text-primary-strong"
-                                  : "bg-background text-primary-strong group-hover:bg-primary/14"
+                                  ? "bg-secondary text-primary-strong ring-1 ring-primary/45"
+                                  : "bg-background text-primary-strong group-hover:bg-secondary"
                               }`}
                             >
                               ▶ {chapter.time}
@@ -1767,7 +1767,7 @@ export function BitcoinCoreCoursePage() {
 
                       <div className="flex flex-wrap items-center gap-2">
                         {isBookmarkedHere ? (
-                          <span className="rounded-full bg-primary/14 px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong">
+                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong">
                             Zadnje gledano
                           </span>
                         ) : null}
@@ -2116,7 +2116,7 @@ export function BitcoinCoreCoursePage() {
         <section className="relative isolate overflow-hidden border-b border-border/65 bg-background">
           <OptimizedImage
             alt="Generički crni prijenosnik uz USB stick i šalicu kave na drvenom radnom stolu"
-            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] dark:brightness-[0.58] dark:saturate-[0.85] sm:object-right"
+            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] saturate-[0.25] dark:grayscale dark:brightness-[0.42] sm:object-right"
             decoding="async"
             fetchPriority="high"
             height={756}
@@ -2242,7 +2242,7 @@ export function BitcoinCoreCoursePage() {
                 {/* Last Watched Bookmark Bar (if saved) */}
                 {progress.lastBookmark ? (
                   <button
-                    className="mt-3 flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-primary/10 px-3.5 py-2 text-left text-xs transition-colors hover:bg-primary/16"
+                    className="mt-3 flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-secondary px-3.5 py-2 text-left text-xs ring-1 ring-primary/35 transition-colors hover:bg-secondary/80"
                     onClick={resumeFromLastBookmark}
                     type="button"
                   >
@@ -2285,7 +2285,7 @@ export function BitcoinCoreCoursePage() {
                         aria-label={`Otvori Lekciju ${lesson.id}: ${lesson.title} (${st?.phasesCompleted ?? 0}/4 faze)`}
                         className={`flex min-h-12 min-w-0 cursor-pointer flex-col justify-between rounded-xl px-2 py-2 text-left transition-[background-color,box-shadow,scale] duration-150 active:scale-[0.96] motion-reduce:transition-none sm:px-2.5 ${
                           active
-                            ? "bg-primary/15 ring-2 ring-primary"
+                            ? "bg-secondary ring-2 ring-primary"
                             : full
                               ? "bg-chart-2/12 shadow-[var(--shadow-border)]"
                               : "bg-background/85 shadow-[var(--shadow-border)] hover:bg-background"
@@ -3012,7 +3012,7 @@ export function BitcoinCoreCoursePage() {
                   </div>
 
                   {/* Weekly Practical Assignment Checklist (each step checkable!) */}
-                  <div className="mt-8 rounded-[1.5rem] bg-primary/10 px-5 py-6 shadow-[var(--shadow-border)] sm:px-6">
+                  <div className="mt-8 rounded-[1.5rem] border-l-2 border-primary bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 max-w-3xl">
                         <div className="flex items-center gap-2.5">

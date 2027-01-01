@@ -236,7 +236,7 @@ export function AttackerRoiLab({
         </div>
       </div>
 
-      <p className="mt-5 rounded-xl bg-primary/8 px-4 py-3.5 text-xs leading-6 text-foreground sm:px-5 sm:text-sm">
+      <p className="mt-5 rounded-xl border-l-2 border-primary bg-secondary/75 px-4 py-3.5 text-xs leading-6 text-foreground sm:px-5 sm:text-sm">
         Gartner/IDC (2025.): ~270–279,5 milijuna PC-a godišnje (~5,2 milijuna
         tjedno). Industrija računala isporuči više jedinica u 2 tjedna (~10,4
         milijuna) nego Ledger (&gt;8 milijuna) i Trezor (&gt;2 milijuna) u
@@ -388,7 +388,7 @@ export function Bip39AndBudgetLab({
               htmlFor="bip-copies-slider"
             >
               <span>Broj pohranjenih kopija na različitim lokacijama</span>
-              <span className="rounded-full bg-primary/15 px-3 py-0.5 font-mono text-sm font-semibold text-primary-strong tabular-nums">
+              <span className="rounded-full border border-primary/35 bg-secondary px-3 py-0.5 font-mono text-sm font-semibold text-primary-strong tabular-nums">
                 {copies}
               </span>
             </label>

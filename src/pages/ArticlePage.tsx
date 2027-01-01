@@ -234,7 +234,7 @@ export function ArticlePage({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {curation ? (
-                    <span className="inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
+                    <span className="inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary-strong">
                       {curation.topic}
                     </span>
                   ) : null}

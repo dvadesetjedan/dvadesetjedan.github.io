@@ -181,7 +181,7 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
                     href={articleHref(article.slug)}
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary/14 font-semibold text-primary-strong tabular-nums">
+                      <span className="inline-flex size-5 items-center justify-center rounded-full bg-secondary font-semibold text-primary-strong tabular-nums">
                         {index + 1}
                       </span>
                       {article.readingTimeMinutes ? (
@@ -210,7 +210,7 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
                   <h2 className="text-2xl font-semibold tracking-[-0.035em] text-foreground">
                     {shelf.title}
                   </h2>
-                  <span className="rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary-strong tabular-nums">
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-primary-strong tabular-nums">
                     {shelf.rangeLabel}
                   </span>
                 </div>

@@ -96,7 +96,7 @@ export function CitiesPage({
                       href={cityHref(city.slug)}
                       key={city.slug}
                     >
-                      <p className="inline-flex w-fit rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
+                      <p className="inline-flex w-fit rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary-strong">
                         {statusLabel(city.status)}
                       </p>
                       <h3 className="mt-3.5 flex items-center gap-2 text-2xl font-semibold tracking-[-0.035em] text-foreground">

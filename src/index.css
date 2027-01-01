@@ -15,18 +15,18 @@
   --color-popover: #ffffff;
   --color-popover-foreground: #111317;
   --color-primary: #f7931a;
-  --color-primary-strong: #9e4700;
+  --color-primary-strong: #bd5200;
   --color-primary-foreground: #0d0f12;
   --color-secondary: #eef0f3;
   --color-secondary-foreground: #272c35;
   --color-muted: #e6e9ee;
   --color-muted-foreground: #5b626e;
-  --color-accent: #ffe2be;
-  --color-accent-foreground: #5a2d00;
+  --color-accent: #eef0f3;
+  --color-accent-foreground: #111317;
   --color-destructive: #b42318;
   --color-border: rgba(17, 19, 23, 0.13);
   --color-input: rgba(17, 19, 23, 0.14);
-  --color-ring: #c95d00;
+  --color-ring: #f7931a;
   --color-chart-1: #f7931a;
   --color-chart-2: #0f766e;
   --color-chart-3: #475569;
@@ -381,16 +381,12 @@
 }
 
 .wp-content blockquote {
-  background: rgba(247, 147, 26, 0.05);
+  background: var(--secondary);
   border-left: 3px solid var(--primary);
   border-radius: 0 0.875rem 0.875rem 0;
   font-style: italic;
   margin: 1.75rem 0;
   padding: 1rem 1.35rem;
-}
-
-.dark .wp-content blockquote {
-  background: rgba(247, 165, 60, 0.06);
 }
 
 .wp-content figure {
@@ -420,7 +416,7 @@
 .dark .wp-content img[src*="/bullishcase/"],
 .dark .wp-content img[src*="/niko-ne-moze-zabraniti-btc/"],
 .dark .wp-content img[src*="/bitcoin-je-vrijeme/"] {
-  background: #efe7dc;
+  background: #e5e7eb;
   filter: brightness(0.88) contrast(1.04);
   padding: 0.35rem;
 }
@@ -590,7 +586,7 @@ details[open] > .disclosure-summary::after {
 }
 
 header[data-scrolled="true"] {
-  box-shadow: 0 6px 24px -10px rgba(30, 20, 10, 0.12);
+  box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.1);
 }
 
 .dark header[data-scrolled="true"] {
@@ -650,7 +646,7 @@ progress.course-progress::-moz-progress-bar {
   border-radius: 0.42rem;
   border: 2px solid color-mix(in oklab, var(--foreground) 44%, transparent);
   background-color: var(--card);
-  color: #fffaf4;
+  color: #ffffff;
   cursor: pointer;
   transition:
     background-color 150ms ease-out,
@@ -882,7 +878,7 @@ progress.course-progress::-moz-progress-bar {
 
   .article-print-scope .wp-content blockquote {
     background: #f8f9fa !important;
-    border-left: 2.5pt solid #c95d00 !important;
+    border-left: 2.5pt solid #f7931a !important;
     break-inside: avoid;
   }
 
@@ -951,7 +947,7 @@ progress.course-progress::-moz-progress-bar {
   --popover: #ffffff;
   --popover-foreground: #111317;
   --primary: #f7931a;
-  --primary-strong: #9e4700;
+  --primary-strong: #bd5200;
   --primary-foreground: #0d0f12;
   --cta-bg: #f7931a;
   --cta-bg-hover: #e5830d;
@@ -968,12 +964,12 @@ progress.course-progress::-moz-progress-bar {
   --secondary-foreground: #272c35;
   --muted: #e6e9ee;
   --muted-foreground: #5b626e;
-  --accent: #ffe2be;
-  --accent-foreground: #5a2d00;
+  --accent: #eef0f3;
+  --accent-foreground: #111317;
   --destructive: #b42318;
   --border: rgba(17, 19, 23, 0.13);
   --input: rgba(17, 19, 23, 0.14);
-  --ring: #c95d00;
+  --ring: #f7931a;
   --chart-1: #f7931a;
   --chart-2: #0f766e;
   --chart-3: #475569;
@@ -987,18 +983,18 @@ progress.course-progress::-moz-progress-bar {
   --sidebar-accent: #eef0f3;
   --sidebar-accent-foreground: #272c35;
   --sidebar-border: rgba(17, 19, 23, 0.13);
-  --sidebar-ring: #c95d00;
-  --body-primary-glow: rgba(247, 147, 26, 0.02);
-  --body-secondary-glow: rgba(15, 23, 42, 0.015);
-  --body-wash-start: rgba(255, 255, 255, 0.65);
-  --body-wash-end: rgba(248, 249, 250, 0.25);
+  --sidebar-ring: #f7931a;
+  --body-primary-glow: transparent;
+  --body-secondary-glow: transparent;
+  --body-wash-start: transparent;
+  --body-wash-end: transparent;
   --shadow-border:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     0 0 0 1px rgba(17, 19, 23, 0.09),
     0 2px 6px -1px rgba(15, 23, 42, 0.05);
   --shadow-border-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(201, 93, 0, 0.26),
+    0 0 0 1px rgba(247, 147, 26, 0.35),
     0 8px 22px -6px rgba(15, 23, 42, 0.1);
 }
 
@@ -1028,7 +1024,7 @@ progress.course-progress::-moz-progress-bar {
   --muted: #1a1f26;
   --muted-foreground: #9ca3af;
   --accent: #272d36;
-  --accent-foreground: #ffd9a9;
+  --accent-foreground: #f3f4f6;
   --destructive: #dc4c4c;
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.12);
@@ -1046,10 +1042,10 @@ progress.course-progress::-moz-progress-bar {
   --sidebar-accent-foreground: #e5e7eb;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #f7931a;
-  --body-primary-glow: rgba(247, 147, 26, 0.08);
-  --body-secondary-glow: rgba(148, 163, 184, 0.04);
-  --body-wash-start: rgba(0, 0, 0, 0.18);
-  --body-wash-end: rgba(0, 0, 0, 0.04);
+  --body-primary-glow: transparent;
+  --body-secondary-glow: transparent;
+  --body-wash-start: transparent;
+  --body-wash-end: transparent;
   --shadow-border:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 0 0 1px rgba(255, 255, 255, 0.09),

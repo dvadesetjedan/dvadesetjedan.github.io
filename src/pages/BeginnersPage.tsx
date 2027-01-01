@@ -108,7 +108,7 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
                             {step.explanation}
                           </p>
                           {step.doNotDo?.length ? (
-                            <div className="rounded-[1rem] bg-primary/8 px-4 py-3.5 shadow-[var(--shadow-border)]">
+                            <div className="rounded-[1rem] border-l-2 border-primary bg-secondary/75 px-4 py-3.5 shadow-[var(--shadow-border)]">
                               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong">
                                 Nemoj
                               </p>

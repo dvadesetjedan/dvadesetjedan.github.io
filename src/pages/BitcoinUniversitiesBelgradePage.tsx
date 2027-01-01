@@ -45,7 +45,7 @@ function ProgramCard({
 }) {
   return (
     <article className="rounded-[1.5rem] border border-border/80 bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6">
-      <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary/12 text-sm font-semibold text-primary-strong">
+      <span className="inline-flex size-8 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-primary-strong">
         {index + 1}
       </span>
       <h3 className="mt-5 text-xl font-semibold tracking-[-0.03em] text-foreground">
@@ -142,7 +142,7 @@ export function BitcoinUniversitiesBelgradePage() {
           intro="Studenti ekonomije, elektrotehnike, organizacijskih znanosti, računalstva i financija već danas čuju za Bitcoin, ali najčešće kroz buku tržišta, cijene, burzi, tokena i kratkoročnih spekulacija."
           introTwo="Ovaj serijal želi otvoriti drukčiji razgovor: što je novac, zašto je štednja važna, kako radi decentralizirana monetarna mreža, što znači osobna odgovornost u digitalnom dobu i zašto je sigurnost jednako važna kao i kupnja Bitcoina."
         >
-          <div className="rounded-[1.8rem] border border-primary/20 bg-primary/8 px-6 py-6 sm:px-10">
+          <div className="rounded-[1.8rem] border border-border/80 bg-card px-6 py-6 sm:px-10">
             <div className="flex gap-4">
               <BookOpen className="mt-1 size-6 shrink-0 text-primary-strong" />
               <p className="max-w-3xl text-base leading-8 text-foreground">

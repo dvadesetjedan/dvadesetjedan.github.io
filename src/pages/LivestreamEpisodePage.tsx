@@ -278,7 +278,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
             </div>
 
             {episode.needsShownotes ? (
-              <section className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-5 shadow-[var(--shadow-border)] sm:px-6">
+              <section className="mt-8 rounded-[1.25rem] border-l-2 border-primary bg-secondary/75 px-5 py-5 shadow-[var(--shadow-border)] sm:px-6">
                 <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
                   Ovoj epizodi još trebaju shownotes.
                 </h2>

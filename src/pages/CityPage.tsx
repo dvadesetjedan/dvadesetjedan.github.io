@@ -186,7 +186,7 @@ export function CityPage({
               ) : null}
 
               {isSloveniaCity ? (
-                <div className="mt-8 rounded-[1.25rem] bg-primary/8 px-6 py-5 shadow-[var(--shadow-border)]">
+                <div className="mt-8 rounded-[1.25rem] border-l-2 border-primary bg-card px-6 py-5 shadow-[var(--shadow-border)]">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                     Regionalna poveznica u Sloveniji
                   </p>
@@ -213,7 +213,7 @@ export function CityPage({
             {inviteCard}
 
             {isSloveniaCity ? (
-              <div className="rounded-[1.25rem] bg-primary/8 px-6 py-5 shadow-[var(--shadow-border)]">
+              <div className="rounded-[1.25rem] border-l-2 border-primary bg-card px-6 py-5 shadow-[var(--shadow-border)]">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                   Regionalna poveznica u Sloveniji
                 </p>
