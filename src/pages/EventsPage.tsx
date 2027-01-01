@@ -99,8 +99,8 @@ function CompactArchiveRow({ event }: { event: EventEntry }) {
       className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-[1.15rem] bg-card/85 p-3 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none sm:gap-4"
       href={eventHref(event.slug)}
     >
-      <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[0.8rem] bg-muted/50 sm:h-18 sm:w-28">
-        {event.coverImage ? (
+      {event.coverImage ? (
+        <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[0.8rem] bg-muted/50 sm:h-18 sm:w-28">
           <SafeImage
             alt={`${event.title} — ${event.city}`}
             className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none ${event.coverObjectPosition ?? "object-center"}`}
@@ -112,16 +112,10 @@ function CompactArchiveRow({ event }: { event: EventEntry }) {
             src={event.coverImage}
             width={360}
           />
-        ) : (
-          <EventMapGraphic
-            className="h-full w-full"
-            event={event}
-            variant="thumb"
-          />
-        )}
-      </div>
+        </div>
+      ) : null}
 
-      <div className="min-w-0 flex-1">
+      <div className={event.coverImage ? "min-w-0 flex-1" : "min-w-0 flex-1 py-1 pl-1"}>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
           <span className="tabular-nums">{formatEventDate(event)}</span>
           <span className="truncate">
@@ -381,6 +375,7 @@ export function EventsPage({
                     <EventMapGraphic
                       className="h-full min-h-[14rem] w-full md:min-h-[19rem]"
                       event={featuredUpcoming}
+                      priority
                       variant="card"
                     />
                   )}

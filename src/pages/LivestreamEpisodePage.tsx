@@ -104,7 +104,7 @@ export function LivestreamEpisodePage({
 }
 
 function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
-  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const thumbs = getYoutubeThumbnail(episode.youtubeUrl, "hero")
   const episodeTitleMatch = episode.title.match(
     /^(.*?)\s*\|\s*DvadesetJedan\s+Uživo\s*(#\d+)\s*$/i,
   )
@@ -112,7 +112,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
     ogTitle: episodeTitleMatch
       ? `${episodeTitleMatch[1].trim()} · Podcast ${episodeTitleMatch[2]}`
       : episode.title,
-    image: thumbs?.fallbackJpg,
+    image: thumbs?.jpg ?? thumbs?.fallbackJpg,
     ogType: "video.other",
   })
 

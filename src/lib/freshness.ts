@@ -1,9 +1,9 @@
 import { articleMetas } from "@/data/articlesIndex"
 import {
+  COURSE_WEEK_SUMMARIES,
   PUBLISHED_MAX_WEEK,
-  courseWeeks,
-  type CourseWeek,
-} from "@/data/bitcoinCoreCourse"
+  type CourseWeekSummary,
+} from "@/data/courseSummary"
 import {
   eventSortTime,
   events,
@@ -33,19 +33,19 @@ function isWithinDays(
 }
 
 export type LatestCourseState = {
-  week: CourseWeek
+  week: CourseWeekSummary
   publishedAt?: string
   isFresh: boolean
 }
 
 export function getLatestCourseState(now = new Date()): LatestCourseState {
   const week =
-    courseWeeks.find((item) => item.week === PUBLISHED_MAX_WEEK) ??
-    courseWeeks[0]
+    COURSE_WEEK_SUMMARIES.find((item) => item.week === PUBLISHED_MAX_WEEK) ??
+    COURSE_WEEK_SUMMARIES[0]
   const publishedAt = COURSE_WEEK_PUBLISHED_AT[week.week]
   const isFresh = publishedAt
     ? isWithinDays(publishedAt, now, FRESHNESS_WINDOW_DAYS)
-    : PUBLISHED_MAX_WEEK > 1
+    : false
 
   return { week, publishedAt, isFresh }
 }
@@ -78,7 +78,7 @@ export function getHomepageFreshItems(now = new Date()): FreshHighlight[] {
       id: `course-w${courseState.week.week}`,
       badge: "Novo",
       category: "Tečaj",
-      title: `Bitcoin Core Self-Custody Tečaj · Tjedan ${courseState.week.week}`,
+      title: `Bitcoin Core Tečaj · Tjedan ${courseState.week.week}`,
       meta: `${courseState.week.shortLabel} · ${courseState.week.totalDurationLabel}`,
       href: BITCOIN_CORE_COURSE_URL,
       cta: "Otvori tečaj",

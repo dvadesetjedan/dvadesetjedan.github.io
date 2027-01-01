@@ -20,9 +20,12 @@ import { SafeImage } from "@/components/SafeImage"
 import { TwentyOneWorldNetwork } from "@/components/TwentyOneWorldNetwork"
 import { articleMetas } from "@/data/articlesIndex"
 import { cities } from "@/data/cities"
-import { episodes } from "@/data/episodes"
 import type { EventEntry } from "@/data/events"
-import { latestEpisode } from "@/data/latestEpisode"
+import {
+  homepageEpisodes,
+  latestEpisode,
+  type HomepageEpisodeSummary,
+} from "@/data/latestEpisode"
 import {
   ARTICLES_URL,
   BEGINNERS_URL,
@@ -60,9 +63,9 @@ function eventCityName(event: EventEntry) {
 function RecentEpisodeThumb({
   episode,
 }: {
-  episode: (typeof episodes)[number]
+  episode: HomepageEpisodeSummary
 }) {
-  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const thumbs = getYoutubeThumbnail(episode.youtubeUrl, "card")
   const [failedPrimary, setFailedPrimary] = useState(false)
   const src = failedPrimary
     ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
@@ -112,9 +115,13 @@ export function HomePage() {
   const [failedHeroThumb, setFailedHeroThumb] = useState(false)
   const now = new Date()
   const featuredEpisode =
-    episodes.find((ep) => ep.slug === latestEpisode?.slug) ?? episodes[0]
-  const latestEpisodeThumbs = getYoutubeThumbnail(featuredEpisode?.youtubeUrl)
-  const recentEpisodes = episodes
+    homepageEpisodes.find((ep) => ep.slug === latestEpisode?.slug) ??
+    homepageEpisodes[0]
+  const latestEpisodeThumbs = getYoutubeThumbnail(
+    featuredEpisode?.youtubeUrl,
+    "hero",
+  )
+  const recentEpisodes = homepageEpisodes
     .filter((ep) => ep.slug !== featuredEpisode?.slug)
     .slice(0, 3)
 
@@ -305,8 +312,8 @@ export function HomePage() {
                       {featuredEpisode?.publishedAt ? (
                         <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
                           {formatEpisodeDate(featuredEpisode.publishedAt)}
-                          {featuredEpisode.chapters?.length
-                            ? ` · ${featuredEpisode.chapters.length} poglavlja`
+                          {featuredEpisode.chapterCount
+                            ? ` · ${featuredEpisode.chapterCount} poglavlja`
                             : ""}
                         </p>
                       ) : null}

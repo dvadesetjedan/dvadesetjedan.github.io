@@ -1,3 +1,4 @@
+import { useId } from "react"
 import { MapPin } from "lucide-react"
 
 import { SafeImage } from "@/components/SafeImage"
@@ -36,14 +37,17 @@ const CITY_OBJECT_POSITIONS: Record<string, string> = {
 export type EventMapGraphicProps = {
   event: Pick<EventEntry, "city" | "citySlug" | "country" | "venue" | "title">
   variant?: "card" | "hero" | "thumb"
+  priority?: boolean
   className?: string
 }
 
 export function EventMapGraphic({
   event,
   variant = "card",
+  priority = false,
   className,
 }: EventMapGraphicProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const point = event.citySlug ? CITY_POINTS[event.citySlug] : undefined
   const cityEntry = event.citySlug
     ? cities.find((city) => city.slug === event.citySlug)
@@ -58,8 +62,8 @@ export function EventMapGraphic({
     (event.citySlug && CITY_OBJECT_POSITIONS[event.citySlug]) ||
     "object-center"
 
-  const gradId = `event-map-glow-${variant}-${event.citySlug ?? "region"}`
-  const gridId = `event-map-grid-${variant}-${event.citySlug ?? "region"}`
+  const gradId = `event-map-glow-${variant}-${event.citySlug ?? "region"}-${uid}`
+  const gridId = `event-map-grid-${variant}-${event.citySlug ?? "region"}-${uid}`
 
   const viewBox = point
     ? hasCityPhoto
@@ -203,7 +207,8 @@ export function EventMapGraphic({
                 cityObjectPosition,
               )}
               height={variant === "thumb" ? 240 : 900}
-              loading={variant === "hero" ? "eager" : "lazy"}
+              fetchPriority={priority || variant === "hero" ? "high" : undefined}
+              loading={priority || variant === "hero" ? "eager" : "lazy"}
               pictureClassName="block h-full w-full"
               sizes={
                 variant === "thumb"

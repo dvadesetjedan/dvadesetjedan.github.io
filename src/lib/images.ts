@@ -51,14 +51,26 @@ export function getYoutubeId(url?: string) {
   return url?.match(/(?:youtu\.be\/|live\/|v=)([A-Za-z0-9_-]+)/)?.[1]
 }
 
-export function getYoutubeThumbnail(url?: string) {
+export function getYoutubeThumbnail(
+  url?: string,
+  quality: "card" | "hero" = "card",
+) {
   const id = getYoutubeId(url)
   if (!id) return undefined
 
+  if (quality === "hero") {
+    return {
+      webp: `https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp`,
+      jpg: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+      fallbackWebp: `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`,
+      fallbackJpg: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    }
+  }
+
   return {
-    webp: `https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp`,
-    jpg: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
-    fallbackWebp: `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`,
-    fallbackJpg: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    webp: `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`,
+    jpg: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    fallbackWebp: `https://i.ytimg.com/vi_webp/${id}/mqdefault.webp`,
+    fallbackJpg: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
   }
 }

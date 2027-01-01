@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import {
   ArrowDownUp,
   ArrowLeftRight,
@@ -478,9 +479,9 @@ export function CourseSystemXray({
                 {renderSvgZoneGlyph(zone.id, x + w - 22, 38, selected)}
                 <text
                   fill="var(--primary-strong)"
-                  fontSize="10"
+                  fontSize="12"
                   fontWeight="700"
-                  letterSpacing="0.06em"
+                  letterSpacing="0.04em"
                   x={x + 15}
                   y="42"
                 >
@@ -517,7 +518,7 @@ export function CourseSystemXray({
                       ? "var(--primary-strong)"
                       : "var(--muted-foreground)"
                   }
-                  fontSize="11.5"
+                  fontSize="12"
                   fontWeight="600"
                   x={x + 15}
                   y="158"
@@ -592,9 +593,9 @@ export function CourseSystemXray({
                 {renderSvgZoneGlyph(zone.id, x + 154, y + 22, selected)}
                 <text
                   fill="var(--primary-strong)"
-                  fontSize="9"
+                  fontSize="12"
                   fontWeight="700"
-                  letterSpacing="0.04em"
+                  letterSpacing="0.02em"
                   x={x + 11}
                   y={y + 24}
                 >
@@ -611,7 +612,7 @@ export function CourseSystemXray({
                 </text>
                 <text
                   fill="var(--muted-foreground)"
-                  fontSize="11"
+                  fontSize="12"
                   x={x + 11}
                   y={y + 74}
                 >
@@ -619,7 +620,7 @@ export function CourseSystemXray({
                 </text>
                 <text
                   fill="var(--muted-foreground)"
-                  fontSize="11"
+                  fontSize="12"
                   x={x + 11}
                   y={y + 94}
                 >
@@ -631,7 +632,7 @@ export function CourseSystemXray({
                       ? "var(--primary-strong)"
                       : "var(--muted-foreground)"
                   }
-                  fontSize="10.5"
+                  fontSize="12"
                   fontWeight="600"
                   x={x + 11}
                   y={y + 114}
@@ -842,7 +843,7 @@ export function InteractiveGpgLayersDiagram() {
             </text>
             <text
               fill="var(--muted-foreground)"
-              fontSize="10.5"
+              fontSize="12"
               fontWeight="600"
               textAnchor="middle"
               x="170"
@@ -991,9 +992,9 @@ function SvgTwoCardComparison({
       </text>
       <text
         fill={kickerFor(tone)}
-        fontSize="10.5"
+        fontSize="12"
         fontWeight="700"
-        letterSpacing="0.07em"
+        letterSpacing="0.04em"
         x={x + 18}
         y={y + 28}
       >
@@ -1034,7 +1035,7 @@ function SvgTwoCardComparison({
       </text>
       <text
         fill={kickerFor(tone)}
-        fontSize="11.5"
+        fontSize="12"
         fontWeight="600"
         x={x + 18}
         y={y + 164}
@@ -1160,7 +1161,7 @@ export function LessonArchitectureVisual({
             </p>
           </div>
           <div className="mt-4 grid gap-3.5 md:grid-cols-3">
-            <div className="rounded-xl border-l-4 border-chart-2 bg-background/85 px-4 py-4 shadow-[var(--shadow-border)]">
+            <div className="callout-accent callout-accent-teal rounded-xl bg-background/85 px-5 py-4 shadow-[var(--shadow-border)]">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-chart-2">
                 <Disc className="size-4 shrink-0" />
                 <span>1. Hladni trezor (.gpg)</span>
@@ -1174,7 +1175,7 @@ export function LessonArchitectureVisual({
               </p>
             </div>
 
-            <div className="rounded-xl border-l-4 border-primary bg-background/85 px-4 py-4 shadow-[var(--shadow-border)]">
+            <div className="callout-accent rounded-xl bg-background/85 px-5 py-4 shadow-[var(--shadow-border)]">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-primary-strong">
                 <Smartphone className="size-4 shrink-0" />
                 <span>2. Tekuća potrošnja</span>
@@ -1188,8 +1189,11 @@ export function LessonArchitectureVisual({
               </p>
             </div>
 
-            <div className="rounded-xl border-l-4 border-destructive/70 bg-background/85 px-4 py-4 shadow-[var(--shadow-border)]">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-destructive">
+            <div
+              className="callout-accent rounded-xl bg-background/85 px-5 py-4 shadow-[var(--shadow-border)]"
+              style={{ "--callout-accent-color": "var(--destructive)" } as CSSProperties}
+            >
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--destructive-text)]">
                 <ArrowLeftRight className="size-4 shrink-0" />
                 <span>3. Prolazna konverzija</span>
               </div>
@@ -1476,7 +1480,7 @@ export function LessonArchitectureVisual({
               <p className="mt-1 font-mono text-xs font-semibold text-foreground">
                 USB .psbt most
               </p>
-              <p className="mt-0.5 max-w-[11rem] text-[11px] leading-4 text-muted-foreground">
+              <p className="mt-0.5 max-w-[11rem] text-xs leading-4 text-muted-foreground">
                 Putuju samo nepotpisane i potpisane PSBT datoteke
               </p>
             </div>
