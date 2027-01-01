@@ -880,7 +880,7 @@ function renderHead(route, assetTags, fontPreloads, resourceHints) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(route.title)}</title>
     <meta name="description" content="${escapeHtml(route.description)}" />
-    <meta name="theme-color" content="#fbf6ef" />
+    <meta name="theme-color" content="#f8f9fa" />
     <script>
       ;(() => {
         try {
@@ -888,7 +888,7 @@ function renderHead(route, assetTags, fontPreloads, resourceHints) {
           const dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)
           document.documentElement.classList.toggle("dark", dark)
           document.documentElement.style.colorScheme = dark ? "dark" : "light"
-          document.querySelector('meta[name="theme-color"]').content = dark ? "#19130f" : "#fbf6ef"
+          document.querySelector('meta[name="theme-color"]').content = dark ? "#0d0f12" : "#f8f9fa"
         } catch {}
       })()
     </script>
