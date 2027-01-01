@@ -4,7 +4,6 @@ import {
   GraduationCap,
   Handshake,
   Mail,
-  ShieldCheck,
 } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -18,7 +17,6 @@ import {
   universityProgramFormats,
   universityProgramHosts,
   universityProgramLinks,
-  universityProgramNotItems,
   universityProgramTopics,
 } from "@/data/universityProgram"
 import { usePageMeta } from "@/lib/usePageMeta"
@@ -65,7 +63,7 @@ export function BitcoinUniversitiesBelgradePage() {
     {
       ogTitle: "Bitcoin na univerzitetima: Beograd 2026",
       ogDescription:
-        "Obrazovni serijal DvadesetJedan za studente u Beogradu: Bitcoin kao novac, tehnologija, štednja i sigurnost — bez trading hypea i bez altcoina.",
+        "Obrazovni serijal DvadesetJedan za studente u Beogradu: Bitcoin kao novac, tehnologija, štednja i sigurnost.",
     },
   )
 
@@ -86,8 +84,7 @@ export function BitcoinUniversitiesBelgradePage() {
             <p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground">
               Na jesen 2026., nakon početka nove akademske godine, DvadesetJedan
               pokreće obrazovni serijal u Beogradu. Cilj je studentima dati
-              ozbiljan, jasan i praktičan okvir za razumijevanje Bitcoina — bez
-              trading hypea, bez altcoina i bez prodaje proizvoda.
+              ozbiljan, jasan i praktičan okvir za razumijevanje Bitcoina.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionButton
@@ -207,7 +204,7 @@ export function BitcoinUniversitiesBelgradePage() {
 
         <Section
           title="Podržite obrazovanje nove generacije"
-          intro="Serijal traži partnere koji žele podržati ozbiljnu Bitcoin edukaciju za studente. Sponzorstvo ne daje pravo na oblikovanje sadržaja, promociju tokena, trading ponuda ili prodajnih kampanja. Sadržaj ostaje obrazovni, Bitcoin-first i usmjeren na razumijevanje novca, tehnologije i osobne odgovornosti."
+          intro="Serijal traži partnere koji žele podržati obrazovni program o Bitcoinu za studente."
         >
           <div className="grid gap-5 lg:grid-cols-3">
             {sponsorshipPackages.map((tier) => (
@@ -237,24 +234,6 @@ export function BitcoinUniversitiesBelgradePage() {
             </ActionButton>
           </div>
         </Section>
-
-        <section className="mt-10 rounded-[1.8rem] border border-primary/25 bg-primary/8 px-6 py-8 sm:px-10">
-          <div className="flex gap-4">
-            <ShieldCheck className="mt-1 size-6 shrink-0 text-primary-strong" />
-            <div>
-              <h2 className="text-4xl font-semibold tracking-[-0.05em] text-foreground sm:text-5xl">
-                Što ovo nije
-              </h2>
-              <div className="mt-6">
-                <BulletList items={universityProgramNotItems} />
-              </div>
-              <p className="mt-6 max-w-3xl text-base leading-8 text-foreground">
-                Ovo je obrazovni serijal o Bitcoinu kao novcu, tehnologiji i
-                osobnoj odgovornosti.
-              </p>
-            </div>
-          </div>
-        </section>
 
         <Section
           title="Želite sudjelovati?"

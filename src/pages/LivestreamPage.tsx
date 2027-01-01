@@ -19,7 +19,23 @@ const topicFilters: ReadonlyArray<{
   { label: "Sve", keywords: [] },
   {
     label: "Čuvanje bitcoina",
-    keywords: ["sigurn", "novčanik", "wallet", "ključ", "multisig", "backup", "custody", "seed", "24 riječi", "hardware", "hardverski", "core", "čuva"],
+    keywords: [
+      "samostaln",
+      "skrbništv",
+      "novčanik",
+      "wallet",
+      "ključ",
+      "multisig",
+      "backup",
+      "custody",
+      "seed",
+      "24 riječi",
+      "hardversk",
+      "trezor",
+      "ledger",
+      "coldcard",
+      "signir",
+    ],
   },
   {
     label: "Novac, dug i štednja",
@@ -37,6 +53,22 @@ const topicFilters: ReadonlyArray<{
 
 const PAGE_SIZE = 12
 
+function splitEpisodeTitle(rawTitle: string) {
+  const match = rawTitle.match(/^(.*?)\s*\|\s*DvadesetJedan\s+Uživo\s*(#\d+)\s*$/i)
+  if (!match) return { title: rawTitle, number: undefined }
+  return { title: match[1].trim(), number: match[2] }
+}
+
+function episodeCountLabel(count: number) {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11) return `${count} emisija`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} emisije`
+  }
+  return `${count} emisija`
+}
+
 function EpisodeCard({
   episode,
   featured = false,
@@ -50,6 +82,7 @@ function EpisodeCard({
     ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
     : (thumbs?.jpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
   const webpSrc = failedPrimary ? thumbs?.fallbackWebp : thumbs?.webp
+  const parsedTitle = splitEpisodeTitle(episode.title)
 
   return (
     <a
@@ -91,9 +124,11 @@ function EpisodeCard({
       </div>
 
       <div className={`flex flex-1 flex-col ${featured ? "p-5 sm:p-7" : "p-4 sm:p-5"}`}>
-        {episode.publishedAt ? (
+        {episode.publishedAt || parsedTitle.number ? (
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
-            {formatEpisodeDate(episode.publishedAt)}
+            {parsedTitle.number ? `${parsedTitle.number}` : ""}
+            {parsedTitle.number && episode.publishedAt ? " · " : ""}
+            {episode.publishedAt ? formatEpisodeDate(episode.publishedAt) : ""}
             {!featured && episode.chapters?.length
               ? ` · ${episode.chapters.length} poglavlja`
               : ""}
@@ -104,7 +139,7 @@ function EpisodeCard({
             featured ? "text-xl sm:text-2xl lg:text-[1.75rem]" : "line-clamp-2 text-base sm:text-lg"
           }`}
         >
-          {episode.title}
+          {parsedTitle.title}
         </h3>
         {featured ? (
           <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
@@ -274,11 +309,14 @@ export function LivestreamPage() {
 
           <div className="mt-6 flex items-baseline justify-between gap-4">
             <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
-              {isFiltered ? "Rezultati pretrage" : "Ranije emisije"}
+              {isFiltered
+                ? query.trim()
+                  ? "Rezultati pretrage"
+                  : selectedTopic
+                : "Ranije emisije"}
             </h2>
             <p className="text-xs text-muted-foreground tabular-nums">
-              {filteredEpisodes.length}{" "}
-              {filteredEpisodes.length === 1 ? "emisija" : "emisija"}
+              {episodeCountLabel(filteredEpisodes.length)}
             </p>
           </div>
 

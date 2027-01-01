@@ -12,7 +12,7 @@ import { usePageMeta } from "@/lib/usePageMeta"
 export function ResourcesPage() {
   usePageMeta(
     "Resursi | DvadesetJedan",
-    "Polazna mjesta za učenje o Bitcoinu, provjeru mreže i kvalitetne izvore bez crypto buke.",
+    "Polazna mjesta za učenje o Bitcoinu i provjeru mreže.",
   )
 
   return (
@@ -22,7 +22,7 @@ export function ResourcesPage() {
         <PageHero
           eyebrow="Resursi"
           title="Resursi"
-          intro="Polazna mjesta za ljude koji žele učiti o Bitcoinu, provjeravati mrežu i koristiti kvalitetne izvore bez crypto buke."
+          intro="Polazna mjesta za učenje o Bitcoinu i provjeru mreže."
         />
 
         <div className="mt-10 space-y-10">
@@ -61,8 +61,7 @@ export function ResourcesPage() {
             Nedostaje koristan Bitcoin resurs?
           </h2>
           <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
-            Predloži ga zajednici. Važno je da je resurs Bitcoin-only,
-            kvalitetan i koristan ljudima koji žele učiti bez buke.
+            Predloži ga u Telegramu ili preko GitHuba.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton

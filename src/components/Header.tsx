@@ -21,7 +21,7 @@ import {
 } from "@/data/site"
 import { communityHref } from "@/lib/content"
 import { useCurrentRoute } from "@/lib/routeContext"
-import type { Route } from "@/lib/routes"
+import { withBasePath, type Route } from "@/lib/routes"
 import {
   applyTheme,
   getInitialTheme,
@@ -180,11 +180,14 @@ export function Header() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setLearnOpen(false)
     }
+    const onScroll = () => setLearnOpen(false)
     document.addEventListener("mousedown", onPointerDown)
     document.addEventListener("keydown", onKeyDown)
+    window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
       document.removeEventListener("mousedown", onPointerDown)
       document.removeEventListener("keydown", onKeyDown)
+      window.removeEventListener("scroll", onScroll)
     }
   }, [learnOpen])
 
@@ -316,7 +319,7 @@ export function Header() {
           <a
             aria-label="DvadesetJedan početna"
             className="inline-flex min-h-11 min-w-0 shrink-0 grow-0 items-center"
-            href="/"
+            href={withBasePath("/")}
           >
             {media.logoUrl ? (
               <>
@@ -361,7 +364,7 @@ export function Header() {
                   ? "border-primary text-foreground"
                   : "border-transparent hover:text-foreground"
               }`}
-              href={LIVESTREAM_URL}
+              href={withBasePath(LIVESTREAM_URL)}
             >
               Podcast
             </a>
@@ -373,7 +376,7 @@ export function Header() {
                   ? "border-primary text-foreground"
                   : "border-transparent hover:text-foreground"
               }`}
-              href={EVENTS_URL}
+              href={withBasePath(EVENTS_URL)}
             >
               Susreti
             </a>
@@ -387,7 +390,7 @@ export function Header() {
                   ? "border-primary text-foreground"
                   : "border-transparent hover:text-foreground"
               }`}
-              href={ARTICLES_URL}
+              href={withBasePath(ARTICLES_URL)}
             >
               Članci
             </a>
@@ -427,7 +430,7 @@ export function Header() {
                             ? "bg-primary/14 text-foreground"
                             : "text-foreground hover:bg-secondary/70"
                         }`}
-                        href={item.href}
+                        href={withBasePath(item.href)}
                         key={item.href}
                         onClick={() => setLearnOpen(false)}
                         role="menuitem"
@@ -554,7 +557,7 @@ export function Header() {
                                 ? "bg-primary/14 text-foreground"
                                 : "text-muted-foreground hover:bg-card hover:text-foreground"
                             }`}
-                            href={item.href}
+                            href={withBasePath(item.href)}
                             onClick={closeDrawer}
                           >
                             <span>{item.label}</span>

@@ -1,17 +1,14 @@
-import { ArrowUpRight, Coffee, Expand } from "lucide-react"
+import { ArrowUpRight, Expand } from "lucide-react"
 import { useState } from "react"
 
-import { CommunityMap } from "@/components/CommunityMap"
 import { GalleryLightbox } from "@/components/GalleryLightbox"
 import { SafeImage } from "@/components/SafeImage"
-import { cities } from "@/data/cities"
 import {
   communityArchivePhotos,
   type GalleryPhoto,
 } from "@/data/eventGalleries"
-import { events } from "@/data/events"
-import { CITIES_URL, EVENTS_URL, START_MEETUP_URL } from "@/data/site"
-import { cityHref, communityHref } from "@/lib/content"
+import { EVENTS_URL } from "@/data/site"
+import { withBasePath } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 const CURATED_HOME_PHOTOS = [
@@ -44,34 +41,28 @@ export function HomepageCommunityProof() {
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null)
   const [photoSlideshow] = useState(createCommunitySlideshow)
   const photoWall = photoSlideshow.slice(0, 4)
-  const documentedCities = cities.filter((city) =>
-    events.some((event) => event.citySlug === city.slug),
-  )
-  const otherCities = cities.filter(
-    (city) => !events.some((event) => event.citySlug === city.slug),
-  )
 
   return (
     <>
       <section
-        className="scroll-mt-24 border-y border-border/70 bg-[#111318] py-12 text-[#f3f4f6] sm:py-16"
+        className="scroll-mt-24 border-y border-border/70 bg-[#111318] py-12 text-[#f3f4f6] sm:py-14"
         id="druzenja"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-                Zajednica i susreti
+              <h2 className="text-balance text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">
+                Uživo je ipak najbolje
               </h2>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-white/65 sm:text-base">
-                Druženja, konferencije i kave u regiji. Uživo je ipak najbolje.
+              <p className="mt-1.5 max-w-xl text-sm leading-6 text-white/65 sm:text-base">
+                Druženja, kave i konferencije u regiji.
               </p>
             </div>
             <a
               className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#ffd35f] hover:text-white"
-              href={`${EVENTS_URL}#arhiva`}
+              href={withBasePath(EVENTS_URL)}
             >
-              Svi prošli događaji
+              Svi susreti i karta gradova
               <ArrowUpRight className="size-4" />
             </a>
           </div>
@@ -110,87 +101,6 @@ export function HomepageCommunityProof() {
                 </figcaption>
               </figure>
             ))}
-          </div>
-
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(19rem,0.75fr)]">
-            <CommunityMap cities={cities} compact events={events} />
-
-            <div className="flex flex-col justify-between rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-5 sm:p-6">
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-xl font-semibold tracking-[-0.03em]">
-                    Gradovi u mreži
-                  </h3>
-                  <a
-                    className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-[#ffd35f] hover:text-white"
-                    href={CITIES_URL}
-                  >
-                    Svi gradovi <ArrowUpRight className="size-3.5" />
-                  </a>
-                </div>
-
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/50">
-                  Dokumentirani događaji
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {documentedCities.map((city) => (
-                    <a
-                      className="inline-flex min-h-9 items-center rounded-full border border-[#f7931a]/35 bg-[#f7931a]/10 px-3 py-1 text-xs font-medium text-[#f3f4f6] transition-colors hover:border-[#f7931a] hover:bg-[#f7931a]/20"
-                      href={cityHref(city.slug)}
-                      key={city.slug}
-                    >
-                      {city.name}
-                    </a>
-                  ))}
-                </div>
-
-                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-white/50">
-                  U nastajanju
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {otherCities.map((city) => (
-                    <a
-                      className="inline-flex min-h-8 items-center rounded-full border border-white/12 bg-black/20 px-3 py-1 text-xs text-white/70 transition-colors hover:border-white/30 hover:text-white"
-                      href={cityHref(city.slug)}
-                      key={city.slug}
-                    >
-                      {city.name}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                className="mt-6 scroll-mt-24 border-t border-white/10 pt-5"
-                id="pokreni-druzenje"
-              >
-                <p className="text-sm font-semibold">
-                  Nema meetupa u tvom gradu?
-                </p>
-                <p className="mt-1.5 text-xs leading-5 text-white/65">
-                  Preuzmi predložak najave i stolnu karticu za prvu Bitcoin
-                  kavu.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <a
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-colors hover:bg-[var(--cta-bg-hover)]"
-                    href={START_MEETUP_URL}
-                  >
-                    <Coffee className="size-3.5" />
-                    Pokreni meetup
-                  </a>
-                  <a
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white"
-                    href={communityHref()}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    Telegram grupa
-                    <ArrowUpRight className="size-3.5" />
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

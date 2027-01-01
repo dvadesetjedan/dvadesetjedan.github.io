@@ -1,95 +1,83 @@
-import { ArrowUpRight, BookOpen, Send, ShieldCheck } from "lucide-react"
+import { BookOpen, Send } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
-import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
-import { Section } from "@/components/Section"
 import { safetySections } from "@/data/safety"
-import {
-  ARTICLES_URL,
-  BEGINNERS_URL,
-  BITCOIN_CORE_COURSE_URL,
-} from "@/data/site"
-import { communityHref } from "@/lib/content"
+import { BITCOIN_CORE_COURSE_URL } from "@/data/site"
+import { articleHref, communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 export function SafetyPage() {
   usePageMeta(
-    "Sigurnost | DvadesetJedan",
-    "Početnički Bitcoin sigurnosni vodič: seed phrase, privatni ključevi, exchange, phishing, Telegram i meetupi.",
+    "Čuvanje bitcoina | DvadesetJedan",
+    "Praktičan vodič u 5 koraka: prvi novčanik, sigurnosna kopija, testna transakcija, zaštita od prevara i put do dugoročnog čuvanja.",
   )
 
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <BackLink href="/">Početna</BackLink>
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         <PageHero
-          eyebrow="Sigurnost"
-          title="Prvo razumij sigurnost."
-          intro="Ne moraš ništa kupiti. Prvo nauči što ne dijeliti, kako prepoznati pritisak i kada pitati zajednicu prije nego što napraviš nepovratan korak."
+          actions={
+            <>
+              <ActionButton
+                href={BITCOIN_CORE_COURSE_URL}
+                icon={<BookOpen className="size-4" />}
+                primary
+              >
+                Bitcoin Core tečaj
+              </ActionButton>
+              <ActionButton
+                href={articleHref("bitcoin-privatnost-najbolje-prakse")}
+                icon={<BookOpen className="size-4" />}
+              >
+                Privatnost u praksi
+              </ActionButton>
+            </>
+          }
+          compact
+          intro="Pet praktičnih koraka za sigurno čuvanje vlastitog bitcoina."
+          title="Čuvanje bitcoina"
         />
 
-        <section className="mt-10 rounded-[1.5rem] bg-primary/8 px-6 py-6 shadow-[var(--shadow-border)] sm:px-10">
-          <div className="flex gap-4">
-            <ShieldCheck className="mt-1 size-6 shrink-0 text-primary-strong" />
-            <div>
-              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                DvadesetJedan nije investicijski savjet.
+        <section className="mt-8 space-y-4">
+          {safetySections.map((section) => (
+            <article
+              className="rounded-[1.35rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-7"
+              key={section.title}
+            >
+              <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+                {section.title}
               </h2>
-              <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">
-                Ova stranica je obrazovni sigurnosni podsjetnik za početnike:
-                bez tradinga, bez tokena i bez obećanja zarade.
+              <p className="mt-2.5 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
+                {section.summary}
               </p>
-            </div>
-          </div>
+              <ul className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm leading-7 text-foreground">
+                {section.points.map((point) => (
+                  <li className="flex gap-3" key={point}>
+                    <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </section>
 
-        <Section
-          title="Početnički sigurnosni hub"
-          intro="Sigurnost nije paranoja. To su male navike koje smanjuju šansu da napraviš skupu grešku dok još učiš."
-        >
-          <div className="grid gap-5 md:grid-cols-2">
-            {safetySections.map((section) => (
-              <article
-                className="rounded-[1.5rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] sm:px-6"
-                key={section.title}
-              >
-                <h3 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                  {section.title}
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  {section.summary}
-                </p>
-                <ul className="mt-4 space-y-2 text-sm leading-7 text-foreground">
-                  {section.points.map((point) => (
-                    <li className="flex gap-3" key={point}>
-                      <span className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </Section>
-
-        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
-            <BookOpen className="size-4" />
-            <span>Sljedeći korak · Samostalno skrbništvo</span>
+        <section className="mt-10 rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)] sm:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+            Sljedeći korak
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            Spreman za vlastiti Bitcoin Core trezor?
+          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
+            Spreman za naprednije samostalno skrbništvo?
           </h2>
-          <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">
-            Kada savladaš osnovne sigurnosne navike, prođi besplatni
-            interaktivni tečaj na kojem učiš kako čuvati Bitcoin u GPG-šifriranom
-            Bitcoin Core novčaniku i koristiti obično generičko računalo s
-            čistim Linuxom za kreiranje novčanika i potpisivanje transakcija —
-            bez hardverskih novčanika.
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
+            Bitcoin Core Self-Custody Tečaj objašnjava kako koristiti čisti
+            Linux, GPG i Bitcoin Core za dugoročno čuvanje bez hardverskih
+            novčanika i BIP39 riječi. Ako nisi siguran koji ti put odgovara,
+            pitaj u Telegramu.
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton
               href={BITCOIN_CORE_COURSE_URL}
               icon={<BookOpen className="size-4" />}
@@ -97,37 +85,18 @@ export function SafetyPage() {
             >
               Otvori Bitcoin Core tečaj
             </ActionButton>
-          </div>
-        </section>
-
-        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
-          <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            Zastani prije nego što klikneš.
-          </h2>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
-            Ako te netko požuruje, obećava zaradu ili traži seed phrase,
-            zastani. Pitaj zajednicu bez dijeljenja privatnih podataka.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton
-              href={BEGINNERS_URL}
-              icon={<ArrowUpRight className="size-4" />}
-              primary
+              href={articleHref("bitcoin-privatnost-najbolje-prakse")}
+              icon={<BookOpen className="size-4" />}
             >
-              Počni ovdje
-            </ActionButton>
-            <ActionButton
-              href={ARTICLES_URL}
-              icon={<ArrowUpRight className="size-4" />}
-            >
-              Članci o sigurnosti
+              Bitcoin privatnost najbolje prakse
             </ActionButton>
             <ActionButton
               external
               href={communityHref()}
               icon={<Send className="size-4" />}
             >
-              Pitaj zajednicu
+              Pitaj u Telegramu
             </ActionButton>
           </div>
         </section>

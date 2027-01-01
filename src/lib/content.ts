@@ -11,29 +11,30 @@ import {
   EVENTS_URL,
   articleCurations,
 } from "@/data/site"
+import { withBasePath } from "@/lib/routes"
 
 export function communityHref() {
   return COMMUNITY_URL || CONTRIBUTE_URL
 }
 
 export function articleHref(slug: string) {
-  return `/clanci/${slug}/`
+  return withBasePath(`/clanci/${slug}/`)
 }
 
 export function eventHref(slug: string) {
-  return `${EVENTS_URL}${slug}/`
+  return withBasePath(`${EVENTS_URL}${slug}/`)
 }
 
 export function episodeHref(slug: string) {
-  return `/livestream/${slug}/`
+  return withBasePath(`/livestream/${slug}/`)
 }
 
 export function cityHref(slug: string) {
-  return `/gradovi/${slug}/`
+  return withBasePath(`/gradovi/${slug}/`)
 }
 
 export function communityProjectHref(slug: string) {
-  return `${COMMUNITY_PROJECTS_URL}${slug}/`
+  return withBasePath(`${COMMUNITY_PROJECTS_URL}${slug}/`)
 }
 
 function datePartsInBelgrade(value: Date) {

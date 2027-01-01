@@ -5,7 +5,6 @@ import {
   Handshake,
   Mail,
   MapPin,
-  ShieldCheck,
 } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -19,7 +18,6 @@ import {
   pilotAudience,
   pilotBudgetItems,
   pilotFaq,
-  pilotNotItems,
   pilotPartners,
   pilotPrinciples,
   pilotProgram,
@@ -147,8 +145,7 @@ export function BitcoinMoneyBelgradePage() {
                 Na jesen 2026. želimo u Beogradu napraviti jednostavan i
                 ozbiljan pilot: jedno predavanje na fakultetu i jedan otvoreni
                 večernji meetup. Tema je Bitcoin kao novac, tehnologija i okvir
-                za osobnu financijsku odgovornost - bez trading hypea, bez
-                altcoina i bez prodaje proizvoda.
+                za osobnu financijsku odgovornost.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ActionButton
@@ -231,24 +228,6 @@ export function BitcoinMoneyBelgradePage() {
           </div>
         </Section>
 
-        <section className="mt-10 rounded-[1.8rem] border border-primary/25 bg-primary/8 px-6 py-8 sm:px-10">
-          <div className="flex gap-4">
-            <ShieldCheck className="mt-1 size-6 shrink-0 text-primary-strong" />
-            <div>
-              <h2 className="text-4xl font-semibold tracking-[-0.05em] text-foreground sm:text-5xl">
-                Što ovo nije
-              </h2>
-              <div className="mt-6">
-                <BulletList items={pilotNotItems} />
-              </div>
-              <p className="mt-6 max-w-3xl text-base leading-8 text-foreground">
-                Ovo je obrazovni pilot o Bitcoinu kao novcu, tehnologiji,
-                štednji i osobnoj odgovornosti.
-              </p>
-            </div>
-          </div>
-        </section>
-
         <Section
           title="Tražimo lokalne partnere u Beogradu"
           intro="Za pilot tražimo jedan fakultetski ili studentski domaćin za dnevno predavanje i jedan lokalni prostor ili community partner za večernji meetup."
@@ -274,7 +253,6 @@ export function BitcoinMoneyBelgradePage() {
         <Section
           title="Podržite pilot event"
           intro="Za prvi pilot ne tražimo veliki konferencijski budžet. Cilj je pokriti osnovne troškove organizacije, puta, smještaja, prostora za meetup, snimanja, fotografije, promocije i jednostavnog druženja nakon programa."
-          introTwo="Sponzorstvo ne daje pravo na oblikovanje sadržaja, promociju tokena, trading ponuda, airdropova ili prodajnih kampanja. Sadržaj ostaje Bitcoin-first, obrazovan i neprodajan."
         >
           <div className="rounded-[1.8rem] border border-primary/20 bg-primary/8 px-6 py-6 sm:px-10">
             <h3 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">

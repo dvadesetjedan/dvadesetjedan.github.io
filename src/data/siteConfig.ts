@@ -19,13 +19,6 @@ export const siteConfig = {
     meetup: "https://www.meetup.com/dvadeset-jedan/",
     twentyOneWorld: "https://twentyone.world/",
   },
-  disclaimers: {
-    educationalOnly: "Sadržaj je obrazovne naravi.",
-    noFinancialAdvice: "Ne predstavlja financijski savjet.",
-    noLegalAdvice: "Ne predstavlja pravni savjet.",
-    noTaxAdvice: "Ne predstavlja porezni savjet.",
-    bitcoinOnly: "DvadesetJedan je Bitcoin-only projekt.",
-  },
 } as const
 
 export function absoluteUrl(path: string) {

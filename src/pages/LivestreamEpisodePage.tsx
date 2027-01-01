@@ -9,7 +9,7 @@ import { Layout } from "@/components/Layout"
 import { SafeImage } from "@/components/SafeImage"
 import { events } from "@/data/events"
 import { CONTRIBUTE_URL, LIVESTREAM_URL } from "@/data/site"
-import { articleHref, eventHref, formatEpisodeDate } from "@/lib/content"
+import { articleHref, episodeHref, eventHref, formatEpisodeDate } from "@/lib/content"
 import { getYoutubeThumbnail } from "@/lib/images"
 import { usePageMeta } from "@/lib/usePageMeta"
 import { NotFoundPage } from "@/pages/NotFoundPage"
@@ -24,6 +24,7 @@ function youtubeEmbedUrl(url: string, autoplay = false, startSeconds = 0) {
   const match = url.match(/(?:live\/|v=|youtu\.be\/)([A-Za-z0-9_-]+)/)
   if (!match) return null
   const params = new URLSearchParams()
+  params.set("rel", "0")
   if (autoplay) params.set("autoplay", "1")
   if (startSeconds > 0) params.set("start", String(startSeconds))
   const qs = params.toString()
@@ -99,7 +100,7 @@ export function LivestreamEpisodePage({
     return <NotFoundPage />
   }
 
-  return <LivestreamEpisodeView episode={episode} />
+  return <LivestreamEpisodeView episode={episode} key={episode.slug} />
 }
 
 function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
@@ -151,7 +152,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
           <article className="min-w-0 rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-12">
             <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
               <span className="size-1.5 rounded-full bg-primary" />
-              <span>Livestream</span>
+              <span>Podcast</span>
             </p>
             <h1 className="safe-heading mt-4 text-4xl font-semibold leading-[1.06] tracking-[-0.038em] text-foreground sm:text-5xl">
               {episode.title}
@@ -172,7 +173,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     className="h-full w-full"
-                    key={embedUrl}
+                    key={`${episode.slug}-${startSeconds}`}
                     referrerPolicy="strict-origin-when-cross-origin"
                     src={embedUrl}
                     title={episode.title}
@@ -210,6 +211,45 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
                   </button>
                 )}
               </div>
+            ) : null}
+
+            {episode.chapters?.length ? (
+              <details className="mt-6 rounded-[1.15rem] bg-background/80 px-4 py-3 shadow-[var(--shadow-border)] lg:hidden">
+                <summary className="disclosure-summary cursor-pointer text-sm font-semibold text-foreground">
+                  Poglavlja ({episode.chapters.length})
+                </summary>
+                <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+                  {episode.chapters.map((chapter) => (
+                    <li
+                      className="flex items-center justify-between gap-2"
+                      key={`mob-${chapter.time}-${chapter.title}`}
+                    >
+                      <button
+                        className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-1 py-2 text-left transition-colors hover:text-primary-strong"
+                        onClick={() => playFromChapter(chapter.time)}
+                        type="button"
+                      >
+                        <span className="shrink-0 font-semibold tabular-nums text-primary-strong">
+                          {chapter.time}
+                        </span>
+                        <span className="min-w-0 break-words leading-snug">
+                          {chapter.title}
+                        </span>
+                      </button>
+                      <a
+                        aria-label={`Otvori ${chapter.time} na YouTubeu`}
+                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground/75 transition-colors hover:bg-card hover:text-primary-strong"
+                        href={chapterUrl(episode.youtubeUrl, chapter.time)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title="Otvori na YouTubeu"
+                      >
+                        <ArrowUpRight className="size-4" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ) : null}
 
             <DescriptionText
@@ -376,7 +416,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
                 {olderEpisode ? (
                   <a
                     className="group rounded-[1.15rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
-                    href={`/livestream/${olderEpisode.slug}/`}
+                    href={episodeHref(olderEpisode.slug)}
                   >
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       <ArrowLeft className="size-3.5" />
@@ -392,7 +432,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
                 {newerEpisode ? (
                   <a
                     className="group rounded-[1.15rem] bg-background/80 px-4 py-3.5 text-right shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
-                    href={`/livestream/${newerEpisode.slug}/`}
+                    href={episodeHref(newerEpisode.slug)}
                   >
                     <span className="inline-flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       Sljedeća emisija
@@ -425,34 +465,36 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
               {episode.chapters?.length || episode.links?.length ? (
                 <div className="rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)]">
                   <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
-                    Poglavlja i linkovi
+                    {episode.links?.length ? "Poglavlja i linkovi" : "Poglavlja"}
                   </h2>
                   {episode.chapters?.length ? (
-                    <ul className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground">
+                    <ul className="mt-4 space-y-1 text-sm leading-6 text-muted-foreground">
                       {episode.chapters.map((chapter) => (
                         <li
-                          className="flex items-start justify-between gap-2"
+                          className="flex items-center justify-between gap-1.5"
                           key={`${chapter.time}-${chapter.title}`}
                         >
                           <button
-                            className="min-w-0 flex-1 cursor-pointer break-words rounded-sm text-left transition-colors hover:text-primary-strong"
+                            className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-2 rounded-lg px-1 py-2 text-left transition-colors hover:text-primary-strong"
                             onClick={() => playFromChapter(chapter.time)}
                             type="button"
                           >
-                            <span className="font-semibold tabular-nums text-primary-strong">
+                            <span className="shrink-0 font-semibold tabular-nums text-primary-strong">
                               {chapter.time}
-                            </span>{" "}
-                            — {chapter.title}
+                            </span>
+                            <span className="min-w-0 break-words leading-snug">
+                              {chapter.title}
+                            </span>
                           </button>
                           <a
                             aria-label={`Otvori ${chapter.time} na YouTubeu`}
-                            className="mt-1 shrink-0 text-muted-foreground/60 transition-colors hover:text-primary-strong"
+                            className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground/75 transition-colors hover:bg-background hover:text-primary-strong"
                             href={chapterUrl(episode.youtubeUrl, chapter.time)}
                             rel="noopener noreferrer"
                             target="_blank"
                             title="Otvori na YouTubeu"
                           >
-                            <ArrowUpRight className="size-3.5" />
+                            <ArrowUpRight className="size-4" />
                           </a>
                         </li>
                       ))}

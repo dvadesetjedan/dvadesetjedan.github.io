@@ -3,6 +3,7 @@ import {
   ARTICLES_URL,
   BEGINNERS_URL,
   BITCOIN_CORE_COURSE_URL,
+  COMMUNITY_PROJECTS_URL,
   COMMUNITY_URL,
   EVENTS_URL,
   GITHUB_URL,
@@ -12,7 +13,7 @@ import {
   YOUTUBE_URL,
 } from "@/data/site"
 import { useCurrentRoute } from "@/lib/routeContext"
-import type { Route } from "@/lib/routes"
+import { withBasePath, type Route } from "@/lib/routes"
 
 function isActiveFooterLink(route: Route, href: string) {
   if (href.startsWith("http")) return false
@@ -33,6 +34,12 @@ function isActiveFooterLink(route: Route, href: string) {
 
   if (href === "/livestream/") {
     return route.type === "livestream" || route.type === "livestreamEpisode"
+  }
+
+  if (href === "/iz-zajednice/") {
+    return (
+      route.type === "communityProjects" || route.type === "communityProject"
+    )
   }
 
   const routeByHref: Record<string, Route["type"]> = {
@@ -73,6 +80,7 @@ const footerColumns: ReadonlyArray<{
       { label: "YouTube", href: YOUTUBE_URL, external: true },
       { label: "X", href: X_URL, external: true },
       { label: "GitHub", href: GITHUB_URL, external: true },
+      { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL },
       { label: "O projektu", href: ABOUT_URL },
     ],
   },
@@ -96,10 +104,6 @@ export function Footer() {
             Bitcoin-only zajednica, nedjeljni podcast i druženja uživo na našim
             jezicima.
           </p>
-          <p className="mt-3 max-w-sm text-xs leading-6 text-muted-foreground/80">
-            Obrazovni sadržaj — nije financijsko, porezno ni pravno
-            savjetovanje.
-          </p>
         </div>
 
         <div className="grid gap-8 sm:grid-cols-2 lg:col-span-6">
@@ -121,7 +125,7 @@ export function Footer() {
                             ? "border-primary font-medium text-foreground"
                             : "border-transparent hover:border-primary/50 hover:text-foreground"
                         }`}
-                        href={item.href}
+                        href={item.external ? item.href : withBasePath(item.href)}
                         rel={item.external ? "noopener noreferrer" : undefined}
                         target={item.external ? "_blank" : undefined}
                       >

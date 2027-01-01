@@ -6,104 +6,53 @@ export type SafetySection = {
 
 export const safetySections: SafetySection[] = [
   {
-    title: "Prvo pravilo: ne žuri",
+    title: "1. Mjenjačnica nije tvoj novčanik",
     summary:
-      "Bitcoin ne moraš kupiti danas. Prvo razumij osnovne pojmove, rizike i razliku između tuđeg obećanja i vlastite odgovornosti.",
+      "Kad bitcoin stoji na mjenjačnici, držiš račun i obećanje te tvrtke, a ne ključeve. Ne moraš povući sve prvi dan — ali nemoj tretirati mjenjačnicu kao dugoročni sef.",
     points: [
-      "Ne reagiraj na pritisak, rokove i obećanja brze zarade.",
-      "Ako nešto ne razumiješ, zastani i pitaj javno u zajednici.",
-      "DvadesetJedan nije investicijski, pravni ni porezni savjet.",
+      "U samostalnom skrbništvu ti držiš privatne ključeve i odgovaraš za sigurnosnu kopiju.",
+      "Prvo razumij postupak i isprobaj ga s malim iznosom.",
+      "Povlačenje bez razumijevanja sigurnosne kopije nosi veći rizik nego kratko čekanje dok učiš.",
     ],
   },
   {
-    title: "Seed phrase",
+    title: "2. Prvi novčanik i sigurnosna kopija",
     summary:
-      "Seed phrase je backup kojim se može pristupiti tvojim sredstvima. Tko ima seed phrase, može potrošiti bitcoin povezan s tim novčanikom.",
+      "Sigurnosna kopija novčanika (najčešće 12 ili 24 riječi, tzv. seed phrase) omogućuje oporavak bitcoina ako se uređaj izgubi ili pokvari. Tko pročita te riječi, može potrošiti tvoj bitcoin.",
     points: [
-      "Nikad ga ne fotografiraj.",
-      "Nikad ga ne upisuj u nasumične web stranice ili aplikacije.",
-      "Nikad ga ne šalji privatnom porukom, emailom ili supportu.",
-      "Nemoj ga držati samo u cloud bilješkama.",
+      "Zapiši riječi čitko i redom na papir ili u metal, daleko od kamera.",
+      "Nikad ih ne fotografiraj, ne spremaj u cloud bilješke i ne šalji porukom ili e-poštom.",
+      "Ne koristi unaprijed ispisane riječi iz kutije i ne upisuj ih ni na jednu web stranicu.",
     ],
   },
   {
-    title: "Privatni ključ",
+    title: "3. Testna transakcija prije većih iznosa",
     summary:
-      "Privatni ključ je kontrola, ne obična lozinka. Ako ga dijeliš, dijeliš kontrolu nad sredstvima.",
+      "Prije nego prebaciš ušteđevinu, prođi cijeli krug s malim iznosom. Tako provjeravaš i sebe i postupak bez stresa.",
     points: [
-      "Nitko iz zajednice ne treba tvoj privatni ključ.",
-      "Pravi support nikad ne traži ključ ili seed phrase.",
-      "Ako je ključ jednom kompromitiran, tretiraj ga kao nesiguran.",
+      "Pošalji mali iznos na svoj novčanik i provjeri da je stigao.",
+      "Svaki put usporedi početak i kraj adrese — zlonamjerni programi znaju zamijeniti sadržaj međuspremnika.",
+      "Kod dugoročnog novčanika jednom provjeri i oporavak iz sigurnosne kopije dok je iznos još malen.",
     ],
   },
   {
-    title: "Exchange vs self-custody",
+    title: "4. Prevare, lažna podrška i privatnost",
     summary:
-      "Na exchangeu obično imaš potraživanje prema servisu. U self-custody modelu samostalno držiš ključeve i preuzimaš veću odgovornost.",
+      "Većina gubitaka ne nastaje probijanjem kriptografije, nego žurbom, lažnim porukama i dijeljenjem previše informacija.",
     points: [
-      "Ne moraš sve rješavati prvi dan.",
-      "Razumij razliku prije većih odluka.",
-      "Testiraj male iznose i procedure prije nego što se oslanjaš na njih.",
+      "Ignoriraj privatne poruke koje nude pomoć, povrat novca ili sigurnu zaradu — prava podrška nikad ne traži ključeve.",
+      "Uvijek provjeri adresu stranice prije preuzimanja aplikacije ili prijave.",
+      "Ne objavljuj iznose, adrese ni sigurnosne kopije javno.",
     ],
   },
   {
-    title: "Hardware wallet",
+    title: "5. Dugoročno čuvanje: dva pristupa",
     summary:
-      "Hardware wallet može pomoći da ključ ne bude izložen računalu ili mobitelu. Uređaj nije magija: sigurnost ovisi i o backupu i navikama.",
+      "Početnici najčešće kreću od provjerenog hardverskog novčanika i papirnate ili metalne kopije od 12/24 riječi. Za tehnički naprednije postoji i drugi put.",
     points: [
-      "Kupuj samo iz pouzdanih izvora.",
-      "Provjeri upute proizvođača i ne preskači backup.",
-      "Ne dijeli ekran, seed phrase ili detalje setupa u javnosti.",
-    ],
-  },
-  {
-    title: "Phishing i lažni support",
-    summary:
-      "Najčešći napadi ciljaju pažnju, paniku i povjerenje. Lažni support često izgleda uvjerljivo.",
-    points: [
-      "Provjeri URL prije prijave ili preuzimanja aplikacije.",
-      "Ne vjeruj privatnim porukama koje nude pomoć s walletom.",
-      "Posebno pazi na hitnost, nagrade i obećanja povrata sredstava.",
-    ],
-  },
-  {
-    title: "Telegram i privatne poruke",
-    summary:
-      "Otvorena zajednica je korisna za pitanja, ali privatne poruke su čest prostor za scam.",
-    points: [
-      "Sumnjaj u privatne poruke koje nude ulaganje, support ili brzu pomoć.",
-      "Ne dijeli iznose, wallet podatke ni osobne dokumente.",
-      "Bolje je pitati javno i bez osjetljivih detalja.",
-    ],
-  },
-  {
-    title: "Što ne dijeliti javno",
-    summary:
-      "Javni razgovor je dobar za učenje, ali neke informacije ne pripadaju javnom prostoru.",
-    points: [
-      "Ne objavljuj koliko bitcoina imaš.",
-      "Ne objavljuj seed phrase, xpub, privatne adrese ili dokumente.",
-      "Ne objavljuj planove putovanja povezane sa skrbništvom ili uređajima.",
-    ],
-  },
-  {
-    title: "Sigurnost na meetupima",
-    summary:
-      "Meetupi su za razgovor i upoznavanje, ne za otkrivanje privatnih financijskih detalja.",
-    points: [
-      "Ne nosi seed phrase na događaj.",
-      "Ne otkrivaj iznose koje držiš.",
-      "Koristi javne najave i službene kanale za lokaciju i promjene.",
-    ],
-  },
-  {
-    title: "Kada pitati zajednicu",
-    summary:
-      "Pitaj prije nego što napraviš nepovratan korak. Dobro pitanje ne mora otkriti privatne podatke.",
-    points: [
-      "Pitaj ako ne razumiješ razliku između walleta i exchangea.",
-      "Pitaj ako te netko požuruje ili traži privatne podatke.",
-      "Pitaj ako nisi siguran je li link, aplikacija ili poruka legitimna.",
+      "Put A — hardverski novčanik: jednostavniji za svakodnevnu uporabu ako ga kupiš izravno od proizvođača i čuvaš sigurnosnu kopiju offline.",
+      "Put B — Bitcoin Core Self-Custody Tečaj: odvojeni pristup na običnom računalu s čistim Linuxom, GPG-šifriranim Bitcoin Core novčanikom i bez hardverskih novčanika ni BIP39 riječi.",
+      "Odaberi model koji zaista razumiješ, znaš održavati i možeš mirno obnoviti za pet godina.",
     ],
   },
 ]

@@ -29,7 +29,7 @@ export function BackToTopButton() {
     <button
       aria-label="Natrag na vrh stranice"
       aria-hidden={!isVisible}
-      className={`fixed bottom-5 right-5 z-50 inline-flex size-11 items-center justify-center rounded-full bg-card/95 text-foreground shadow-[var(--shadow-border)] backdrop-blur transition-[translate,scale,opacity,color,box-shadow] duration-150 ease-out hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 sm:bottom-6 sm:right-6 ${
+      className={`fixed bottom-4 right-4 z-50 inline-flex size-10 items-center justify-center rounded-full bg-card/95 text-foreground shadow-[var(--shadow-border)] backdrop-blur transition-[translate,scale,opacity,color,box-shadow] duration-150 ease-out hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 sm:bottom-6 sm:right-6 sm:size-11 print:hidden ${
         isVisible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-3 opacity-0"

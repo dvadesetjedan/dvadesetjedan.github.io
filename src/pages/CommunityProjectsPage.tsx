@@ -1,11 +1,9 @@
-import { ArrowUpRight, CheckCircle2, Send } from "lucide-react"
+import { ArrowUpRight, Send } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
-import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
-import { Section } from "@/components/Section"
 import { Badge } from "@/components/ui/badge"
 import {
   communityProjectCategoryLabels,
@@ -25,7 +23,7 @@ const projectFilters: ReadonlyArray<{
   { label: "Svi" },
   { label: "Edukacija i prijevodi", categories: ["education", "translation"] },
   { label: "Video, audio i pisanje", categories: ["video", "audio", "writing"] },
-  { label: "Događaji", categories: ["event"] },
+  { label: "Susreti", categories: ["event"] },
   { label: "Regionalne poveznice", categories: ["regional-community"] },
   { label: "Arhiva", archiveOnly: true },
 ] as const
@@ -169,26 +167,20 @@ export function CommunityProjectsPage() {
 
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <BackLink href="/">Početna</BackLink>
-
+      <main className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         <PageHero
-          aside={
-            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Katalog zajednice
-              </p>
-              <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
-                {orderedProjects.length} projekata
-              </p>
-              <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                Nezavisne Bitcoin-only inicijative, prijevodi, videa i događaji
-                ljudi iz regije.
-              </p>
-            </div>
+          actions={
+            <ActionButton
+              external
+              href={COMMUNITY_PROJECT_ISSUE_URL}
+              icon={<Send className="size-4" />}
+              primary
+            >
+              Predloži projekt
+            </ActionButton>
           }
-          eyebrow="Iz zajednice"
-          intro="Projekti, prijevodi, događaji i edukacijske inicijative ljudi iz DvadesetJedan kruga. Svaki unos vodi autor ili tim naveden uz projekt."
+          compact
+          intro={`Nezavisne Bitcoin-only inicijative, prijevodi, videa i susreti ljudi iz regije · ${orderedProjects.length} projekata.`}
           title="Iz zajednice"
         />
 
@@ -242,38 +234,29 @@ export function CommunityProjectsPage() {
           </section>
         ) : null}
 
-        <Section
+        <section
+          className="mt-12 flex flex-col gap-4 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] sm:flex-row sm:items-center sm:justify-between sm:px-8"
           id="predlozi-projekt"
-          intro="Ako radiš Bitcoin-only projekt, prijevod, edukaciju, meetup, video kanal, alat ili korisne upute, možeš predložiti unos. Cilj je prikazati koristan rad iz zajednice, ne napraviti oglasnik."
-          title="Kako dodati svoj projekt"
         >
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <div className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]">
-              <ul className="grid gap-3 text-base leading-8 text-muted-foreground">
-                {[
-                  "Projekt mora biti Bitcoin-only ili jasno relevantan za Bitcoin edukaciju.",
-                  "Ne objavljujemo trading signale, tokene, leverage, affiliate-first projekte ni obećanja zarade.",
-                  "Objavljujemo samo podatke koje autor ili tim žele javno prikazati.",
-                ].map((item) => (
-                  <li className="flex gap-3" key={item}>
-                    <CheckCircle2 className="mt-1.5 size-4 shrink-0 text-primary-strong" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex flex-col gap-3">
-              <ActionButton
-                external
-                href={COMMUNITY_PROJECT_ISSUE_URL}
-                icon={<Send className="size-4" />}
-                primary
-              >
-                Predloži projekt
-              </ActionButton>
-            </div>
+          <div>
+            <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+              Kako dodati svoj projekt
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Radiš Bitcoin projekt, prijevod, edukaciju, kanal ili alat u
+              regiji? Predloži ga za stranicu Iz zajednice.
+            </p>
           </div>
-        </Section>
+          <ActionButton
+            className="shrink-0"
+            external
+            href={COMMUNITY_PROJECT_ISSUE_URL}
+            icon={<Send className="size-4" />}
+            primary
+          >
+            Predloži projekt
+          </ActionButton>
+        </section>
       </main>
     </Layout>
   )

@@ -63,12 +63,6 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
 
   const orderedArticles = useMemo(() => sortArticles(articles), [articles])
 
-  const readingOrderMap = useMemo(() => {
-    const map = new Map<string, number>()
-    readingOrder.forEach((item, index) => map.set(item.slug, index + 1))
-    return map
-  }, [])
-
   const firstRecommended =
     orderedArticles.find(
       (entry) => entry.slug === "zasto-je-vazna-decentralizacija-bitcoina",
@@ -237,7 +231,6 @@ export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
                     article={article}
                     featured={shelf.id === "evening"}
                     key={article.slug}
-                    orderNumber={readingOrderMap.get(article.slug)}
                   />
                 ))}
               </div>

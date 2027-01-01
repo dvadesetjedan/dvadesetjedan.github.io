@@ -1,12 +1,12 @@
-import { ArrowUpRight, BookOpen, ShieldCheck } from "lucide-react"
+import { ArrowUpRight, BookOpen, Send, ShieldCheck } from "lucide-react"
 
 import type { ArticleMeta } from "@/data/articlesIndex"
 import { ActionButton } from "@/components/ActionButton"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
 import { ARTICLES_URL, SAFETY_URL, readingOrder } from "@/data/site"
-import { beginnerSafetyWarnings, onboardingSteps } from "@/data/onboarding"
-import { articleHref, formatArticleDate } from "@/lib/content"
+import { onboardingSteps } from "@/data/onboarding"
+import { articleHref, communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 const stepSections = [
@@ -42,7 +42,7 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
 
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         <PageHero
           actions={
             <>
@@ -62,12 +62,12 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
             </>
           }
           compact
-          intro="21 kratki korak od nule — ne moraš kupiti bitcoin da bi razumio kako radi."
+          intro="21 kratki korak od nule: kako novac radi, zašto postoji Bitcoin i kako ga čuvati."
           title="Bitcoin za početnike"
         />
 
-        {/* Step 1 starts immediately above the fold */}
-        <section className="mt-7 space-y-9">
+        {/* Single-column accordion stack: no empty side holes or orphan cards */}
+        <section className="mt-8 space-y-10">
           {stepSections.map((group) => {
             const slice = onboardingSteps.slice(group.start, group.end)
             if (!slice.length) return null
@@ -83,7 +83,7 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
                   </span>
                 </div>
 
-                <div className="mt-4 grid items-start gap-3.5 md:grid-cols-2">
+                <div className="mt-4 max-w-3xl space-y-3">
                   {slice.map((step, localIndex) => {
                     const stepNumber = group.start + localIndex + 1
 
@@ -123,9 +123,20 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
                             </div>
                           ) : null}
                           {step.questionForCommunity ? (
-                            <p className="rounded-[1rem] bg-background/80 px-4 py-3 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-border)]">
-                              Pitaj u grupi: {step.questionForCommunity}
-                            </p>
+                            <a
+                              className="group flex items-center justify-between gap-3 rounded-[1rem] bg-background/80 px-4 py-3 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-border)] transition-colors hover:text-foreground hover:shadow-[var(--shadow-border-hover)]"
+                              href={communityHref()}
+                              rel="noopener noreferrer"
+                              target="_blank"
+                            >
+                              <span>
+                                <span className="font-semibold text-primary-strong">
+                                  Pitaj u Telegramu:{" "}
+                                </span>
+                                {step.questionForCommunity}
+                              </span>
+                              <Send className="size-3.5 shrink-0 text-primary-strong transition-transform group-hover:translate-x-0.5" />
+                            </a>
                           ) : null}
                           {step.recommendedArticleSlugs?.length ? (
                             <div className="flex flex-wrap gap-2">
@@ -157,34 +168,20 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
           })}
         </section>
 
-        <section className="mt-10 rounded-[1.35rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] sm:px-8">
-          <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
-            Sigurnosni podsjetnik
-          </h2>
-          <ul className="mt-4 grid gap-2.5 text-sm leading-7 text-muted-foreground md:grid-cols-2">
-            {beginnerSafetyWarnings.map((warning) => (
-              <li className="flex gap-2.5" key={warning}>
-                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                <span>{warning}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         {beginnerLinks.length ? (
           <section className="mt-10">
             <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
               Preporučeni prvi tekstovi
             </h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {beginnerLinks.map((article) => (
+              {beginnerLinks.map((article, index) => (
                 <a
                   className="group rounded-[1.25rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
                   href={articleHref(article.slug)}
                   key={article.slug}
                 >
-                  <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
-                    {formatArticleDate(article.date)}
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
+                    #{index + 1}
                     {article.readingTimeMinutes
                       ? ` · ${article.readingTimeMinutes} min`
                       : ""}
@@ -197,6 +194,29 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
             </div>
           </section>
         ) : null}
+
+        <section className="mt-10 flex flex-col gap-4 rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+              Sljedeći korak
+            </p>
+            <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+              Praktično čuvanje bitcoina
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Prvi novčanik, sigurnosna kopija, testna transakcija i zaštita od
+              prevara u pet koraka.
+            </p>
+          </div>
+          <ActionButton
+            className="shrink-0"
+            href={SAFETY_URL}
+            icon={<ShieldCheck className="size-4" />}
+            primary
+          >
+            Čuvanje bitcoina
+          </ActionButton>
+        </section>
       </main>
     </Layout>
   )

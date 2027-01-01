@@ -59,7 +59,9 @@ export const articleMetas: ArticleMeta[] = [
     originalYear: 2021,
     languageVariant: "hr",
     readingTimeMinutes: 56,
-    recommendedNextSlugs: ["never-stop-learning"],
+    recommendedNextSlugs: [
+      "borba-protiv-monetarnog-kolonijalizma-pomocu-otvorenog-koda",
+    ],
   },
   {
     slug: "niko-ne-moze-zabraniti-bitcoin",

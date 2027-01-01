@@ -53,7 +53,7 @@ export const pilotPrinciples: PilotCard[] = [
   },
   {
     title: "Ozbiljno",
-    text: "Bez hypea, bez tokena, bez trading kulture.",
+    text: "Fokus na Bitcoin kao novac, tehnologiju i dugoročnu štednju.",
   },
   {
     title: "Mjerljivo",
@@ -70,8 +70,6 @@ export const pilotProgram: ProgramBlock[] = [
       "60 minuta predavanja",
       "30 minuta pitanja",
       "bez kotizacije",
-      "bez prodaje",
-      "bez sponsor pitcha na pozornici",
       "snimanje ako domaćin dopusti",
     ],
     text: "Predavanje je namijenjeno studentima i profesorima koji žele ozbiljno razumjeti zašto Bitcoin postoji, kako se razlikuje od crypto tržišta i zašto se o njemu može razgovarati kao o novcu, tehnologiji i dugoročnoj štednji.",
@@ -144,17 +142,7 @@ export const pilotAudience = [
   "developeri",
   "mladi poduzetnici",
   "lokalna Bitcoin zajednica",
-  "ljudi koji žele razumjeti Bitcoin bez trading kulture",
-] as const
-
-export const pilotNotItems = [
-  "nije trading seminar",
-  "nije promocija altcoina",
-  "nije prodaja investicijskih proizvoda",
-  "nije nagovor na kupnju",
-  "nije financijski savjet",
-  "nije onboarding kampanja za burze",
-  "nije crypto-casino event",
+  "ljudi koji žele razumjeti Bitcoin",
 ] as const
 
 export const pilotPartners = [
@@ -229,19 +217,13 @@ export const pilotFaq: FaqItem[] = [
       "Cilj je da fakultetsko predavanje bude besplatno. Za meetup će format ovisiti o prostoru i partnerima, ali cilj je zadržati ga što dostupnijim.",
   },
   {
-    question: "Je li ovo investicijski savjet?",
-    answer:
-      "Ne. Event nije financijski savjet, nije trading seminar i nije nagovor na kupnju. Cilj je razumjeti Bitcoin kao monetarnu i tehnološku pojavu.",
-  },
-  {
     question: "Hoće li se pričati o drugim kriptovalutama?",
     answer:
       "Fokus je Bitcoin. Druge kriptovalute mogu se spomenuti samo kontekstualno, ali event nije o altcoinima, tokenima ni Web3 investiranju.",
   },
   {
     question: "Može li firma sponzorirati event?",
-    answer:
-      "Da, ako prihvaća obrazovni karakter eventa. Sponzorstvo ne uključuje promociju tokena, trading ponuda, airdropova, investicijskih proizvoda ili pritisak na studente da postanu korisnici neke platforme.",
+    answer: "Da, ako podržava obrazovni karakter eventa.",
   },
   {
     question: "Mogu li pomoći oko organizacije?",

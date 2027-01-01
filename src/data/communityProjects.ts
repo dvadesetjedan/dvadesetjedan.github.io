@@ -111,7 +111,6 @@ export const communityProjects: CommunityProject[] = [
       "BitChamler je projekt iz Srbije koji spaja lokalnu akciju, ekologiju, Bitcoin edukaciju i stvarni rad na terenu.",
       "Kroz video serijale dokumentiraju čišćenje rijeka, magnet fishing, praktičnu uporabu Bitcoina i kratka objašnjenja Bitcoin pojmova.",
       "Njihov sadržaj uključuje serijal “Od otpada do Bitkoina”, kratka objašnjenja Bitcoin pojmova, primjere plaćanja Bitcoinom, audio priče o Bitcoinu i srpski audio prijevod knjige Bitcoin Standard.",
-      "Ovo nije službeni projekt DvadesetJedan zajednice. Projekt vodi BitChamler ekipa, a DvadesetJedan ga prikazuje jer je dobar primjer Bitcoin-only inicijative iz regionalne zajednice.",
     ],
     status: "active",
     relationship: "member-project",
@@ -187,7 +186,6 @@ export const communityProjects: CommunityProject[] = [
     description: [
       "CroatianHODL je edukativni YouTube kanal koji vodi Marin, član DvadesetJedan zajednice.",
       "Kanal je namijenjen ljudima koji žele razumjeti Bitcoin kroz video sadržaj na hrvatskom jeziku.",
-      "Ovo nije službeni projekt DvadesetJedan zajednice. DvadesetJedan ga prikazuje jer doprinosi lokalnom Bitcoin obrazovanju i pomaže ljudima iz regije učiti na jeziku koji razumiju prirodno.",
     ],
     status: "active",
     relationship: "member-project",
@@ -220,8 +218,6 @@ export const communityProjects: CommunityProject[] = [
       "Bitcoin tekstovi, prijevodi i korisni materijali kroz Luxov Substack.",
     description: [
       "Lux je član DvadesetJedan zajednice koji piše i dijeli Bitcoin tekstove, prijevode i korisne materijale kroz svoj Substack.",
-      "DvadesetJedan ga prikazuje kao primjer člana zajednice koji doprinosi pisanom Bitcoin signalu na našem jeziku.",
-      "Ovo nije službeni projekt DvadesetJedan zajednice. Lux sam uređuje svoj Substack i sadržaj koji tamo objavljuje.",
     ],
     status: "active",
     relationship: "member-project",
@@ -293,7 +289,6 @@ export const communityProjects: CommunityProject[] = [
       "Matija je vodio razgovore u ovom serijalu i kroz njih otvarao filozofske, društvene i praktične teme oko Bitcoina.",
       "Teme serijala uključuju slobodu, odgovornost, privatnost, Lightning, Bitcoin kulturu, toksični maksimalizam, dug, energiju, prirodno pravo, cenzuru, Bitcoin standard i druga pitanja koja se nalaze ispod površine svakodnevnih Bitcoin rasprava.",
       "Serijal je danas arhiva ranog DvadesetJedan sadržaja i dobar ulaz za ljude koje zanima dublji, filozofski sloj Bitcoina.",
-      "Ovo nije zaseban vanjski projekt, nego arhivski doprinos člana zajednice kroz DvadesetJedan kanal.",
     ],
     status: "archive",
     relationship: "community-initiative",
@@ -386,7 +381,7 @@ export const communityProjects: CommunityProject[] = [
       "Slovenska Bitcoin zajednica s vlastitim događajima, edukacijom i lokalnim okupljanjima.",
     description: [
       "Bitcoin Društvo Slovenije je regionalna Bitcoin zajednica sa svojim događajima, edukacijom i lokalnim okupljanjima.",
-      "Dio ljudi iz Slovenije sudjeluje i u DvadesetJedan razgovorima, pa ovaj unos služi kao regionalna poveznica, a ne kao službeni DvadesetJedan projekt.",
+      "Dio ljudi iz Slovenije sudjeluje i u DvadesetJedan zajednici.",
     ],
     status: "active",
     relationship: "regional-partner",

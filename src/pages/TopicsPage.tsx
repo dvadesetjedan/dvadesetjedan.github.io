@@ -56,7 +56,7 @@ export function TopicsPage() {
         <PageHero
           eyebrow="Teme"
           title="Teme"
-          intro="Bitcoin nije samo tehnologija ni samo cijena. DvadesetJedan obrađuje teme koje pomažu razumjeti novac, štednju, sigurnost, osobnu odgovornost, zajednicu i dugoročno razmišljanje."
+          intro="Teme o kojima razgovaramo i pišemo: novac, štednja, čuvanje bitcoina, zajednica i praksa."
         />
 
         <section className="mt-10 grid gap-5 md:grid-cols-2">
@@ -96,8 +96,8 @@ export function TopicsPage() {
             Predloži sljedeću temu
           </h2>
           <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
-            Dobar signal nastaje kroz pitanja zajednice. Ako imaš temu koja
-            pomaže ljudima razumjeti Bitcoin, pošalji je u otvoreni prostor.
+            Imaš pitanje ili temu za podcast ili članak? Predloži je u
+            Telegramu.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton
@@ -112,13 +112,13 @@ export function TopicsPage() {
               icon={<Send className="size-4" />}
               external
             >
-              Predloži temu za livestream
+              Predloži temu
             </ActionButton>
             <ActionButton
               href={LIVESTREAM_URL}
               icon={<PlayCircle className="size-4" />}
             >
-              Otvori livestream
+              DvadesetJedan Podcast
             </ActionButton>
           </div>
         </section>

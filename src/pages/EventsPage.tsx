@@ -30,7 +30,8 @@ import {
   MEETUPS_TELEGRAM_URL,
   START_MEETUP_URL,
 } from "@/data/site"
-import { eventHref, formatEventDate } from "@/lib/content"
+import { cityHref, eventHref, formatEventDate } from "@/lib/content"
+import { withBasePath } from "@/lib/routes"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 const ROAD_EVENT_SLUGS = new Set([
@@ -66,8 +67,22 @@ function isPhotoMilestone(event: EventEntry) {
   return Boolean(event.videoUrl || (gallery && gallery.photos.length >= 3))
 }
 
+function hrCount(count: number, one: string, few: string, many: string) {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11) return `${count} ${one}`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} ${few}`
+  }
+  return `${count} ${many}`
+}
+
 function eventCountLabel(count: number) {
-  return count === 1 ? "1 susret" : `${count} susreta`
+  return hrCount(count, "susret", "susreta", "susreta")
+}
+
+function roadCountLabel(count: number) {
+  return hrCount(count, "događaj", "događaja", "događaja")
 }
 
 function cityAnchorId(city: string) {
@@ -80,10 +95,10 @@ function CompactArchiveRow({ event }: { event: EventEntry }) {
 
   return (
     <a
-      className="group flex items-center gap-4 rounded-[1.15rem] bg-card/85 p-3 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+      className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-[1.15rem] bg-card/85 p-3 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none sm:gap-4"
       href={eventHref(event.slug)}
     >
-      <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-[0.8rem] bg-muted/50 sm:h-18 sm:w-28">
+      <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[0.8rem] bg-muted/50 sm:h-18 sm:w-28">
         <SafeImage
           alt={`${event.title} — ${event.city}`}
           className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none ${event.coverObjectPosition ?? "object-center"}`}
@@ -98,9 +113,9 @@ function CompactArchiveRow({ event }: { event: EventEntry }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
           <span className="tabular-nums">{formatEventDate(event)}</span>
-          <span>
+          <span className="truncate">
             {event.city}, {event.country}
           </span>
           {photoCount > 1 ? (
@@ -115,7 +130,7 @@ function CompactArchiveRow({ event }: { event: EventEntry }) {
         </p>
       </div>
 
-      <ArrowRight className="mr-1.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong motion-reduce:transition-none" />
+      <ArrowRight className="mr-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong motion-reduce:transition-none" />
     </a>
   )
 }
@@ -128,7 +143,7 @@ export function EventsPage({
   events: EventEntry[]
 }) {
   usePageMeta(
-    "Susreti i događaji | DvadesetJedan",
+    "Susreti | DvadesetJedan",
     "Nadolazeći Bitcoin susreti, arhiva lokalnih druženja i regionalne konferencije.",
   )
 
@@ -185,12 +200,20 @@ export function EventsPage({
     .filter((city) => events.some((event) => event.citySlug === city.slug))
     .sort((left, right) => left.name.localeCompare(right.name, "hr"))
 
+  const emergingCities = cities
+    .filter((city) => !events.some((event) => event.citySlug === city.slug))
+    .sort((left, right) => left.name.localeCompare(right.name, "hr"))
+
   const featuredUpcoming =
     upcomingEvents.length === 1 ? upcomingEvents[0] : undefined
 
   const activeCity = activeCitySlug
     ? cities.find((c) => c.slug === activeCitySlug)
     : undefined
+
+  const startMeetupHref = activeCity
+    ? `${START_MEETUP_URL}?grad=${encodeURIComponent(activeCity.name)}`
+    : START_MEETUP_URL
 
   return (
     <Layout>
@@ -199,11 +222,7 @@ export function EventsPage({
           actions={
             <>
               <ActionButton
-                href={
-                  activeCity
-                    ? `${START_MEETUP_URL}?grad=${encodeURIComponent(activeCity.name)}`
-                    : START_MEETUP_URL
-                }
+                href={startMeetupHref}
                 icon={<Coffee className="size-4" />}
                 primary
               >
@@ -212,58 +231,77 @@ export function EventsPage({
               <a
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
                 download="dvadesetjedan-svi-dogadaji.ics"
-                href="/calendars/dvadesetjedan-svi-dogadaji.ics"
+                href={withBasePath("/calendars/dvadesetjedan-svi-dogadaji.ics")}
                 type="text/calendar"
               >
                 <CalendarDays className="size-4" />
-                Kalendar (.ics)
+                Svi susreti (.ics)
               </a>
             </>
           }
           compact
           intro="Otvorena Bitcoin-only druženja u regiji i zajednička putovanja na konferencije."
-          title="Zajednica i susreti"
+          title="Susreti"
         />
 
-        {/* City filter bar */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              className={`inline-flex min-h-9 cursor-pointer items-center rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
-                activeCitySlug === null
-                  ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
-                  : "bg-card text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
-              }`}
-              onClick={() => setActiveCitySlug(null)}
-              type="button"
-            >
-              Svi gradovi
-            </button>
-            {cityGroups.map((city) => (
+        {/* City filter bar + emerging cities quick links */}
+        <div className="mt-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 className={`inline-flex min-h-9 cursor-pointer items-center rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
-                  activeCitySlug === city.slug
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
+                  activeCitySlug === null
+                    ? "bg-[var(--cta-bg)] font-semibold text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
                     : "bg-card text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
                 }`}
-                key={city.slug}
-                onClick={() => setActiveCitySlug(city.slug)}
+                onClick={() => setActiveCitySlug(null)}
                 type="button"
               >
-                {city.name}
+                Svi gradovi
               </button>
-            ))}
+              {cityGroups.map((city) => (
+                <button
+                  className={`inline-flex min-h-9 cursor-pointer items-center rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                    activeCitySlug === city.slug
+                      ? "bg-[var(--cta-bg)] font-semibold text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
+                      : "bg-card text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
+                  }`}
+                  key={city.slug}
+                  onClick={() => setActiveCitySlug(city.slug)}
+                  type="button"
+                >
+                  {city.name}
+                </button>
+              ))}
+            </div>
+
+            <a
+              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-strong"
+              href={eventMeta.primarySourceUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Najave: {eventMeta.primarySourceName}
+              <ArrowUpRight className="size-3.5" />
+            </a>
           </div>
 
-          <a
-            className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-strong"
-            href={eventMeta.primarySourceUrl}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Najave: {eventMeta.primarySourceName}
-            <ArrowUpRight className="size-3.5" />
-          </a>
+          {emergingCities.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted-foreground">
+              <span className="font-medium text-foreground/80">
+                Čeka prvu kavu:
+              </span>
+              {emergingCities.map((city) => (
+                <a
+                  className="inline-flex min-h-7 items-center rounded-full border border-border/70 bg-card/70 px-2.5 py-0.5 transition-colors hover:border-primary/45 hover:text-foreground"
+                  href={cityHref(city.slug)}
+                  key={city.slug}
+                >
+                  {city.name}
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         {/* 1. Upcoming events — immediately above the fold */}
@@ -284,15 +322,11 @@ export function EventsPage({
               </p>
               <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
                 Dvoje ljudi na kavi već je meetup. Javi se u Telegram temi za
-                susrete i pitaj ima li nekoga u blizini.
+                susrete ili pripremi najavu u minuti.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <ActionButton
-                  href={
-                    activeCity
-                      ? `${START_MEETUP_URL}?grad=${encodeURIComponent(activeCity.name)}`
-                      : START_MEETUP_URL
-                  }
+                  href={startMeetupHref}
                   icon={<Coffee className="size-4" />}
                   primary
                 >
@@ -318,10 +352,10 @@ export function EventsPage({
               }
             >
               <a
-                className="group grid overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none md:grid-cols-[1.08fr_1fr]"
+                className="group grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none md:grid-cols-[1.08fr_1fr]"
                 href={eventHref(featuredUpcoming.slug)}
               >
-                <div className="relative min-h-[15rem] overflow-hidden bg-muted/50 md:min-h-[19rem]">
+                <div className="relative min-h-[14rem] overflow-hidden bg-muted/50 md:min-h-[19rem]">
                   <SafeImage
                     alt={`${featuredUpcoming.title} — ${featuredUpcoming.venue}`}
                     className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none ${featuredUpcoming.coverObjectPosition ?? "object-center"}`}
@@ -334,10 +368,10 @@ export function EventsPage({
                     width={1440}
                   />
                 </div>
-                <div className="flex flex-col justify-between p-6 sm:p-8">
+                <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8">
                   <div>
                     <span className="inline-flex rounded-full bg-primary/14 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-strong">
-                      Svake treće srijede · Slobodno dođi sam
+                      Svake treće srijede
                     </span>
                     <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5 tabular-nums">
@@ -353,8 +387,8 @@ export function EventsPage({
                       {featuredUpcoming.title}
                     </h3>
                     <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
-                      Početnici dobrodošli, bez prijave i kotizacije. Srpski i
-                      engleski · broj stola provjeri u Telegramu prije dolaska.
+                      Otvoreno Bitcoin-only druženje na srpskom i engleskom.
+                      Broj stola objavljujemo u Telegramu.
                     </p>
                   </div>
 
@@ -371,10 +405,10 @@ export function EventsPage({
               </a>
             </div>
           ) : (
-            <div className="mt-4 grid gap-5 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
               {upcomingEvents.map((event) => (
                 <div
-                  className="scroll-mt-24"
+                  className="min-w-0 scroll-mt-24"
                   id={
                     cityAnchorOwners.get(event.city) === event.slug
                       ? cityAnchorId(event.city)
@@ -393,16 +427,16 @@ export function EventsPage({
           <section className="mt-10">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
-                Otkazani događaji
+                Otkazani susreti
               </h2>
               <p className="text-xs text-muted-foreground tabular-nums">
                 {eventCountLabel(cancelledEvents.length)}
               </p>
             </div>
-            <div className="mt-4 grid gap-5 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
               {cancelledEvents.map((event) => (
                 <div
-                  className="scroll-mt-24"
+                  className="min-w-0 scroll-mt-24"
                   id={
                     cityAnchorOwners.get(event.city) === event.slug
                       ? cityAnchorId(event.city)
@@ -443,7 +477,7 @@ export function EventsPage({
 
                 return (
                   <div
-                    className="relative border-l border-border/70 pl-5 sm:pl-7"
+                    className="relative min-w-0 border-l border-border/70 pl-4 sm:pl-7"
                     key={year}
                   >
                     <div className="flex items-center gap-3">
@@ -457,10 +491,10 @@ export function EventsPage({
                     </div>
 
                     {milestones.length > 0 ? (
-                      <div className="mt-4 grid gap-5 md:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
                         {milestones.map((event) => (
                           <div
-                            className="scroll-mt-24"
+                            className="min-w-0 scroll-mt-24"
                             id={
                               cityAnchorOwners.get(event.city) === event.slug
                                 ? cityAnchorId(event.city)
@@ -475,10 +509,10 @@ export function EventsPage({
                     ) : null}
 
                     {compactEntries.length > 0 ? (
-                      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
                         {compactEntries.map((event) => (
                           <div
-                            className="scroll-mt-24"
+                            className="min-w-0 scroll-mt-24"
                             id={
                               cityAnchorOwners.get(event.city) === event.slug
                                 ? cityAnchorId(event.city)
@@ -516,14 +550,14 @@ export function EventsPage({
                 </p>
               </div>
               <p className="text-xs text-muted-foreground tabular-nums">
-                {roadPastEvents.length} događaja
+                {roadCountLabel(roadPastEvents.length)}
               </p>
             </div>
 
-            <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 lg:grid-cols-3">
               {roadPastEvents.map((event) => (
                 <div
-                  className="scroll-mt-24"
+                  className="min-w-0 scroll-mt-24"
                   id={
                     cityAnchorOwners.get(event.city) === event.slug
                       ? cityAnchorId(event.city)
@@ -540,11 +574,11 @@ export function EventsPage({
 
         {localPastEvents.length === 0 && roadPastEvents.length === 0 ? (
           <div className="mt-8 rounded-[1.35rem] bg-card px-6 py-8 text-sm text-muted-foreground shadow-[var(--shadow-border)]">
-            Nema arhiviranih događaja za ovaj odabir.
+            Nema arhiviranih susreta za ovaj odabir.
           </div>
         ) : null}
 
-        {/* 4. Regional Map — below events, compact, synced with filters */}
+        {/* 4. Regional Map — synced with filters */}
         <section className="mt-14">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
@@ -552,7 +586,7 @@ export function EventsPage({
             </h2>
             <a
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong hover:text-foreground"
-              href={CITIES_URL}
+              href={withBasePath(CITIES_URL)}
             >
               Svi gradovi ({cities.length})
               <ArrowUpRight className="size-3.5" />
@@ -580,7 +614,7 @@ export function EventsPage({
           </div>
           <div className="flex shrink-0 flex-wrap gap-2.5">
             <ActionButton
-              href={START_MEETUP_URL}
+              href={startMeetupHref}
               icon={<Coffee className="size-4" />}
               primary
             >

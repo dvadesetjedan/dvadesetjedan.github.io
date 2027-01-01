@@ -46,13 +46,8 @@ function isRegionalFocusCountry(code: string) {
 }
 
 function eventCountLabel(allCount: number, upcomingCount: number) {
-  if (allCount === 0) return "Nema dokumentiranih događaja"
-  const base =
-    allCount === 1
-      ? "1 dokumentiran događaj"
-      : allCount >= 2 && allCount <= 4
-        ? `${allCount} dokumentirana događaja`
-        : `${allCount} dokumentiranih događaja`
+  if (allCount === 0) return "Čeka prvu kavu"
+  const base = allCount === 1 ? "1 susret" : `${allCount} susreta`
 
   if (upcomingCount > 0 && allCount > upcomingCount) {
     return `${base} (${upcomingCount} nadolazeći)`
@@ -238,7 +233,7 @@ export function CommunityMap({
                     cityMetrics?.allCount ?? 0,
                     cityMetrics?.upcomingCount ?? 0,
                   )
-                : "još nema dokumentiran događaj"
+                : "čeka prvu kavu"
             const isDenseKvarner =
               city.slug === "rijeka" ||
               city.slug === "kraljevica" ||
@@ -340,7 +335,7 @@ export function CommunityMap({
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[#fff6e8] ring-2 ring-[#f7931a]" />
-            Dokumentirana povijest
+            Prošli susreti
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[#f7931a]/60" />
@@ -374,7 +369,7 @@ export function CommunityMap({
                 </a>
               ) : (
                 <p className="mt-3 text-sm text-white/55">
-                  Trenutno nema javno najavljenog sljedećeg događaja.
+                  Nema najavljenog termina — pokreni kavu.
                 </p>
               )}
             </div>

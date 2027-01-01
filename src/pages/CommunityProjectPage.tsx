@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react"
-import { ArrowUpRight, Check, CheckCircle2, Copy, HeartHandshake } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ArrowUpRight, Check, CheckCircle2, Copy } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
@@ -17,9 +17,6 @@ import { truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 
-const donationDisclaimer =
-  "Donacije idu izravno autoru ili projektu. DvadesetJedan ne posreduje i ne jamči za korištenje sredstava."
-
 const helpBySlug: Record<string, string[]> = {
   bitchamler: [
     "pogledaj i podijeli njihove videe",
@@ -31,36 +28,23 @@ const helpBySlug: Record<string, string[]> = {
     "pogledaj edukativne videe",
     "podijeli kanal s ljudima kojima bi mogao pomoći",
     "predloži temu za budući video",
-    "Marin može poslati dodatne linkove ili opis za objavu",
   ],
   "lux-bitcoin-clanci-i-prijevodi": [
     "otvori Luxov Substack",
     "podijeli korisne tekstove s ljudima kojima bi mogli pomoći",
-    "Lux može poslati dodatne linkove, opis ili istaknute tekstove za objavu",
   ],
   "villa-btc": [
     "otvori službenu Villa BTC stranicu",
     "pogledaj DvadesetJedan event page",
     "podijeli događaj s bitcoinerima kojima bi mogao biti koristan",
   ],
-  "bitcoin-drustvo-slovenije": [
-    "otvori službenu stranicu",
-    "koristi unos kao regionalnu poveznicu, ne kao službenu preporuku",
-  ],
+  "bitcoin-drustvo-slovenije": ["otvori službenu stranicu"],
   "bitcoin-filozofija-2022": [
     "pogledaj playlistu ako te zanima filozofski sloj Bitcoina",
     "koristi epizode kao ulaz u teme poput slobode, odgovornosti, privatnosti, energije i duga",
     "podijeli serijal s ljudima kojima više odgovaraju dugi razgovori nego kratki uvodi",
     "predloži u zajednici koje bi teme vrijedilo ponovno otvoriti u novim livestreamovima",
   ],
-}
-
-function relationshipNote(project: CommunityProject) {
-  if (project.slug === "bitcoin-filozofija-2022") {
-    return "Ovo je arhivski doprinos člana zajednice kroz DvadesetJedan kanal."
-  }
-
-  return "Ovo nije službeni projekt DvadesetJedan zajednice."
 }
 
 function isNavigableHref(href: string) {
@@ -131,11 +115,9 @@ function NostrLinkCard({
 function LinkList({
   title,
   links,
-  note,
 }: {
   title: string
   links: CommunityProject["links"]
-  note?: ReactNode
 }) {
   if (!links.length) return null
 
@@ -180,7 +162,6 @@ function LinkList({
           )
         })}
       </div>
-      {note ? <div className="mt-5 border-t border-border/60 pt-4">{note}</div> : null}
     </section>
   )
 }
@@ -212,7 +193,6 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
   const helpItems = helpBySlug[project.slug] ?? [
     "otvori javne linkove projekta",
     "podijeli projekt s ljudima kojima bi mogao biti koristan",
-    "pošalji dodatne javne informacije za objavu",
   ]
 
   return (
@@ -249,21 +229,6 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-
-          {!project.description.some((paragraph) =>
-            paragraph.includes("Ovo nije službeni projekt DvadesetJedan zajednice"),
-          ) ? (
-            <p className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)] sm:px-6">
-              {relationshipNote(project)}
-            </p>
-          ) : null}
-
-          {project.needsDetails ? (
-            <p className="mt-4 rounded-[1.25rem] bg-background/80 px-5 py-4 text-sm leading-7 text-muted-foreground shadow-[var(--shadow-border)] sm:px-6">
-              Ovaj unos je početna verzija. Projekt može poslati dodatni opis,
-              linkove ili materijale za objavu.
-            </p>
-          ) : null}
         </article>
 
         <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
@@ -300,21 +265,7 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
 
         <div className="mt-8 grid items-start gap-5 lg:grid-cols-2">
           <LinkList links={regularLinks} title="Linkovi projekta" />
-          <LinkList
-            links={donationLinks}
-            note={
-              <div className="flex gap-3 text-xs leading-6 text-muted-foreground">
-                <HeartHandshake className="mt-0.5 size-4 shrink-0 text-primary-strong" />
-                <div className="space-y-1.5">
-                  {project.donationNote ? (
-                    <p className="text-foreground">{project.donationNote}</p>
-                  ) : null}
-                  <p>{donationDisclaimer}</p>
-                </div>
-              </div>
-            }
-            title="Podrži projekt"
-          />
+          <LinkList links={donationLinks} title="Podrži projekt" />
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">

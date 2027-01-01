@@ -2,19 +2,25 @@ import { ArrowUpRight, Clock } from "lucide-react"
 
 import type { ArticleMeta } from "@/data/articlesIndex"
 import { articleHref, getArticleCuration } from "@/lib/content"
+import { withBasePath } from "@/lib/routes"
+
+function languageCode(variant?: ArticleMeta["languageVariant"]) {
+  if (variant === "hr") return "HR"
+  if (variant === "sr-latn") return "SR"
+  return undefined
+}
 
 export function ArticleCard({
   article,
   featured = false,
-  orderNumber,
 }: {
   article: ArticleMeta
   featured?: boolean
-  orderNumber?: number
 }) {
   const curation = getArticleCuration(article.slug)
   const hasEditorialCover =
     Boolean(article.image) && !article.image.endsWith("/social-preview.svg")
+  const langTag = languageCode(article.languageVariant)
 
   const bylineParts = [
     article.author,
@@ -27,23 +33,19 @@ export function ArticleCard({
       href={articleHref(article.slug)}
     >
       {hasEditorialCover ? (
-        <div
-          className={`relative w-full overflow-hidden bg-[#0d0f12] ${
-            featured ? "aspect-[16/9]" : "aspect-[16/9]"
-          }`}
-        >
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0d0f12]">
           <img
             alt={article.title}
             className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
             decoding="async"
             height={720}
             loading="lazy"
-            src={article.image}
+            src={withBasePath(article.image)}
             width={1280}
           />
-          {orderNumber ? (
-            <span className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 text-[0.7rem] font-semibold text-white backdrop-blur tabular-nums">
-              #{orderNumber}
+          {langTag ? (
+            <span className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/15 bg-black/75 px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.08em] text-white/90 backdrop-blur">
+              {langTag}
             </span>
           ) : null}
           {article.readingTimeMinutes ? (

@@ -20,7 +20,6 @@ import {
   getEventGallery,
   type EventGallery,
 } from "@/data/eventGalleries"
-import { eventMeta } from "@/data/eventMeta"
 import {
   getEventStatus,
   isArchiveEvent,
@@ -35,6 +34,7 @@ import {
 } from "@/lib/content"
 import { makeIcsUrl } from "@/lib/event-calendar"
 import { getYoutubeId, getYoutubeThumbnail } from "@/lib/images"
+import { withBasePath } from "@/lib/routes"
 import { truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 
@@ -115,24 +115,26 @@ export function EventPage({ event }: { event: EventEntry }) {
     .filter(Boolean)
     .join(", ")
   const isMeetupListing = isScheduledEvent(event) && Boolean(event.meetupUrl)
-  const registrationAction = isScheduledEvent(event)
-    ? isMeetupListing
-      ? {
-          href: MEETUPS_TELEGRAM_URL,
-          icon: <Send className="size-4" />,
-          label: "Informacije u Telegramu",
-        }
-      : {
-          href: event.registrationUrl,
-          icon: <ArrowUpRight className="size-4" />,
-          label: "Otvori prijavu",
-        }
-    : null
+  const isUpcoming = status === "upcoming"
+  const registrationAction =
+    isScheduledEvent(event) && isUpcoming
+      ? isMeetupListing
+        ? {
+            href: MEETUPS_TELEGRAM_URL,
+            icon: <Send className="size-4" />,
+            label: "Informacije u Telegramu",
+          }
+        : {
+            href: event.registrationUrl,
+            icon: <ArrowUpRight className="size-4" />,
+            label: "Otvori prijavu",
+          }
+      : null
 
   return (
     <Layout>
-      <main className="mx-auto max-w-5xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <BackLink href={EVENTS_URL}>Svi događaji</BackLink>
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
+        <BackLink href={EVENTS_URL}>Svi susreti</BackLink>
 
         <article className="overflow-hidden rounded-[1.75rem] bg-card/85 shadow-[var(--shadow-border)]">
           <div className="relative bg-muted/50">
@@ -187,8 +189,8 @@ export function EventPage({ event }: { event: EventEntry }) {
             ) : (
               <SafeImage
                 alt={`${event.title} — ${location}`}
-                className={`h-[22rem] w-full object-cover sm:h-[28rem] ${event.coverObjectPosition ?? "object-center"}`}
-                fallbackClassName={`h-[22rem] w-full object-cover sm:h-[28rem] ${event.coverObjectPosition ?? "object-center"}`}
+                className={`h-52 w-full object-cover sm:h-[26rem] ${event.coverObjectPosition ?? "object-center"}`}
+                fallbackClassName={`h-52 w-full object-cover sm:h-[26rem] ${event.coverObjectPosition ?? "object-center"}`}
                 fetchPriority="high"
                 height={1000}
                 loading="eager"
@@ -213,11 +215,6 @@ export function EventPage({ event }: { event: EventEntry }) {
               {isCancelled ? (
                 <p className="mt-4 inline-flex rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white">
                   Događaj je otkazan
-                </p>
-              ) : null}
-              {isArchiveEvent(event) ? (
-                <p className="mt-4 inline-flex rounded-full border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary-strong">
-                  Dokumentirana arhiva
                 </p>
               ) : null}
 
@@ -285,12 +282,6 @@ export function EventPage({ event }: { event: EventEntry }) {
                   <p key={paragraph}>{renderDescriptionParagraph(paragraph)}</p>
                 ))}
               </div>
-
-              {!isArchiveEvent(event) ? (
-                <p className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)] sm:px-6">
-                  Slobodno dođi i ako tek upoznaješ Bitcoin. {eventMeta.freshnessNote}
-                </p>
-              ) : null}
             </div>
 
             <aside className="space-y-4 lg:sticky lg:top-40 lg:self-start">
@@ -328,7 +319,7 @@ export function EventPage({ event }: { event: EventEntry }) {
                   {/* Let Safari hand the HTTP calendar file to Calendar instead of forcing a download. */}
                   <a
                     className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-card py-3 pl-[1.125rem] pr-5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:pr-6"
-                    href={makeIcsUrl(event)}
+                    href={withBasePath(makeIcsUrl(event))}
                     type="text/calendar"
                   >
                     <CalendarDays className="size-4" />

@@ -41,18 +41,18 @@ const organizationReference = {
 const coreRoutes = [
   [
     "/",
-    "DvadesetJedan | Bitcoin signal i druženja uživo",
-    "Bitcoin signal, otvorena zajednica i druženja uživo za ljude koji govore našim jezicima.",
+    "DvadesetJedan | Bitcoin Zajednica",
+    "DvadesetJedan Podcast nedjeljom uživo, susreti u regiji i otvorena Bitcoin zajednica na našim jezicima.",
   ],
   [
     "/o-projektu/",
     "O projektu | DvadesetJedan",
-    "DvadesetJedan je regionalni Bitcoin-only signal na našem jeziku i dio otvorenog TwentyOne.World koncepta.",
+    "DvadesetJedan je regionalna Bitcoin-only zajednica na našim jezicima i dio otvorene TwentyOne.World mreže.",
   ],
   [
     "/pocni-ovdje/",
-    "Počni ovdje | DvadesetJedan",
-    "Početni put za ljude koji žele razumjeti Bitcoin bez žurbe, hypea i početničkih sigurnosnih grešaka.",
+    "Bitcoin za početnike | DvadesetJedan",
+    "21 kratki korak od nule: kako novac radi, zašto postoji Bitcoin i kako ga čuvati.",
   ],
   [
     "/teme/",
@@ -67,12 +67,12 @@ const coreRoutes = [
   [
     "/resursi/",
     "Resursi | DvadesetJedan",
-    "Polazna mjesta za učenje o Bitcoinu, provjeru mreže i kvalitetne izvore bez crypto buke.",
+    "Polazna mjesta za učenje o Bitcoinu i provjeru mreže.",
   ],
   [
     "/sigurnost/",
-    "Sigurnost | DvadesetJedan",
-    "Početnički Bitcoin sigurnosni vodič: seed phrase, privatni ključevi, exchange, phishing, Telegram i meetupi.",
+    "Čuvanje bitcoina | DvadesetJedan",
+    "Pet praktičnih koraka za sigurno čuvanje vlastitog bitcoina.",
   ],
   [
     "/bitcoin-core-tecaj/",
@@ -82,17 +82,17 @@ const coreRoutes = [
   [
     "/clanci/",
     "Članci | DvadesetJedan",
-    "Pisani Bitcoin signal DvadesetJedan zajednice: početni redoslijed čitanja, tematski putokazi i arhiva tekstova.",
+    "Odabrani eseji i prijevodi o Bitcoinu na našim jezicima, posloženi prema vremenu čitanja.",
   ],
   [
     "/livestream/",
-    "Livestream | DvadesetJedan",
-    "Bitcoin livestream DvadesetJedan zajednice: vijesti, komentari, razgovori, pitanja uživo i regionalna perspektiva.",
+    "DvadesetJedan Podcast | DvadesetJedan",
+    "Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo.",
   ],
   [
     "/dogadaji/",
-    "Događaji | DvadesetJedan",
-    "Nadolazeći Bitcoin događaji, arhiva druženja i način kako predložiti lokalni događaj kroz DvadesetJedan zajednicu.",
+    "Susreti | DvadesetJedan",
+    "Nadolazeći Bitcoin susreti, arhiva lokalnih druženja i regionalne konferencije.",
   ],
   [
     "/gradovi/",
@@ -107,7 +107,7 @@ const coreRoutes = [
   [
     "/zajednica/",
     "Zajednica | DvadesetJedan",
-    "Ulaz u DvadesetJedan zajednicu: Telegram, YouTube, događaji, načela razgovora i Bitcoin-only pravila.",
+    "Ulaz u DvadesetJedan zajednicu: Telegram grupa i kanal za najave, YouTube, X, RSS i kalendar događaja.",
   ],
   [
     "/iz-zajednice/",

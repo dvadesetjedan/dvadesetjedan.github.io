@@ -7,7 +7,6 @@ import {
   Send,
 } from "lucide-react"
 
-import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import {
@@ -24,6 +23,30 @@ function formatCroatianDate(isoDate: string) {
   return `${d}. ${m}. ${y}.`
 }
 
+function escapeIcsText(value: string) {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+}
+
+function slugifyToken(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+}
+
+function toUtcIcsStamp(date: Date) {
+  return date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z")
+}
+
 function buildClientIcs({
   city,
   dateIso,
@@ -35,32 +58,47 @@ function buildClientIcs({
   time: string
   venue: string
 }) {
-  const cleanDate = dateIso.replace(/-/g, "")
+  const [year, month, day] = dateIso.split("-").map(Number)
   const [hh = "19", mm = "00"] = time.split(":")
-  const startHour = Number(hh)
-  const endHour = (startHour + 2) % 24
-  const dtStart = `${cleanDate}T${String(startHour).padStart(2, "0")}${mm}00`
-  const dtEnd = `${cleanDate}T${String(endHour).padStart(2, "0")}${mm}00`
-  const nowStamp =
-    new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z"
-  const title = `Bitcoin meetup — ${city}`
-  const loc = venue ? `${venue}, ${city}` : city
+  const startDate = new Date(year, month - 1, day, Number(hh), Number(mm), 0)
+  const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000)
+  const nowStamp = toUtcIcsStamp(new Date())
+  const summary = escapeIcsText(`Bitcoin meetup — ${city}`)
+  const location = escapeIcsText(venue ? `${venue}, ${city}` : city)
+  const description = escapeIcsText(
+    "Bitcoin-only susret zajednice DvadesetJedan.",
+  )
+  const uidParts = [
+    slugifyToken(city) || "meetup",
+    dateIso.replace(/-/g, ""),
+    `${hh}${mm}`,
+    slugifyToken(venue) || "lokacija",
+  ].join("-")
 
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//DvadesetJedan//Meetup//HR",
+    "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
-    `UID:dvadesetjedan-${cleanDate}-${city.toLowerCase().replace(/[^a-z0-9]/g, "")}@dvadesetjedan.com`,
+    `UID:dvadesetjedan-${uidParts}@dvadesetjedan.com`,
     `DTSTAMP:${nowStamp}`,
-    `DTSTART:${dtStart}`,
-    `DTEND:${dtEnd}`,
-    `SUMMARY:${title}`,
-    `LOCATION:${loc}`,
-    "DESCRIPTION:Bitcoin-only susret zajednice DvadesetJedan. Svatko plaća svoje piće, početnici dobrodošli.",
+    `DTSTART:${toUtcIcsStamp(startDate)}`,
+    `DTEND:${toUtcIcsStamp(endDate)}`,
+    `SUMMARY:${summary}`,
+    `LOCATION:${location}`,
+    `DESCRIPTION:${description}`,
     "END:VEVENT",
     "END:VCALENDAR",
-  ].join("\r\n")
+  ].join("\r\n") + "\r\n"
+}
+
+function getTodayLocalIso() {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, "0")
+  const d = String(now.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
 }
 
 const subscribeEmpty = () => () => {}
@@ -76,6 +114,12 @@ export function StartMeetupPage() {
     () => new URLSearchParams(window.location.search).get("grad")?.trim() ?? "",
     () => "",
   )
+  const todayIso = useSyncExternalStore(
+    subscribeEmpty,
+    getTodayLocalIso,
+    () => "",
+  )
+
   const [cityInput, setCityInput] = useState<string | null>(null)
   const cityName = cityInput ?? urlCityParam
   const setCityName = (value: string) => setCityInput(value)
@@ -86,7 +130,7 @@ export function StartMeetupPage() {
 
   useEffect(() => {
     if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2000)
+    const timer = window.setTimeout(() => setCopied(false), 2400)
     return () => window.clearTimeout(timer)
   }, [copied])
 
@@ -97,7 +141,15 @@ export function StartMeetupPage() {
   const displayTime = time.trim() || "19:00"
   const displayVenue = trimmedVenue || "[lokacija]"
 
-  const announcementText = `Bitcoin-only meetup — ${displayCity}, ${displayDate} u ${displayTime}, ${displayVenue}. Svi su dobrodošli, svatko plaća svoje piće. Javi se ako dolaziš.`
+  const isPastDate = Boolean(todayIso && dateIso && dateIso < todayIso)
+  const missingFields: string[] = []
+  if (!trimmedCity) missingFields.push("grad")
+  if (!trimmedVenue) missingFields.push("lokaciju")
+  if (!dateIso) missingFields.push("datum")
+  const isFormComplete =
+    Boolean(trimmedCity && trimmedVenue && dateIso) && !isPastDate
+
+  const announcementText = `Bitcoin-only meetup — ${displayCity}, ${displayDate} u ${displayTime}, ${displayVenue}. Svi su dobrodošli — javi se ako dolaziš.`
 
   const githubPrefillUrl = (() => {
     const params = new URLSearchParams()
@@ -122,9 +174,8 @@ export function StartMeetupPage() {
     return qs ? `${CITY_MEETUP_ISSUE_URL}&${qs}` : CITY_MEETUP_ISSUE_URL
   })()
 
-  const canDownloadIcs = Boolean(trimmedCity && dateIso)
-
   const copyAnnouncement = async () => {
+    if (!isFormComplete) return
     try {
       await navigator.clipboard.writeText(announcementText)
       setCopied(true)
@@ -133,8 +184,19 @@ export function StartMeetupPage() {
     }
   }
 
+  const copyAndOpenTelegram = async () => {
+    if (!isFormComplete) return
+    try {
+      await navigator.clipboard.writeText(announcementText)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+    window.open(MEETUPS_TELEGRAM_URL, "_blank", "noopener,noreferrer")
+  }
+
   const downloadIcs = () => {
-    if (!canDownloadIcs) return
+    if (!isFormComplete) return
     const content = buildClientIcs({
       city: trimmedCity,
       dateIso,
@@ -145,7 +207,7 @@ export function StartMeetupPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `bitcoin-meetup-${trimmedCity.toLowerCase().replace(/\s+/g, "-")}-${dateIso}.ics`
+    a.download = `bitcoin-meetup-${slugifyToken(trimmedCity) || "susret"}-${dateIso}.ics`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -153,7 +215,7 @@ export function StartMeetupPage() {
   return (
     <Layout>
       <main className="mx-auto max-w-3xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
-        <BackLink href={EVENTS_URL}>Zajednica i susreti</BackLink>
+        <BackLink href={EVENTS_URL}>Svi susreti</BackLink>
 
         <section
           className="rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-9 sm:py-10"
@@ -165,9 +227,9 @@ export function StartMeetupPage() {
               : "Pokreni meetup u svom gradu"}
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
-            Dvoje ljudi na kavi već je meetup. Upiši grad, mjesto i termin —
-            dobit ćeš poruku za Telegram, kalendar (.ics) i predložak za objavu
-            na stranici.
+            Dvoje ljudi na kavi već je meetup. Upiši grad, mjesto i budući
+            termin — dobit ćeš spremnu poruku za Telegram, kalendar (.ics) i
+            prijedlog za objavu na stranici.
           </p>
 
           <div className="mt-7 grid gap-4 sm:grid-cols-2">
@@ -183,6 +245,7 @@ export function StartMeetupPage() {
                 id="meetup-city-input"
                 onChange={(event) => setCityName(event.target.value)}
                 placeholder="npr. Zagreb, Rijeka, Novi Sad"
+                required
                 type="text"
                 value={cityName}
               />
@@ -200,6 +263,7 @@ export function StartMeetupPage() {
                 id="meetup-venue-input"
                 onChange={(event) => setVenue(event.target.value)}
                 placeholder="npr. Caffe Bar XYZ"
+                required
                 type="text"
                 value={venue}
               />
@@ -213,9 +277,11 @@ export function StartMeetupPage() {
                 Datum
               </label>
               <input
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 id="meetup-date-input"
+                min={todayIso || undefined}
                 onChange={(event) => setDateIso(event.target.value)}
+                required
                 type="date"
                 value={dateIso}
               />
@@ -229,7 +295,7 @@ export function StartMeetupPage() {
                 Vrijeme
               </label>
               <input
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 id="meetup-time-input"
                 onChange={(event) => setTime(event.target.value)}
                 type="time"
@@ -242,37 +308,51 @@ export function StartMeetupPage() {
             {announcementText}
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2.5">
+          {isPastDate ? (
+            <p className="mt-3 text-xs font-medium text-destructive">
+              Odaberi današnji ili budući datum.
+            </p>
+          ) : !isFormComplete ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Za kopiranje najave i .ics datoteku upiši{" "}
+              {missingFields.join(", ")}.
+            </p>
+          ) : (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Poruka se kopira u međuspremnik — samo je zalijepi u Telegram temu
+              za susrete.
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <button
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)] active:scale-[0.96] motion-reduce:transition-none"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-bg-hover)] hover:shadow-[var(--cta-shadow-hover)] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 motion-reduce:transition-none"
+              disabled={!isFormComplete}
+              onClick={() => void copyAndOpenTelegram()}
+              type="button"
+            >
+              <Send className="size-4" />
+              <span>Kopiraj i otvori Telegram</span>
+            </button>
+
+            <button
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-background px-4 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={!isFormComplete}
               onClick={() => void copyAnnouncement()}
               type="button"
             >
               {copied ? (
-                <Check className="size-4" />
+                <Check className="size-4 text-primary-strong" />
               ) : (
                 <Copy className="size-4" />
               )}
               <span>{copied ? "Kopirano" : "Kopiraj najavu"}</span>
             </button>
 
-            <ActionButton
-              external
-              href={MEETUPS_TELEGRAM_URL}
-              icon={<Send className="size-4" />}
-            >
-              Objavi u Telegramu
-            </ActionButton>
-
             <button
               className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-background px-4 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)] disabled:cursor-not-allowed disabled:opacity-45"
-              disabled={!canDownloadIcs}
+              disabled={!isFormComplete}
               onClick={downloadIcs}
-              title={
-                canDownloadIcs
-                  ? "Preuzmi .ics pozivnicu za kalendar"
-                  : "Upiši grad i datum za .ics datoteku"
-              }
               type="button"
             >
               <CalendarDays className="size-4" />
@@ -280,11 +360,7 @@ export function StartMeetupPage() {
             </button>
           </div>
 
-          <div className="mt-7 flex flex-col gap-3 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-5 text-muted-foreground">
-              Bitcoin-only · svatko plaća svoje piće · bez fotkanja bez
-              pristanka.
-            </p>
+          <div className="mt-7 flex justify-end border-t border-border/70 pt-5">
             <a
               className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary-strong hover:text-foreground"
               href={githubPrefillUrl}

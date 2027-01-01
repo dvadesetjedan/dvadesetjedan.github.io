@@ -13,6 +13,7 @@ import {
   MEETUPS_TELEGRAM_URL,
   START_MEETUP_URL,
 } from "@/data/site"
+import { withBasePath } from "@/lib/routes"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 export function CityPage({
@@ -33,21 +34,78 @@ export function CityPage({
     .filter((event) => getEventStatus(event, now) === "past")
     .sort((left, right) => eventSortTime(right) - eventSortTime(left))
 
+  const hasAnyEvents = upcomingEvents.length > 0 || pastEvents.length > 0
+  const startMeetupHref = `${START_MEETUP_URL}?grad=${encodeURIComponent(city.name)}`
   const githubPrefillUrl = `${CITY_MEETUP_ISSUE_URL}&title=${encodeURIComponent(`[${city.name}]: Bitcoin kava`)}&city=${encodeURIComponent(city.name)}`
   const isSloveniaCity = city.slug === "ljubljana" || city.slug === "maribor"
 
+  const inviteCard = (
+    <aside className="space-y-4 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] lg:self-start">
+      <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+        {city.status === "emerging"
+          ? `Pokreni prvu Bitcoin kavu — ${city.name}`
+          : "Dogovori kavu ili susret"}
+      </h2>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Dvoje ljudi na kavi već je meetup. Složi najavu u minuti ili se javi u
+        Telegram temi za susrete i pitaj tko je u blizini.
+      </p>
+
+      <div className="flex flex-wrap gap-2.5 pt-1">
+        <ActionButton
+          href={startMeetupHref}
+          icon={<Coffee className="size-4" />}
+          primary
+        >
+          Pokreni meetup
+        </ActionButton>
+        <ActionButton
+          external
+          href={MEETUPS_TELEGRAM_URL}
+          icon={<Send className="size-4" />}
+        >
+          Telegram za susrete
+        </ActionButton>
+        {city.meetupUrl ? (
+          <ActionButton
+            external
+            href={city.meetupUrl}
+            icon={<ArrowUpRight className="size-4" />}
+          >
+            Meetup
+          </ActionButton>
+        ) : null}
+      </div>
+
+      <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
+        Imaš stalni termin?{" "}
+        <a
+          className="font-medium text-foreground underline decoration-border underline-offset-4 hover:text-primary-strong"
+          href={githubPrefillUrl}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Dodaj ga preko GitHuba
+        </a>
+        .
+      </p>
+    </aside>
+  )
+
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
+      <main className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
         <BackLink href={CITIES_URL}>Svi gradovi</BackLink>
         <section className="overflow-hidden rounded-[1.75rem] bg-card/85 shadow-[var(--shadow-border)]">
-          <div className="grid lg:min-h-[28rem] lg:grid-cols-2 lg:items-stretch">
+          <div className="grid lg:min-h-[24rem] lg:grid-cols-2 lg:items-stretch">
             <div className="min-w-0 px-6 py-8 sm:px-10 sm:py-11 lg:self-center">
               <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
                 <span className="size-1.5 rounded-full bg-primary" />
-                <span>Gradovi</span>
+                <span>
+                  {city.status === "emerging" ? "Čeka prvu kavu" : "Gradovi"}
+                </span>
               </p>
-              <h1 className="safe-heading mt-4 flex items-center gap-3 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="safe-heading mt-4 flex items-center gap-3 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl">
                 <MapPinned className="size-8 shrink-0 text-primary-strong" />
                 {city.name}
               </h1>
@@ -55,7 +113,7 @@ export function CityPage({
                 {city.country}
                 {city.region ? ` / ${city.region}` : ""}
               </p>
-              <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
+              <p className="mt-5 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
                 {city.summary}
               </p>
             </div>
@@ -64,7 +122,7 @@ export function CityPage({
               <figure className="relative min-h-full overflow-hidden bg-muted/50">
                 <OptimizedImage
                   alt={city.image.alt}
-                  className="h-full min-h-[18rem] w-full object-cover lg:min-h-[30rem]"
+                  className="h-full min-h-[14rem] w-full object-cover lg:min-h-[24rem]"
                   decoding="async"
                   fetchPriority="high"
                   height={1080}
@@ -86,7 +144,7 @@ export function CityPage({
                 ) : (
                   <a
                     className="absolute bottom-3 right-3 inline-flex min-h-8 items-center rounded-full bg-black/75 px-3 py-1 text-[0.7rem] font-medium leading-4 text-white/90 backdrop-blur transition-colors hover:text-white"
-                    href={city.image.sourceUrl}
+                    href={withBasePath(city.image.sourceUrl)}
                   >
                     Foto: {city.image.credit}
                   </a>
@@ -96,52 +154,76 @@ export function CityPage({
           </div>
         </section>
 
-        <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-              Nadolazeći događaji
-            </h2>
-            {upcomingEvents.length ? (
-              <div className="mt-5 grid gap-5 md:grid-cols-2">
-                {upcomingEvents.map((event) => (
-                  <EventCard key={event.slug} event={event} />
-                ))}
-              </div>
-            ) : (
-              <p className="mt-4 rounded-[1.4rem] border border-dashed border-border/80 px-5 py-5 text-sm leading-7 text-muted-foreground">
-                {city.status === "emerging"
-                  ? `Još nema javno potvrđenih DvadesetJedan događaja u gradu ${city.name}. Ako želiš pokrenuti malu Bitcoin kavu, iskoristi vodič s desne strane i javi se u Telegram.`
-                  : "Trenutno nema javno najavljenih nadolazećih događaja za ovaj grad."}
-              </p>
-            )}
+        {hasAnyEvents ? (
+          <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="min-w-0">
+              {upcomingEvents.length ? (
+                <>
+                  <h2 className="text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
+                    Nadolazeći susreti
+                  </h2>
+                  <div className="mt-5 grid gap-5 md:grid-cols-2">
+                    {upcomingEvents.map((event) => (
+                      <EventCard event={event} key={event.slug} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
 
-            <h2 className="mt-10 text-3xl font-semibold tracking-[-0.04em] text-foreground">
-              Arhiva
-            </h2>
-            {pastEvents.length ? (
-              <div className="mt-5 grid gap-5 md:grid-cols-2">
-                {pastEvents.map((event) => (
-                  <EventCard key={event.slug} event={event} />
-                ))}
-              </div>
-            ) : (
-              <p className="mt-4 rounded-[1.4rem] border border-dashed border-border/80 px-5 py-5 text-sm leading-7 text-muted-foreground">
-                {city.status === "archive"
-                  ? "Buduće najave ovise o zajednici i službenim kanalima."
-                  : "Arhiva za ovaj grad još nema dodatnih javnih unosa."}
-              </p>
-            )}
+              {pastEvents.length ? (
+                <>
+                  <h2
+                    className={`${upcomingEvents.length ? "mt-10" : ""} text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl`}
+                  >
+                    Arhiva
+                  </h2>
+                  <div className="mt-5 grid gap-5 md:grid-cols-2">
+                    {pastEvents.map((event) => (
+                      <EventCard event={event} key={event.slug} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {isSloveniaCity ? (
+                <div className="mt-8 rounded-[1.25rem] bg-primary/8 px-6 py-5 shadow-[var(--shadow-border)]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                    Regionalna poveznica u Sloveniji
+                  </p>
+                  <p className="mt-2 text-sm leading-7 text-foreground">
+                    Uz DvadesetJedan susrete, pogledaj i lokalni unos za{" "}
+                    <a
+                      className="font-semibold underline underline-offset-4 hover:text-primary-strong"
+                      href={withBasePath(
+                        "/iz-zajednice/bitcoin-drustvo-slovenije/",
+                      )}
+                    >
+                      Bitcoin Društvo Slovenije
+                    </a>
+                    .
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
+            {inviteCard}
+          </section>
+        ) : (
+          <section className="mt-8 grid gap-6 lg:max-w-3xl">
+            {inviteCard}
 
             {isSloveniaCity ? (
-              <div className="mt-8 rounded-[1.25rem] bg-primary/8 px-6 py-5 shadow-[var(--shadow-border)]">
+              <div className="rounded-[1.25rem] bg-primary/8 px-6 py-5 shadow-[var(--shadow-border)]">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                   Regionalna poveznica u Sloveniji
                 </p>
                 <p className="mt-2 text-sm leading-7 text-foreground">
-                  Uz DvadesetJedan susrete, pogledaj i lokalni unos za{" "}
+                  Pogledaj i lokalni unos za{" "}
                   <a
                     className="font-semibold underline underline-offset-4 hover:text-primary-strong"
-                    href="/iz-zajednice/bitcoin-drustvo-slovenije/"
+                    href={withBasePath(
+                      "/iz-zajednice/bitcoin-drustvo-slovenije/",
+                    )}
                   >
                     Bitcoin Društvo Slovenije
                   </a>
@@ -149,59 +231,8 @@ export function CityPage({
                 </p>
               </div>
             ) : null}
-          </div>
-
-          <aside className="space-y-4 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] lg:self-start">
-            <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
-              {city.status === "emerging"
-                ? `Bitcoin kava u gradu ${city.name}`
-                : "Dogovori kavu ili susret"}
-            </h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Dvoje ljudi na kavi već je meetup. Javi se u Telegram temi za
-              susrete i pitaj ima li nekoga u gradu {city.name}.
-            </p>
-
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <ActionButton
-                href={`${START_MEETUP_URL}?grad=${encodeURIComponent(city.name)}`}
-                icon={<Coffee className="size-4" />}
-                primary
-              >
-                Pokreni meetup
-              </ActionButton>
-              <ActionButton
-                external
-                href={MEETUPS_TELEGRAM_URL}
-                icon={<Send className="size-4" />}
-              >
-                Telegram za susrete
-              </ActionButton>
-              {city.meetupUrl ? (
-                <ActionButton
-                  external
-                  href={city.meetupUrl}
-                  icon={<ArrowUpRight className="size-4" />}
-                >
-                  Meetup
-                </ActionButton>
-              ) : null}
-            </div>
-
-            <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
-              Imaš stalni termin?{" "}
-              <a
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:text-primary-strong"
-                href={githubPrefillUrl}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Dodaj ga preko GitHuba
-              </a>
-              .
-            </p>
-          </aside>
-        </section>
+          </section>
+        )}
       </main>
     </Layout>
   )

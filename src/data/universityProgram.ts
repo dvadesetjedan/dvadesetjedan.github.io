@@ -128,21 +128,7 @@ export const sponsorshipPackages: SponsorshipPackage[] = [
   },
 ]
 
-export const universityProgramNotItems = [
-  "nije trading seminar",
-  "nije promocija altcoina",
-  "nije prodaja investicijskih proizvoda",
-  "nije nagovor na kupnju",
-  "nije financijski savjet",
-  "nije KYC ili onboarding kampanja za burze",
-] as const
-
 export const universityProgramFaq: FaqItem[] = [
-  {
-    question: "Je li ovo investicijski seminar?",
-    answer:
-      "Ne. Serijal nije financijski savjet, nije trading seminar i nije nagovor na kupnju. Cilj je razumjeti Bitcoin kao monetarnu i tehnološku pojavu.",
-  },
   {
     question: "Hoće li se pričati o drugim kriptovalutama?",
     answer:
@@ -155,8 +141,7 @@ export const universityProgramFaq: FaqItem[] = [
   },
   {
     question: "Može li firma sponzorirati serijal?",
-    answer:
-      "Da, ako prihvaća obrazovni karakter serijala. Sponzorstvo ne uključuje promociju tokena, trading ponuda, investicijskih proizvoda ili pritisak na studente da postanu korisnici neke platforme.",
+    answer: "Da, ako podržava obrazovni karakter serijala.",
   },
   {
     question: "Kada počinje serijal?",
