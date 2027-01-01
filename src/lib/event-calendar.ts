@@ -4,7 +4,7 @@ export function makeIcsUrl(event: ScheduledEventEntry) {
   return `/calendars/${event.slug}-${event.start.slice(0, 10)}.ics`
 }
 
-function escapeText(value: string) {
+export function escapeText(value: string) {
   return value
     .replace(/\\/g, "\\\\")
     .replace(/\r\n|\r|\n/g, "\\n")
@@ -13,7 +13,7 @@ function escapeText(value: string) {
 }
 
 // RFC 5545 limits physical lines to 75 UTF-8 octets, including continuation spaces.
-function foldLine(value: string) {
+export function foldLine(value: string) {
   const encoder = new TextEncoder()
   let line = ""
   let length = 0

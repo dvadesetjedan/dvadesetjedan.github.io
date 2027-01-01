@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { calendarData, eventData } from "./load-event-data.mjs"
+import { calendarData, eventData, organizerData } from "./load-event-data.mjs"
 import { calendarEvents } from "./event-calendars.mjs"
 
 const now = new Date("2026-10-30T12:34:56.789Z")
@@ -84,6 +84,112 @@ for (const line of content.split("\r\n"))
 assert.equal(entries.filter((event) => event.slug === meetup.slug).length, 24)
 assert.ok(entries.every(eventData.isScheduledEvent))
 
+// Exercise organizer timezone/DST resolver and RFC 5545 folding.
+const testNow = new Date("2027-01-01T10:00:00Z").getTime()
+const bgJan = organizerData.resolveMeetupInput({
+  city: "Beograd",
+  venue: "Docker Brewery, Žorža Klemansoa 27b; sala A\\B",
+  dateIso: "2027-01-20",
+  time: "19:00",
+  timeZone: organizerData.lookupCityTimeZone("Beograd"),
+  nowMs: testNow,
+})
+assert.ok(bgJan.ok)
+const bgIcs = organizerData.buildOrganizerIcs(bgJan.meetup, new Date(testNow))
+assert.ok(unfold(bgIcs).includes("DTSTART:20270120T180000Z\r\n"))
+assert.ok(unfold(bgIcs).includes("DTEND:20270120T200000Z\r\n"))
+assert.ok(unfold(bgIcs).includes("Docker Brewery\\, Žorža Klemansoa 27b\\; sala A\\\\B"))
+assert.ok(bgIcs.endsWith("END:VCALENDAR\r\n"))
+assert.ok(!bgIcs.replace(/\r\n/g, "").match(/[\r\n]/))
+for (const line of bgIcs.split("\r\n")) {
+  assert.ok(Buffer.byteLength(line) <= 75)
+}
+
+const zgJul = organizerData.resolveMeetupInput({
+  city: "Zagreb",
+  venue: "Kafić Čćžšđ ☕",
+  dateIso: "2027-07-20",
+  time: "19:00",
+  timeZone: organizerData.lookupCityTimeZone("Zagreb"),
+  nowMs: testNow,
+})
+assert.ok(zgJul.ok)
+const zgIcs = organizerData.buildOrganizerIcs(zgJul.meetup, new Date(testNow))
+assert.ok(unfold(zgIcs).includes("DTSTART:20270720T170000Z\r\n"))
+for (const line of zgIcs.split("\r\n")) {
+  assert.ok(Buffer.byteLength(line) <= 75)
+}
+
+const saGap = organizerData.resolveMeetupInput({
+  city: "Sarajevo",
+  venue: "Centar",
+  dateIso: "2027-03-28",
+  time: "02:30",
+  timeZone: organizerData.lookupCityTimeZone("Sarajevo"),
+  nowMs: testNow,
+})
+assert.equal(saGap.ok, false)
+assert.equal(saGap.code, "dst_gap")
+
+const ljAmbig = organizerData.resolveMeetupInput({
+  city: "Ljubljana",
+  venue: "Center",
+  dateIso: "2027-10-31",
+  time: "02:30",
+  timeZone: organizerData.lookupCityTimeZone("Ljubljana"),
+  nowMs: testNow,
+})
+assert.equal(ljAmbig.ok, false)
+assert.equal(ljAmbig.code, "dst_ambiguous")
+
+const ljFirst = organizerData.resolveMeetupInput({
+  city: "Ljubljana",
+  venue: "Center",
+  dateIso: "2027-10-31",
+  time: "02:30",
+  timeZone: organizerData.lookupCityTimeZone("Ljubljana"),
+  dstChoice: "first",
+  nowMs: testNow,
+})
+const ljSecond = organizerData.resolveMeetupInput({
+  city: "Ljubljana",
+  venue: "Center",
+  dateIso: "2027-10-31",
+  time: "02:30",
+  timeZone: organizerData.lookupCityTimeZone("Ljubljana"),
+  dstChoice: "second",
+  nowMs: testNow,
+})
+assert.ok(ljFirst.ok && ljSecond.ok)
+assert.ok(unfold(organizerData.buildOrganizerIcs(ljFirst.meetup, new Date(testNow))).includes("DTSTART:20271031T003000Z\r\n"))
+assert.ok(unfold(organizerData.buildOrganizerIcs(ljSecond.meetup, new Date(testNow))).includes("DTSTART:20271031T013000Z\r\n"))
+assert.notEqual(
+  organizerData.buildOrganizerIcs(ljFirst.meetup, new Date(testNow)).match(/UID:(.+)/)[1],
+  organizerData.buildOrganizerIcs(ljSecond.meetup, new Date(testNow)).match(/UID:(.+)/)[1],
+)
+
+const todayPast = organizerData.resolveMeetupInput({
+  city: "Beograd",
+  venue: "Centar",
+  dateIso: "2027-01-01",
+  time: "00:01",
+  timeZone: "Europe/Belgrade",
+  nowMs: testNow,
+})
+assert.equal(todayPast.ok, false)
+assert.equal(todayPast.code, "past_time")
+
+const unknownNoZone = organizerData.resolveMeetupInput({
+  city: "Zürich",
+  venue: "Cafe",
+  dateIso: "2027-05-01",
+  time: "19:00",
+  timeZone: "",
+  nowMs: testNow,
+})
+assert.equal(unknownNoZone.ok, false)
+assert.equal(unknownNoZone.code, "missing_fields")
+
 console.log(
-  `Event calendar checks passed (${entries.length} files, rollover, DST, UTF-8 and all-day dates).`,
+  `Event calendar checks passed (${entries.length} files, rollover, DST, organizer timezone/folding, UTF-8 and all-day dates).`,
 )
