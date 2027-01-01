@@ -191,6 +191,46 @@ export function ArticlePage({
     }
   }, [prepared.headings])
 
+  useEffect(() => {
+    const eagerizeBodyImages = () => {
+      contentRef.current?.querySelectorAll("img").forEach((img) => {
+        img.loading = "eager"
+        img.decoding = "sync"
+      })
+    }
+    window.addEventListener("beforeprint", eagerizeBodyImages)
+    return () => {
+      window.removeEventListener("beforeprint", eagerizeBodyImages)
+    }
+  }, [])
+
+  const handleExportPdf = async () => {
+    const imgs = [...(contentRef.current?.querySelectorAll("img") ?? [])]
+    if (imgs.length) {
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            new Promise<void>((resolve) => {
+              img.loading = "eager"
+              img.decoding = "sync"
+              if (img.complete) {
+                resolve()
+                return
+              }
+              const timer = window.setTimeout(resolve, 2500)
+              const done = () => {
+                window.clearTimeout(timer)
+                resolve()
+              }
+              img.addEventListener("load", done, { once: true })
+              img.addEventListener("error", done, { once: true })
+            }),
+        ),
+      )
+    }
+    window.print()
+  }
+
   const hasToc = prepared.headings.length >= 2
   const languageLabel = article.languageVariant
     ? languageLabels[article.languageVariant]
@@ -216,7 +256,7 @@ export function ArticlePage({
         <div
           className={
             hasToc
-              ? "grid gap-10 xl:grid-cols-[minmax(0,1fr)_17.5rem] xl:items-start"
+              ? "article-print-grid grid gap-10 xl:grid-cols-[minmax(0,1fr)_17.5rem] xl:items-start"
               : undefined
           }
         >
@@ -225,8 +265,18 @@ export function ArticlePage({
             lang={article.languageVariant === "sr-latn" ? "sr-Latn" : undefined}
           >
             <header className="article-print-header mx-auto max-w-[64ch] border-b border-border/75 pb-7">
+              <div className="article-print-masthead hidden items-center justify-between border-b border-border/80 pb-2.5 text-[8.5pt] font-medium uppercase tracking-[0.14em] text-muted-foreground print:flex">
+                <span className="font-bold text-foreground">
+                  DVADESETJEDAN
+                  <span className="article-print-masthead-dot text-[#f7931a]">
+                    .
+                  </span>
+                </span>
+                <span>dvadesetjedan.com · Članci</span>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="article-print-pills flex flex-wrap items-center gap-2">
                   {curation ? (
                     <span className="inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary-strong">
                       {curation.topic}
@@ -248,7 +298,7 @@ export function ArticlePage({
                   className={`article-print-hide inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)] ${
                     hasToc ? "xl:hidden" : ""
                   }`}
-                  onClick={() => window.print()}
+                  onClick={() => void handleExportPdf()}
                   type="button"
                 >
                   <FileDown className="size-3.5 text-primary-strong" />
@@ -261,12 +311,12 @@ export function ArticlePage({
               </h1>
 
               {curation ? (
-                <p className="mt-4 text-lg leading-8 text-muted-foreground sm:text-xl">
+                <p className="article-print-blurb mt-4 text-lg leading-8 text-muted-foreground sm:text-xl">
                   {curation.blurb}
                 </p>
               ) : null}
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
+              <div className="article-print-meta mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                 {article.author ? (
                   <span className="font-medium text-foreground">
                     {article.author}
@@ -367,7 +417,12 @@ export function ArticlePage({
                   </a>
                 ) : null}
               </div>
-              <p className="mt-1 hidden text-[10pt] text-muted-foreground print:block">
+              {externalOriginalUrl ? (
+                <p className="mt-1 hidden break-all text-[8.5pt] text-muted-foreground print:block">
+                  Izvor: {externalOriginalUrl}
+                </p>
+              ) : null}
+              <p className="mt-1 hidden text-[8.5pt] text-muted-foreground print:block">
                 dvadesetjedan.com/clanci/{article.slug}/
               </p>
             </footer>
@@ -464,7 +519,7 @@ export function ArticlePage({
                 <div className="mt-4 border-t border-border/60 pt-3.5">
                   <button
                     className="inline-flex w-full min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={() => window.print()}
+                    onClick={() => void handleExportPdf()}
                     type="button"
                   >
                     <FileDown className="size-3.5 text-primary-strong" />

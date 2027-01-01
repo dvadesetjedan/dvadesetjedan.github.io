@@ -1105,6 +1105,29 @@ progress.course-progress::-moz-progress-bar {
 
 /* Light token reset AFTER .dark so dark-mode PDF exports print cleanly on white paper */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 20mm 20mm 20mm;
+    @bottom-left {
+      content: "DvadesetJedan · dvadesetjedan.com";
+      font-family: "Geist Variable", system-ui, sans-serif;
+      font-size: 8pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "Geist Variable", system-ui, sans-serif;
+      font-size: 8pt;
+      color: #6b7280;
+    }
+  }
+
+  @page :first {
+    @bottom-left {
+      content: "";
+    }
+  }
+
   html,
   html.dark,
   body,
@@ -1112,13 +1135,18 @@ progress.course-progress::-moz-progress-bar {
     color-scheme: light !important;
     background: #ffffff !important;
     background-image: none !important;
-    color: #111317 !important;
+    color: #14171c !important;
+    font-size: 16px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
     --background: #ffffff;
-    --foreground: #111317;
+    --foreground: #14171c;
     --card: #ffffff;
-    --card-foreground: #111317;
+    --card-foreground: #14171c;
     --popover: #ffffff;
-    --popover-foreground: #111317;
+    --popover-foreground: #14171c;
     --primary-strong: #9a4100;
     --secondary: #f1f3f5;
     --secondary-foreground: #1f2937;
@@ -1157,14 +1185,10 @@ progress.course-progress::-moz-progress-bar {
     margin: 0 auto !important;
   }
 
-  @page {
-    margin: 18mm 20mm;
-  }
-
   body:has(.article-print-scope) {
     background: #ffffff !important;
     background-image: none !important;
-    color: #111317 !important;
+    color: #14171c !important;
   }
 
   body:has(.article-print-scope) header:not(.article-print-header),
@@ -1177,32 +1201,94 @@ progress.course-progress::-moz-progress-bar {
     display: none !important;
   }
 
-  .article-print-scope {
-    margin: 0 !important;
-    max-width: none !important;
-    padding: 0 !important;
-  }
-
+  .article-print-scope,
+  .article-print-grid,
   .article-print-scope article {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: transparent !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    color: #111317 !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    color: #14171c !important;
   }
 
-  .article-print-scope header,
-  .article-print-scope footer,
-  .article-print-scope .text-muted-foreground,
-  .article-print-scope .text-foreground,
-  .article-print-scope .text-primary-strong {
+  .article-print-header,
+  .article-print-scope .wp-content,
+  .article-print-footer {
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .article-print-header {
+    border-bottom: 0.75pt solid #d1d5db !important;
+    padding-bottom: 14pt !important;
+    margin-bottom: 16pt !important;
+    break-inside: avoid;
+  }
+
+  .article-print-masthead {
+    display: flex !important;
+    margin-bottom: 12pt !important;
+    padding-bottom: 6pt !important;
+    border-bottom: 0.75pt solid #e5e7eb !important;
+    font-size: 8.5pt !important;
+    color: #6b7280 !important;
+  }
+
+  .article-print-masthead > span:first-child {
     color: #111317 !important;
   }
 
-  .article-print-scope .text-muted-foreground {
+  .article-print-masthead-dot {
+    color: #f7931a !important;
+  }
+
+  .article-print-pills span {
+    background: #f3f4f6 !important;
+    border: 0.5pt solid #d1d5db !important;
+    color: #374151 !important;
+    font-size: 8pt !important;
+    padding: 1.5pt 6.5pt !important;
+  }
+
+  .article-print-header h1 {
+    font-family: var(--font-heading) !important;
+    font-size: 23pt !important;
+    font-weight: 700 !important;
+    line-height: 1.14 !important;
+    letter-spacing: -0.025em !important;
+    margin-top: 8pt !important;
+    margin-bottom: 0 !important;
+    color: #111317 !important;
+  }
+
+  .article-print-blurb {
+    font-size: 11.5pt !important;
+    line-height: 1.48 !important;
     color: #4b5563 !important;
+    margin-top: 6pt !important;
+  }
+
+  .article-print-meta {
+    font-size: 9pt !important;
+    color: #4b5563 !important;
+    margin-top: 8pt !important;
+    gap: 4pt 10pt !important;
+  }
+
+  .article-print-meta .text-foreground {
+    color: #111317 !important;
+  }
+
+  .article-print-meta svg {
+    width: 10pt !important;
+    height: 10pt !important;
+    color: #9a4100 !important;
   }
 
   .article-print-scope h1,
@@ -1215,50 +1301,178 @@ progress.course-progress::-moz-progress-bar {
   }
 
   .article-print-scope .article-print-cover {
-    border-radius: 6pt !important;
-    break-inside: avoid;
-    background: transparent !important;
+    margin-top: 12pt !important;
+    width: 100% !important;
+    border-radius: 5pt !important;
+    overflow: hidden !important;
+    background: #0d0f12 !important;
     box-shadow: none !important;
+    break-inside: avoid;
   }
 
   .article-print-scope .article-print-cover img {
-    max-height: 210pt;
-    width: auto !important;
-    max-width: 100% !important;
-    object-fit: contain !important;
-    margin: 0 auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 76mm !important;
+    object-fit: cover !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
   }
 
   .article-print-scope .wp-content {
-    color: #111317 !important;
-    font-size: 11pt !important;
-    line-height: 1.62 !important;
-    margin-top: 18pt !important;
-    max-width: 100% !important;
+    color: #14171c !important;
+    font-family: var(--font-serif) !important;
+    font-size: 10.75pt !important;
+    line-height: 1.6 !important;
+    margin-top: 0 !important;
   }
 
-  .article-print-scope .wp-content p,
-  .article-print-scope .wp-content li,
-  .article-print-scope .wp-content blockquote {
-    color: #111317 !important;
+  .article-print-scope .wp-content h2 {
+    font-family: var(--font-heading) !important;
+    font-size: 14.5pt !important;
+    font-weight: 700 !important;
+    line-height: 1.24 !important;
+    letter-spacing: -0.02em !important;
+    margin-top: 18pt !important;
+    margin-bottom: 6pt !important;
+  }
+
+  .article-print-scope .wp-content h3 {
+    font-family: var(--font-heading) !important;
+    font-size: 12pt !important;
+    font-weight: 650 !important;
+    line-height: 1.28 !important;
+    margin-top: 14pt !important;
+    margin-bottom: 4pt !important;
+  }
+
+  .article-print-scope .wp-content h4 {
+    font-family: var(--font-heading) !important;
+    font-size: 10.75pt !important;
+    font-weight: 650 !important;
+    margin-top: 11pt !important;
+    margin-bottom: 3pt !important;
+  }
+
+  .article-print-scope .wp-content p {
+    color: #14171c !important;
+    margin: 0 0 8pt 0 !important;
     orphans: 3;
     widows: 3;
+  }
+
+  .article-print-scope .wp-content ul,
+  .article-print-scope .wp-content ol {
+    margin: 6pt 0 10pt 0 !important;
+    padding-left: 16pt !important;
+  }
+
+  .article-print-scope .wp-content li {
+    color: #14171c !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .article-print-scope .wp-content li + li {
+    margin-top: 3pt !important;
   }
 
   .article-print-scope .wp-content blockquote {
     background: #f8f9fa !important;
     border-left: 2.5pt solid #f7931a !important;
+    border-radius: 0 4pt 4pt 0 !important;
+    color: #14171c !important;
+    font-size: 10.25pt !important;
+    font-style: italic !important;
+    line-height: 1.54 !important;
+    margin: 11pt 0 !important;
+    padding: 8pt 12pt !important;
+    break-inside: avoid;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .article-print-scope .wp-content blockquote p {
+    margin: 0 0 5pt 0 !important;
+  }
+
+  .article-print-scope .wp-content blockquote p:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .article-print-scope .wp-content figure {
+    margin: 12pt 0 !important;
     break-inside: avoid;
   }
 
-  .article-print-scope .wp-content figure,
-  .article-print-scope .wp-content table,
-  .article-print-scope .wp-content img {
+  .article-print-scope .wp-content figcaption {
+    color: #4b5563 !important;
+    font-size: 8.5pt !important;
+    line-height: 1.4 !important;
+    margin-top: 5pt !important;
+  }
+
+  .article-print-scope .wp-content img,
+  .dark .article-print-scope .wp-content img,
+  .dark .article-print-scope .wp-content img[src*="/bullishcase/"],
+  .dark .article-print-scope .wp-content img[src*="/niko-ne-moze-zabraniti-btc/"],
+  .dark .article-print-scope .wp-content img[src*="/bitcoin-je-vrijeme/"] {
+    background: transparent !important;
+    border-radius: 4pt !important;
+    filter: none !important;
+    margin: 0 auto !important;
+    max-height: 110mm !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    outline: 0.5pt solid rgba(17, 19, 23, 0.14) !important;
+    padding: 0 !important;
+    width: auto !important;
     break-inside: avoid;
+  }
+
+  .article-print-scope .wp-content table {
+    border-collapse: collapse !important;
+    display: table !important;
+    font-size: 9pt !important;
+    line-height: 1.4 !important;
+    margin: 12pt 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    width: 100% !important;
+    break-inside: avoid;
+  }
+
+  .article-print-scope .wp-content th,
+  .article-print-scope .wp-content td {
+    border: 0.5pt solid #cbd5e1 !important;
+    color: #14171c !important;
+    padding: 4.5pt 6pt !important;
+  }
+
+  .article-print-scope .wp-content th {
+    background: #f3f4f6 !important;
+    font-weight: 600 !important;
   }
 
   .article-print-scope .wp-content a {
-    color: #111317 !important;
+    color: #14171c !important;
     text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .article-print-footer {
+    border-top: 0.75pt solid #d1d5db !important;
+    color: #4b5563 !important;
+    font-size: 8.5pt !important;
+    line-height: 1.45 !important;
+    margin-top: 18pt !important;
+    padding-top: 10pt !important;
+    break-inside: avoid;
+  }
+
+  .article-print-footer a {
+    color: #14171c !important;
   }
 }
