@@ -7,7 +7,6 @@ export const TELEGRAM_ANNOUNCEMENTS_URL =
 export const MEETUPS_TELEGRAM_URL = siteConfig.socials.meetupsTelegram
 export const X_URL = siteConfig.socials.x
 export const ABOUT_URL = "/o-projektu/"
-export const TOPICS_URL = "/teme/"
 export const FAQ_URL = "/faq/"
 export const RESOURCES_URL = "/resursi/"
 export const ARTICLES_URL = "/clanci/"
@@ -29,15 +28,10 @@ export const BITCOIN_CORE_URL = "https://bitcoincore.org/"
 export const MEMPOOL_URL = "https://mempool.space/"
 
 export const navigation = [
-  { label: "O projektu", href: ABOUT_URL },
-  { label: "Počni ovdje", href: BEGINNERS_URL },
-  { label: "Tečaj", href: BITCOIN_CORE_COURSE_URL },
+  { label: "Podcast", href: LIVESTREAM_URL },
+  { label: "Susreti", href: EVENTS_URL },
   { label: "Članci", href: ARTICLES_URL },
-  { label: "Livestream", href: LIVESTREAM_URL },
-  { label: "Događaji", href: EVENTS_URL },
-  { label: "Gradovi", href: CITIES_URL },
-  { label: "Zajednica", href: COMMUNITY_PAGE_URL },
-  { label: "Doprinesi", href: CONTRIBUTE_URL },
+  { label: "Učenje", href: BEGINNERS_URL },
 ] as const
 
 export const media = {
@@ -70,16 +64,16 @@ export const involvementCards = [
     external: true,
   },
   {
-    title: "Prati livestream",
+    title: "Prati podcast",
     text: "Komentari Bitcoin vijesti, razgovori, pitanja uživo i regionalna perspektiva.",
-    buttonLabel: "Otvori livestream",
+    buttonLabel: "Otvori podcast",
     href: LIVESTREAM_URL,
     external: false,
   },
   {
-    title: "Dođi na događaj ili ga predloži",
-    text: "Lokalna druženja rastu iz online zajednice. Predloži okupljanje u svom gradu.",
-    buttonLabel: "Pogledaj događaje",
+    title: "Dođi na susret ili ga pokreni",
+    text: "Lokalna druženja rastu iz online zajednice. Pokreni susret u svom gradu.",
+    buttonLabel: "Pogledaj susrete",
     href: EVENTS_URL,
     external: false,
   },
@@ -152,16 +146,6 @@ export const audienceItems = [
   "za one koji žele učiti na jezicima koje govore i svakodnevno koriste",
   "za ljude koji ne traže brzu zaradu, nego jasnije razumijevanje",
   "za ljude koji žele upoznati druge iz regije koji razmišljaju slično",
-] as const
-
-export const notItems = [
-  "nije trgovačka grupa",
-  "nije mjesto za signale za kupnju i prodaju",
-  "nije projekt o kriptovalutama općenito",
-  "nije financijsko, porezno ili pravno savjetovanje",
-  "nije obećanje zarade",
-  "nije zamjena za vlastito razmišljanje i odgovornost",
-  "nije projekt koji počiva na buci, cijenama i tržišnoj euforiji",
 ] as const
 
 export const topics = [
@@ -250,107 +234,107 @@ export const articleCategories = [
 
 export const readingOrder = [
   {
-    slug: "niko-ne-moze-zabraniti-bitcoin",
-    label: "Što Bitcoin omogućuje",
+    slug: "zasto-je-vazna-decentralizacija-bitcoina",
+    label: "Zašto je važna decentralizacija Bitcoina",
     description:
-      "Dobar prvi tekst za razumijevanje zašto je Bitcoin otvorena monetarna mreža.",
+      "Kratak uvod u to zašto mreža bez centralnog upravitelja jedina čuva svojstva Bitcoina.",
   },
   {
-    slug: "zasto-je-vazna-decentralizacija-bitcoina",
-    label: "Zašto je decentralizacija važna",
+    slug: "niko-ne-moze-zabraniti-bitcoin",
+    label: "Niko ne može zabraniti Bitcoin",
     description:
-      "Nastavak koji objašnjava zašto je decentralizacija temelj Bitcoin vrijednosti.",
+      "Zašto države ne mogu jednostavno ugasiti otvorenu monetarnu mrežu.",
   },
   {
     slug: "bitcoin-privatnost-najbolje-prakse",
-    label: "Privatnost i odgovornost",
+    label: "Bitcoin privatnost najbolje prakse",
     description:
-      "Praktičan korak za ljude koji žele razumjeti sigurnost, tragove i zaštitu privatnosti.",
+      "Praktični koraci za zaštitu privatnosti i osnovnih navika kod korištenja Bitcoina.",
   },
   {
     slug: "bitcoin-je-vrijeme",
-    label: "Dugoročno razmišljanje",
+    label: "Bitcoin je vrijeme",
     description:
-      "Tekst koji povezuje Bitcoin s vremenom, štednjom i promjenom horizonta razmišljanja.",
+      "Kako Bitcoin mjeri vrijeme bez centralnog sata i zašto to omogućuje pouzdanu evidenciju.",
   },
   {
-    slug: "never-stop-learning",
-    label: "Učenje kao dio puta",
+    slug: "btc-scenarij-uspjeha",
+    label: "BTC: scenarij uspjeha",
     description:
-      "Podsjetnik da se razumijevanje Bitcoina gradi polako, kroz stalno učenje i provjeru pretpostavki.",
+      "Esej Vijaya Boyapatija o nastanku novca i dugoročnim fazama monetizacije Bitcoina.",
   },
 ] as const
 
 export const articleCurations = [
   {
-    slug: "niko-ne-moze-zabraniti-bitcoin",
+    slug: "zasto-je-vazna-decentralizacija-bitcoina",
     order: 1,
     topic: "Osnove",
     blurb:
-      "Početni tekst o otvorenom pristupu, otpornosti i osnovnoj prirodi Bitcoin mreže.",
+      "Kratak tekst Matta Coralla o tome što štiti Bitcoinova pravila od cenzure i tihih promjena.",
   },
   {
-    slug: "zasto-je-vazna-decentralizacija-bitcoina",
+    slug: "niko-ne-moze-zabraniti-bitcoin",
     order: 2,
-    topic: "Svojstva",
+    topic: "Otpornost",
     blurb:
-      "Zašto decentralizacija nije tehnički ukras, nego temelj vrijednosti i otpornosti.",
+      "Parker Lewis objašnjava zašto zabrana Bitcoina u praksi nailazi na ekonomska i tehnička ograničenja.",
   },
   {
     slug: "bitcoin-privatnost-najbolje-prakse",
     order: 3,
     topic: "Privatnost",
     blurb:
-      "Najvažnije prakse za privatnost, sigurnost i odgovoran odnos prema vlastitim tragovima.",
+      "Praktične navike za zaštitu tragova, adresa i podataka pri svakodnevnom korištenju Bitcoina.",
   },
   {
     slug: "bitcoin-je-vrijeme",
     order: 4,
     topic: "Vrijeme",
     blurb:
-      "Bitcoin kao alat za drukčiji odnos prema vremenu, štednji i dugoročnom planiranju.",
-  },
-  {
-    slug: "never-stop-learning",
-    order: 5,
-    topic: "Učenje",
-    blurb:
-      "Zašto je mirno, trajno učenje važnije od brzih zaključaka i površnog samopouzdanja.",
+      "Kako blokovi i dokaz rada stvaraju zajednički sat bez centralnog autoriteta.",
   },
   {
     slug: "btc-scenarij-uspjeha",
-    order: 6,
-    topic: "Perspektiva",
+    order: 5,
+    topic: "Ekonomija",
     blurb:
-      "Tekst za širi pogled na to kako bi uspjeh Bitcoina mogao izgledati kroz vrijeme.",
+      "Pregled svojstava novca i puta kojim Bitcoin prelazi od nišnog alata prema globalnom spremištu vrijednosti.",
+  },
+  {
+    slug: "never-stop-learning",
+    order: 6,
+    topic: "Učenje",
+    blurb:
+      "Kratak podsjetnik da se osnove Bitcoina grade strpljivo i korak po korak.",
   },
   {
     slug: "bitcoin-daje-ti-krila",
     order: 7,
     topic: "Kultura",
     blurb:
-      "Bitcoin kao prostor slobode, inicijative i drukčijeg načina gledanja na osobnu odgovornost.",
+      "Kako digitalni novac mijenja odnos pojedinca, vlasništva i državne kontrole.",
   },
   {
     slug: "latin-american-bitcoin-perspective",
     order: 8,
-    topic: "Regionalni kontekst",
+    topic: "Perspektiva",
     blurb:
-      "Pogled iz Latinske Amerike koji pomaže prevesti globalni Bitcoin signal u lokalne okolnosti.",
+      "Kratka bilješka iz zemalja koje su već iskusile visoku inflaciju i gubitak kupovne moći.",
   },
   {
     slug: "borba-protiv-monetarnog-kolonijalizma-pomocu-otvorenog-koda",
     order: 9,
     topic: "Sloboda",
     blurb:
-      "Bitcoin kao alat monetarne emancipacije i otpora kolonijalnim obrascima kontrole.",
+      "Reportaža o CFA franku u 15 afričkih država i ulozi Bitcoina u monetarnoj neovisnosti.",
   },
   {
     slug: "selo-i-mocnik",
     order: 10,
     topic: "Društvo",
     blurb:
-      "Dublji reportažni pogled na napetost između lokalne nade, države i stvarnih posljedica usvajanja.",
+      "Reportaža iz El Salvadora o nastanku Bitcoin Beacha i napetosti između lokalne inicijative i države.",
   },
 ] as const
 
@@ -412,7 +396,7 @@ export const principles = [
 export const contributionItems = [
   "Predloži ili napiši članak",
   "Prevedi kvalitetan Bitcoin tekst",
-  "Organiziraj događaj u svom gradu",
+  "Pokreni susret u svom gradu",
   "Predloži projekt iz zajednice",
   "Prijavi grešku na stranici",
   "Pomozi oko dizajna ili koda",
@@ -423,21 +407,20 @@ export const footerLinks = [
   { label: "Telegram", href: COMMUNITY_URL, external: true },
   { label: "Počni ovdje", href: BEGINNERS_URL, external: false },
   { label: "Članci", href: ARTICLES_URL, external: false },
-  { label: "Teme", href: TOPICS_URL, external: false },
   { label: "Resursi", href: RESOURCES_URL, external: false },
-  { label: "Livestream", href: LIVESTREAM_URL, external: false },
+  { label: "Podcast", href: LIVESTREAM_URL, external: false },
   { label: "YouTube kanal", href: YOUTUBE_URL, external: true },
   { label: "X (Twitter)", href: X_URL, external: true },
-  { label: "Događaji", href: EVENTS_URL, external: false },
+  { label: "Susreti", href: EVENTS_URL, external: false },
   { label: "Gradovi", href: CITIES_URL, external: false },
-  { label: "Pokreni meetup", href: START_MEETUP_URL, external: false },
+  { label: "Pokreni susret", href: START_MEETUP_URL, external: false },
   { label: "Zajednica", href: COMMUNITY_PAGE_URL, external: false },
   { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL, external: false },
   { label: "Doprinesi", href: CONTRIBUTE_URL, external: false },
   { label: "FAQ", href: FAQ_URL, external: false },
   { label: "Sigurnost", href: SAFETY_URL, external: false },
   {
-    label: "Bitcoin Core tečaj",
+    label: "Bitcoin Core Tečaj",
     href: BITCOIN_CORE_COURSE_URL,
     external: false,
   },
@@ -460,11 +443,6 @@ export const faqItems = [
       "Ne. Fokus je isključivo na Bitcoinu. Kriptovalute kao šira kategorija nisu središte projekta.",
   },
   {
-    question: "Je li ovo mjesto za investicijske savjete?",
-    answer:
-      "Ne. DvadesetJedan ne daje investicijske, porezne ni pravne savjete. Sadržaj je obrazovne i raspravne naravi.",
-  },
-  {
     question: "Moram li već imati Bitcoin da bih pratio DvadesetJedan?",
     answer:
       "Ne. DvadesetJedan je koristan i za ljude koji tek počinju istraživati Bitcoin i za one koji ga već dugo prate.",
@@ -477,32 +455,27 @@ export const faqItems = [
   {
     question: "Gdje mogu pratiti sadržaj?",
     answer:
-      "Sadržaj možeš pratiti kroz Livestream stranicu, YouTube kanal, članke i Telegram grupu. Stranica služi kao središnje mjesto za arhivu i korisne poveznice.",
+      "Sadržaj možeš pratiti kroz Podcast stranicu, YouTube kanal, članke i Telegram grupu. Stranica služi kao središnje mjesto za arhivu i korisne poveznice.",
   },
   {
     question: "Kako se mogu uključiti?",
     answer:
-      "Najjednostavnije je pratiti emisije, dijeliti korisne sadržaje, predlagati teme, postavljati pitanja i uključiti se u otvoreni prostor zajednice kroz Telegram grupu.",
+      "Najjednostavnije je pratiti epizode, dijeliti korisne sadržaje, predlagati teme, postavljati pitanja i uključiti se u otvoreni prostor zajednice kroz Telegram grupu.",
   },
   {
     question: "Kako da počnem ako ne znam ništa o Bitcoinu?",
     answer:
-      "Kreni od stranice Počni ovdje, pročitaj preporučene početne tekstove i postavljaj pitanja u Telegram grupi. Nije potrebno žuriti s kupnjom prije nego što razumiješ osnovne pojmove i sigurnost.",
+      "Kreni od stranice Bitcoin za početnike, pročitaj prve tekstove i pitaj u Telegram grupi.",
   },
   {
     question: "Koji je prvi tekst koji trebam pročitati?",
     answer:
-      "Najbolje je krenuti od početnog redoslijeda čitanja na stranici Članci ili Počni ovdje. Cilj nije proći što više tekstova, nego izgraditi jasnije razumijevanje korak po korak.",
-  },
-  {
-    question: "Trebam li kupiti bitcoin prije nego što razumijem sigurnost?",
-    answer:
-      "Ne moraš. Prije bilo kakve kupnje važno je razumjeti osnove: što je Bitcoin, što znači samostalno skrbništvo, što je seed phrase i koje su najčešće početničke greške.",
+      "Najbolje je krenuti od početnog redoslijeda čitanja na stranici Članci ili Bitcoin za početnike. Cilj nije proći što više tekstova, nego izgraditi jasnije razumijevanje korak po korak.",
   },
   {
     question: "Kako da zaštitim seed phrase?",
     answer:
-      "Nikad ga ne fotografiraj, ne upisuj u nasumične web stranice, ne šalji privatnom porukom i ne drži ga samo u cloud bilješkama. Ako nisi siguran što radiš, pitaj javno u zajednici bez dijeljenja osjetljivih detalja.",
+      "Riječi za oporavak čuvaj izvan mreže, na papiru ili metalu. Nikad ih ne fotografiraj, ne spremaj u oblak, ne šalji drugima i ne upisuj na web stranice. Ako koristiš dodatnu lozinku, sačuvaj je odvojeno.",
   },
   {
     question: "Kako prepoznati scam?",
@@ -515,24 +488,19 @@ export const faqItems = [
       "DvadesetJedan je Bitcoin-only projekt. Fokus je na Bitcoinu kao jedinstvenom monetarnom i tehnološkom fenomenu, a ne na tokenima, tradingu ili širem crypto tržištu.",
   },
   {
-    question: "Kako mogu predložiti temu za livestream?",
+    question: "Kako mogu predložiti temu za podcast?",
     answer:
       "Najjednostavnije je javiti se u Telegram grupi i predložiti temu, pitanje ili gosta. Dobre teme su one koje pomažu ljudima razumjeti Bitcoin, novac, sigurnost, štednju i dugoročno razmišljanje.",
   },
   {
-    question: "Kako mogu organizirati događaj u svom gradu?",
+    question: "Kako mogu pokrenuti susret u svom gradu?",
     answer:
-      "Javi se u Telegram grupi, napiši grad i okvirnu ideju druženja. Događaj ne mora biti velik ni formalan; dovoljno je nekoliko ljudi, jasno vrijeme, jednostavna lokacija i Bitcoin-only fokus.",
+      "Složi najavu na stranici Pokreni susret ili se javi u Telegram grupi. Dvoje ljudi na kavi već je meetup.",
   },
   {
     question: "Mogu li poslati prijevod ili članak?",
     answer:
       "Da. DvadesetJedan raste kroz doprinos zajednice. Možeš predložiti članak, prijevod, ispravak, temu ili tehničku promjenu kroz Telegram grupu ili GitHub repozitorij.",
-  },
-  {
-    question: "Na kojem jeziku mogu pisati?",
-    answer:
-      "Piši na jeziku koji ljudi iz regije mogu prirodno razumjeti. Nije cilj jezična policija, nego jasnoća, ozbiljnost i regionalna razumljivost.",
   },
   {
     question: "Zašto Telegram, a ne samo web stranica?",
@@ -567,7 +535,6 @@ export const faqGroups = [
       "Moram li već imati Bitcoin da bih pratio DvadesetJedan?",
       "Kako da počnem ako ne znam ništa o Bitcoinu?",
       "Koji je prvi tekst koji trebam pročitati?",
-      "Trebam li kupiti bitcoin prije nego što razumijem sigurnost?",
       "Kako da zaštitim seed phrase?",
       "Kako prepoznati scam?",
     ]),
@@ -577,7 +544,6 @@ export const faqGroups = [
     items: pickFaqItems([
       "Je li DvadesetJedan projekt o kriptovalutama?",
       "Zašto ne pričate o altcoinima?",
-      "Je li ovo mjesto za investicijske savjete?",
     ]),
   },
   {
@@ -585,16 +551,15 @@ export const faqGroups = [
     items: pickFaqItems([
       "Kako se mogu uključiti?",
       "Mogu li poslati prijevod ili članak?",
-      "Na kojem jeziku mogu pisati?",
       "Kako prijaviti grešku na stranici?",
       "Zašto Telegram, a ne samo web stranica?",
     ]),
   },
   {
-    title: "Događaji i livestream",
+    title: "Susreti i podcast",
     items: pickFaqItems([
-      "Kako mogu predložiti temu za livestream?",
-      "Kako mogu organizirati događaj u svom gradu?",
+      "Kako mogu predložiti temu za podcast?",
+      "Kako mogu pokrenuti susret u svom gradu?",
     ]),
   },
 ] as const

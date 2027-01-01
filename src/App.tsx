@@ -24,19 +24,15 @@ import { RouteContext } from "@/lib/routeContext"
 import { getCachedRoute, preloadRoute } from "@/lib/routePreload"
 import {
   cleanPathFromLegacyHash,
+  normalizePath,
   parseRouteFromPath,
+  withBasePath,
   type Route,
 } from "@/lib/routes"
 
 const AboutPage = lazy(() =>
   import("@/pages/AboutPage").then((module) => ({
     default: module.AboutPage,
-  })),
-)
-
-const TopicsPage = lazy(() =>
-  import("@/pages/TopicsPage").then((module) => ({
-    default: module.TopicsPage,
   })),
 )
 
@@ -148,12 +144,6 @@ const StartMeetupPage = lazy(() =>
   })),
 )
 
-const InternalConceptPage = lazy(() =>
-  import("@/pages/InternalConceptPage").then((module) => ({
-    default: module.InternalConceptPage,
-  })),
-)
-
 function getInternalNavigationUrl(target: EventTarget | null): URL | null {
   if (!(target instanceof Element)) return null
 
@@ -184,7 +174,7 @@ function resolveInitialRoute(): Route {
 
   const legacyPath = cleanPathFromLegacyHash(window.location.hash)
   if (legacyPath) {
-    window.history.replaceState(null, "", legacyPath)
+    window.history.replaceState(null, "", withBasePath(legacyPath))
     return parseRouteFromPath(legacyPath)
   }
 
@@ -268,7 +258,7 @@ function App({
     ) => {
       const requestId = ++navRequestIdRef.current
       const pushUrl = url
-        ? `${url.pathname}${url.search}${url.hash}`
+        ? `${withBasePath(normalizePath(url.pathname))}${url.search}${url.hash}`
         : undefined
       const cached = getCachedRoute(nextRoute)
 
@@ -462,11 +452,6 @@ function App({
       page = <Page />
       break
     }
-    case "topics": {
-      const Page = ResolvedPage ?? TopicsPage
-      page = <Page />
-      break
-    }
     case "faq": {
       const Page = ResolvedPage ?? FaqPage
       page = <Page />
@@ -573,11 +558,6 @@ function App({
     }
     case "startMeetup": {
       const Page = ResolvedPage ?? StartMeetupPage
-      page = <Page />
-      break
-    }
-    case "internalConcept": {
-      const Page = ResolvedPage ?? InternalConceptPage
       page = <Page />
       break
     }

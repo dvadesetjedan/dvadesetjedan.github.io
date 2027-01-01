@@ -1,7 +1,6 @@
 export type Route =
   | { type: "home" }
   | { type: "about" }
-  | { type: "topics" }
   | { type: "faq" }
   | { type: "resources" }
   | { type: "safety" }
@@ -20,19 +19,42 @@ export type Route =
   | { type: "cities" }
   | { type: "city"; slug: string }
   | { type: "startMeetup" }
-  | { type: "internalConcept" }
   | { type: "notFound"; path: string }
 
 const routeAliases = new Map([
   ["/pocetnici/", "/pocni-ovdje/"],
   ["/eventi/", "/dogadaji/"],
+  ["/teme/", "/clanci/"],
 ])
+
+export const BASE_PREFIX = (() => {
+  const base =
+    typeof import.meta !== "undefined" && import.meta.env?.BASE_URL
+      ? import.meta.env.BASE_URL
+      : "/"
+  return base === "/" ? "" : base.replace(/\/+$/, "")
+})()
+
+export function withBasePath(pathname: string) {
+  if (!BASE_PREFIX) return pathname
+  if (
+    pathname === BASE_PREFIX ||
+    pathname.startsWith(`${BASE_PREFIX}/`)
+  ) {
+    return pathname
+  }
+  return pathname.startsWith("/") ? `${BASE_PREFIX}${pathname}` : pathname
+}
 
 export function normalizePath(pathname: string) {
   const withoutQuery = pathname.split("?")[0]?.split("#")[0] || "/"
-  const leadingSlash = withoutQuery.startsWith("/")
-    ? withoutQuery
-    : `/${withoutQuery}`
+  const stripped =
+    BASE_PREFIX &&
+    (withoutQuery === BASE_PREFIX ||
+      withoutQuery.startsWith(`${BASE_PREFIX}/`))
+      ? withoutQuery.slice(BASE_PREFIX.length) || "/"
+      : withoutQuery
+  const leadingSlash = stripped.startsWith("/") ? stripped : `/${stripped}`
   const withTrailingSlash = leadingSlash.endsWith("/")
     ? leadingSlash
     : `${leadingSlash}/`
@@ -57,7 +79,6 @@ export function parseRouteFromPath(pathname: string): Route {
 
   if (cleanPath === "/") return { type: "home" }
   if (cleanPath === "/o-projektu/") return { type: "about" }
-  if (cleanPath === "/teme/") return { type: "topics" }
   if (cleanPath === "/faq/") return { type: "faq" }
   if (cleanPath === "/resursi/") return { type: "resources" }
   if (cleanPath === "/sigurnost/") return { type: "safety" }
@@ -101,7 +122,6 @@ export function parseRouteFromPath(pathname: string): Route {
   }
   if (cleanPath === "/gradovi/") return { type: "cities" }
   if (cleanPath === "/pokreni-meetup/") return { type: "startMeetup" }
-  if (cleanPath === "/interni-koncept-21/") return { type: "internalConcept" }
   if (cleanPath.startsWith("/gradovi/")) {
     const slug = cleanPath.replace(/^\/gradovi\//, "").replace(/\/$/, "")
 

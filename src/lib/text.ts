@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/routes"
+
 export function stripHtml(input: string) {
   return input
     .replace(/<[^>]*>/g, " ")
@@ -276,7 +278,11 @@ export function prepareArticleContent(input: string): {
   headings: ArticleHeading[]
   readingTimeMinutes: number
 } {
-  const sanitized = sanitizeLegacyArticleHtml(input)
+  const sanitized = sanitizeLegacyArticleHtml(input).replace(
+    /(<a\b[^>]*\bhref=")(\/(?!\/)[^"]*)(")/gi,
+    (_, prefix: string, href: string, suffix: string) =>
+      `${prefix}${withBasePath(href)}${suffix}`,
+  )
   const words = stripHtml(sanitized).split(/\s+/).filter(Boolean).length
   const readingTimeMinutes = Math.max(1, Math.round(words / 200))
 

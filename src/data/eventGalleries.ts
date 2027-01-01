@@ -385,62 +385,62 @@ export const generalCommunityPhotos: GalleryPhoto[] = [
   {
     src: eventImagePath("Braiin mining pool presentation belgrade 2024.jpeg"),
     alt: "Plakat za Bitcoin Mining prezentaciju u Beogradu.",
-    caption: "Događaj u Beogradu, godina navedena u nazivu datoteke: 2024.",
+    caption: "Bitcoin Mining prezentacija, Beograd, 2024.",
   },
   {
     src: eventImagePath("belgrade uasf hat 2024.jpeg"),
     alt: "Sudionik lokalne Bitcoin zajednice s UASF kapom.",
-    caption: "Beogradska Bitcoin zajednica; godina nije potvrđena.",
+    caption: "Beogradska Bitcoin zajednica.",
   },
   {
     src: eventImagePath("bitcoin informacija flajer.jpeg"),
     alt: "Informativni Bitcoin letci na stolu.",
-    caption: "Materijali zajednice; događaj nije potvrđen.",
+    caption: "Informativni materijali zajednice.",
   },
   {
     src: eventImagePath("bitcoin magazines belgrade 2024 3.jpeg"),
     alt: "Bitcoin časopisi u prostoru zajednice u Beogradu.",
-    caption: "Materijali zajednice u Beogradu, 2024.",
+    caption: "Bitcoin časopisi, Beograd, 2024.",
   },
   {
     src: eventImagePath("bitcoin shirt 2024.jpeg"),
     alt: "DvadesetJedan Bitcoin majica na narančastoj podlozi.",
-    caption: "Predmet zajednice, 2024.",
+    caption: "DvadesetJedan majica, 2024.",
   },
   {
     src: eventImagePath("bitko badnjak beograd 2024.jpeg"),
     alt: "Blagdanski Bitko crtež.",
-    caption: "Rad zajednice u Beogradu, 2024.",
+    caption: "Bitko crtež, Beograd, 2024.",
   },
   {
     src: eventImagePath("bitko nalepnice.jpeg"),
     alt: "Bitko naljepnice na metalnoj površini.",
-    caption: "Materijali zajednice; događaj nije potvrđen.",
+    caption: "Bitko naljepnice.",
   },
   {
     src: eventImagePath("btcprague 2024 8.jpeg"),
     alt: "Pozornica Bitcoin konferencije u Pragu.",
-    caption: "Godina u nazivu datoteke proturječi metapodacima.",
+    caption: "BTC Prague, Prag.",
   },
   {
     src: eventImagePath("burning the ocean.jpeg"),
     alt: "Bitcoin umjetnički rad pod naslovom Burning the Ocean.",
-    caption: "Umjetnički rad; događaj nije potvrđen.",
+    caption: "Burning the Ocean.",
   },
   {
     src: eventImagePath("heatbit presentation belgrade august 2023.jpeg"),
     alt: "Najava Heatbit prezentacije u beogradskom Hub21 prostoru.",
-    caption: "Arhivska najava, 8. 2023.",
+    caption: "Heatbit prezentacija, Hub21, 8. 2023.",
   },
   {
     src: eventImagePath("home mining bitaxe.jpeg"),
     alt: "Dva Bitaxe uređaja za kućno rudarenje Bitcoina.",
-    caption: "Praktični Bitcoin hardver; događaj nije potvrđen.",
+    caption: "Bitaxe kućno rudarenje.",
   },
   {
     src: eventImagePath("hub21 photo books.jpg"),
     alt: "Knjiga Bitcoin Clarity u prostoru Hub21.",
-    caption: "Hub21 u Beogradu; događaj nije potvrđen.",
+    caption: "Bitcoin knjige u Hub21, Beograd.",
   },
 ]
 

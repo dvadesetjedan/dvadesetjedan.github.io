@@ -244,7 +244,6 @@ const knownRoutes = new Set([
   "/",
   "/o-projektu/",
   "/pocni-ovdje/",
-  "/teme/",
   "/faq/",
   "/resursi/",
   "/sigurnost/",
@@ -559,10 +558,51 @@ if (lastManualCheck && !/^\d{4}-\d{2}-\d{2}$/.test(lastManualCheck)) {
 }
 
 const latestEpisodeSource = readSource("src/data/latestEpisode.ts")
-const latestEpisodeSlug = readString(latestEpisodeSource, "slug")
-if (episodes[0]?.slug && latestEpisodeSlug !== episodes[0].slug) {
+const homepageEpisodeEntries = extractObjects(
+  latestEpisodeSource,
+  "export const homepageEpisodes",
+).map((objectSource) => ({
+  slug: readString(objectSource, "slug"),
+  chapterCount: Number(
+    objectSource.match(/chapterCount:\s*(\d+)/)?.[1] ?? NaN,
+  ),
+}))
+if (homepageEpisodeEntries.length !== 4) {
   failures.push(
-    `src/data/latestEpisode.ts (${latestEpisodeSlug}) mora odgovarati prvoj epizodi u src/data/episodes.ts (${episodes[0].slug}).`,
+    `src/data/latestEpisode.ts homepageEpisodes mora imati točno 4 epizode (trenutno ${homepageEpisodeEntries.length}).`,
+  )
+} else {
+  homepageEpisodeEntries.forEach((entry, index) => {
+    const expected = episodes[index]
+    if (!expected) return
+    if (entry.slug !== expected.slug) {
+      failures.push(
+        `src/data/latestEpisode.ts homepageEpisodes[${index}] (${entry.slug}) mora odgovarati epizodi u src/data/episodes.ts (${expected.slug}).`,
+      )
+    }
+    if (entry.chapterCount !== expected.chapters.length) {
+      failures.push(
+        `src/data/latestEpisode.ts homepageEpisodes[${index}].chapterCount (${entry.chapterCount}) ne odgovara broju poglavlja u src/data/episodes.ts (${expected.chapters.length}).`,
+      )
+    }
+  })
+}
+
+const courseSource = readSource("src/data/bitcoinCoreCourse.ts")
+const courseSummarySource = readSource("src/data/courseSummary.ts")
+const courseMaxWeekMatch = courseSource.match(
+  /export const PUBLISHED_MAX_WEEK\s*=\s*(\d+)/,
+)
+const summaryMaxWeekMatch = courseSummarySource.match(
+  /export const PUBLISHED_MAX_WEEK\s*=\s*(\d+)/,
+)
+if (
+  !courseMaxWeekMatch ||
+  !summaryMaxWeekMatch ||
+  courseMaxWeekMatch[1] !== summaryMaxWeekMatch[1]
+) {
+  failures.push(
+    `src/data/courseSummary.ts PUBLISHED_MAX_WEEK (${summaryMaxWeekMatch?.[1] ?? "missing"}) mora odgovarati src/data/bitcoinCoreCourse.ts PUBLISHED_MAX_WEEK (${courseMaxWeekMatch?.[1] ?? "missing"}).`,
   )
 }
 

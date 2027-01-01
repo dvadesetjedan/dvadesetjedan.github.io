@@ -4,7 +4,7 @@ export type ScheduledEventEntry = {
   title: string
   summary: string
   description: string[]
-  coverImage: string
+  coverImage?: string
   coverObjectPosition?: string
   start: string
   end: string
@@ -181,15 +181,12 @@ export const eventDefinitions: EventEntry[] = [
     slug: "bitcoin-only-meetup-belgrade",
     title: "Bitcoin-only meetup u Beogradu",
     summary:
-      "Redovno DvadesetJedan druženje u Docker Brewery & Beer Gardenu u Beogradu, svake treće srijede u mjesecu.",
+      "Redovno DvadesetJedan druženje u Docker Brewery & Beer Gardenu u Beogradu, treće srede u mesecu.",
     description: [
-      "Beogradska Bitcoin zajednica okuplja se svake treće srijede u mjesecu od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
-      "Format je otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji, projektima i zajednici.",
-      "Govori se srpski i engleski. Dobrodošli su svi bez obzira na razinu znanja o Bitcoinu, a početnici su posebno dobrodošli.",
-      "Za točan broj stola, više informacija i eventualne zadnje promjene provjeri Telegram kanal za druženja.",
-      "Cover fotografija: Docker Brewery & Beer Garden.",
+      "Beogradska Bitcoin zajednica okuplja se treće srede u mesecu od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
+      "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
+      "Govori se srpski i engleski. Broj stola objavljujemo u Telegramu.",
     ],
-    coverImage: "/events/docker-brewery-belgrade.png",
     start: "2026-11-21T19:00:00+01:00",
     end: "2026-11-21T22:00:00+01:00",
     venue: "Docker Brewery & Beer Garden",
@@ -240,14 +237,9 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Otvoreno DvadesetJedan druženje u Docker Brewery & Beer Garden u Beogradu za razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i zajednici.",
     description: [
-      "DvadesetJedan meetup u Beogradu održava se u srijedu, 19. 8. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Garden.",
-      "Format je otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji, projektima i zajednici.",
-      "Beogradska Bitcoin zajednica okuplja se svake treće srijede u mjesecu. Datum 30. 9. 2026. označava samo posljednji termin trenutačno objavljen na izvornoj stranici, a ne kraj druženja. Ovaj zapis odnosi se na susret 19. 8. 2026.",
-      "Govori se srpski i engleski. Dobrodošli su svi bez obzira na razinu znanja o Bitcoinu, a početnici su posebno dobrodošli.",
-      "Za točan broj stola, više informacija i eventualne zadnje promjene provjeri Telegram kanal za druženja.",
-      "Cover fotografija: Docker Brewery & Beer Garden.",
+      "DvadesetJedan susret u Beogradu održan je u sredu, 19. 8. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
+      "Otvoreno Bitcoin-only druženje uz razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
     ],
-    coverImage: "/events/docker-brewery-belgrade.png",
     start: "2026-08-19T19:00:00+02:00",
     end: "2026-08-19T22:00:00+02:00",
     venue: "Docker Brewery & Beer Garden",
@@ -283,14 +275,13 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Dvodnevni glazbeno-edukacijski događaj na Zappa Barki u Beogradu: koncertna večer, paneli, razgovori i value-for-value model uz Bitcoin Lightning.",
     description: [
-      "Revolution.Rocks je dvodnevni događaj u Beogradu, 19. i 20. 6. 2026., na Zappa Barki, plutajućem klubu na Dunavu kod Nebojšine kule.",
-      "Prva večer je glazbena: nastupaju The Higher Low, Joe Martin, Longy, Scardust, Roger 9000 i još jedan izvođač koji će biti potvrđen naknadno, uz DJ after-party nakon ponoći.",
-      "Drugi dan donosi panele, razgovore i networking o budućnosti glazbe, neovisnosti kreatora i tehnologiji koja umjetnicima može dati izravniji odnos s publikom.",
-      "Brief događaja: ovo nije klasična tehnološka konferencija s glazbom u pozadini, nego glazbeni događaj s idejama o tome kako publika, umjetnici i platforme mogu graditi drukčiji model vrijednosti.",
-      "Središnja tema je value-for-value: sadržaj se može pratiti besplatno, a publika dobrovoljno šalje vrijednost izravno autorima. Bitcoin Lightning omogućuje instant mikroplaćanja u satoshijima, globalno i uz vrlo male troškove.",
-      "Ako ne možeš doći u Beograd, oba dana najavljena su za livestream na Tunestru i drugim platformama, uz mogućnost podrške izvođačima u stvarnom vremenu.",
-      "Full Festival Pass pokriva Music Night, Education Day i oba after-partyja. Službena stranica navodi plaćanje Bitcoinom preko Lightninga ili karticom.",
-      "Cover fotografija: Revolution.Rocks.",
+      "Revolution.Rocks je održan u Beogradu 19. i 20. 6. 2026. na Zappa Barki, plutajućem klubu na Dunavu kod Nebojšine kule.",
+      "Prva večer bila je glazbena uz najavljeni line-up (The Higher Low, Joe Martin, Longy, Scardust, Roger 9000) i DJ after-party nakon ponoći.",
+      "Drugi dan donio je panele, razgovore i networking o budućnosti glazbe, neovisnosti kreatora i tehnologiji koja umjetnicima daje izravniji odnos s publikom.",
+      "Događaj je spojio glazbeni program s idejama o tome kako publika, umjetnici i platforme mogu graditi drukčiji model vrijednosti.",
+      "Središnja tema bila je value-for-value: sadržaj se može pratiti besplatno, a publika dobrovoljno šalje vrijednost izravno autorima putem Bitcoin Lightning mikroplaćanja.",
+      "Program je bio najavljen i za prijenos uživo na Tunestru i drugim platformama.",
+      "Full Festival Pass pokrivao je Music Night, Education Day i oba after-partyja, uz plaćanje Bitcoinom preko Lightninga ili karticom.",
     ],
     coverImage: "/images/events/revolution rocks belgrade june 2026 3.jpeg",
     start: "2026-06-19T18:00:00+02:00",
@@ -315,14 +306,9 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Otvoreno DvadesetJedan druženje u Docker Brewery & Beer Garden u Beogradu za razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i zajednici.",
     description: [
-      "DvadesetJedan meetup u Beogradu održava se u srijedu, 17. 6. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Garden.",
-      "Format je otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji, projektima i zajednici.",
-      "Beogradska Bitcoin zajednica okuplja se svake treće srijede u mjesecu. Datum 30. 9. 2026. označava samo posljednji termin trenutačno objavljen na izvornoj stranici, a ne kraj druženja. Ovaj zapis odnosi se na susret 17. 6. 2026.",
-      "Govori se srpski i engleski. Dobrodošli su svi bez obzira na razinu znanja o Bitcoinu, a početnici su posebno dobrodošli.",
-      "Za više informacija i eventualne zadnje promjene provjeri Telegram kanal za druženja.",
-      "Cover fotografija: Docker Brewery & Beer Garden.",
+      "DvadesetJedan susret u Beogradu održan je u sredu, 17. 6. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
+      "Otvoreno Bitcoin-only druženje uz razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
     ],
-    coverImage: "/events/docker-brewery-belgrade.png",
     start: "2026-06-17T19:00:00+02:00",
     end: "2026-06-17T22:00:00+02:00",
     venue: "Docker Brewery & Beer Garden",
@@ -346,11 +332,10 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Bitcoin iskustvo u srcu Mediterana: ograničen privatni događaj u Splitu s druženjem, predavanjima, izletima i prostorom za povezivanje bitcoinera.",
     description: [
-      "Villa BTC je Bitcoin događaj u srcu Mediterana, od 5. do 7. 6. 2026. u Splitu.",
-      "Događaj je privatnog karaktera i ima ograničen broj sudionika. Fokus je na kvalitetnom umrežavanju, razgovorima i iskustvima s ljudima koji ozbiljno pristupaju Bitcoinu.",
-      "Program uključuje pristup vili tijekom događaja, panel rasprave, radionice i dodatna iskustva poput izleta brodom, ovisno o odabranoj ulaznici.",
-      "Dostupne su Networking, Experience i Villa ulaznice. Broj mjesta je ograničen, a detalji i kupnja ulaznica dostupni su na službenoj Villa BTC stranici.",
-      "Cover fotografija: Villa BTC.",
+      "Villa BTC održana je u Splitu od 5. do 7. 6. 2026.",
+      "Događaj je bio privatnog karaktera s ograničenim brojem sudionika, uz fokus na umrežavanje, razgovore i druženje ljudi koji se ozbiljno bave Bitcoinom.",
+      "Program je uključivao boravak u vili, panel rasprave, radionice i dodatna iskustva poput izleta brodom.",
+      "Arhivski pregled događaja dostupan je u aftermovie videu i na službenoj Villa BTC stranici.",
     ],
     coverImage: "/events/villa-btc-split-podstrana.jpg",
     start: "2026-06-05T00:00:00+02:00",
@@ -374,15 +359,12 @@ export const eventDefinitions: EventEntry[] = [
     slug: "bitcoin-only-meetup-belgrade-2026-05-30",
     title: "Bitcoin-only događaj u Beogradu",
     summary:
-      "Dvadeset Jedan događaj u Beogradu na posebnoj lokaciji na Adi Ciganliji. Otvoreno druženje za bitcoinere, početnike i sve koji žele razgovarati o Bitcoinu, ekonomiji, tehnologiji i zajednici.",
+      "DvadesetJedan događaj održan u Beogradu 30. 5. 2026. na Adi Ciganliji uz razgovor o Bitcoinu, ekonomiji, tehnologiji i zajednici.",
     description: [
-      "Ovog mjeseca događaj se održava na posebnoj novoj lokaciji na Adi Ciganliji.",
-      "Dvadeset Jedan je grupa Bitcoin maksimalista s ex-yu prostora. Okupljamo se kako bismo razgovarali o Bitcoinu, ekonomiji, tehnologiji, filozofiji i povezanim temama. Ponekad predstavljamo projekte, organiziramo radionice i snimamo podcast.",
-      "Druženje se održava 30. 5. u 16:00 u restoranu Druga Kuća na Adi Ciganliji u Beogradu.",
-      "Govorimo srpski i engleski. Dobrodošli su svi, bez obzira na razinu znanja o Bitcoinu. Početnici su posebno dobrodošli.",
-      "Za točnu lokaciju kod restorana Druga Kuća, više informacija i eventualne zadnje promjene provjerite Telegram kanal za druženja.",
+      "Ovaj susret održan je na posebnoj lokaciji na Adi Ciganliji.",
+      "DvadesetJedan okuplja Bitcoin zajednicu iz regije kroz razgovore o Bitcoinu, ekonomiji, tehnologiji, filozofiji i povezanim projektima.",
+      "Druženje je održano 30. 5. 2026. od 16:00 u restoranu Druga Kuća na Adi Ciganliji u Beogradu.",
     ],
-    coverImage: "/images/events/belgrade bitcoin meetup 2024.jpeg",
     start: "2026-05-30T16:00:00+02:00",
     end: "2026-05-30T19:00:00+02:00",
     venue: "Restaurant Druga Kuća - Ada Ciganlija",
@@ -406,13 +388,11 @@ export const eventDefinitions: EventEntry[] = [
     slug: "meetup-rab",
     title: "Druženje na Rabu",
     summary:
-      "Pozivamo sve bitcoinere na neformalno druženje na otoku Rabu! Dio ekipe stiže već 13. 8. i ostaje do 15. 8. – planiramo kupanje, druženje, možda ribolov, kajak... sve ovisi o vremenu i raspoloženju. Pridruži se kad možeš i koliko možeš.",
+      "Neformalno ljetno druženje bitcoinera na otoku Rabu održano od 13. do 15. 8. 2025.",
     description: [
-      "Bitcoin druženje na Rabu u organizaciji DvadesetJedan i Bull Bitcoin.",
-      "Pridruži se DvadesetJedan događaju na Rabu uz opušten razgovor o Bitcoinu, zajednici i lokalnom povezivanju.",
-      "Dio ekipe stiže već 13. 8. i ostaje do 15. 8., pa su planirani kupanje, druženje i spontana okupljanja ovisno o vremenu i raspoloženju.",
-      "Glavno druženje održava se 14. 8. u 19:30 na lokaciji navedenoj u detaljima događaja. Za eventualne zadnje promjene i koordinaciju prati Telegram grupu događaja.",
-      "Telegram grupa za koordinaciju: https://t.me/+EFNsWuB8lV1mODlk",
+      "Bitcoin druženje na Rabu održano u organizaciji DvadesetJedan i Bull Bitcoina.",
+      "Opušteno ljetno okupljanje uz razgovore o Bitcoinu, zajednici i lokalnom povezivanju.",
+      "Glavno druženje održano je 14. 8. 2025. u 19:30 u Žal Beach Baru na Frkanju.",
     ],
     coverImage: "/images/events/rab meetup august 2025.jpeg",
     start: "2025-08-14T19:30:00+02:00",
@@ -440,8 +420,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Dokumentirano Bitcoin okupljanje u Beogradu s predavanjima, razgovorima i lokalnom zajednicom.",
     description: [
-      "Fotografije i sačuvani programski materijali potvrđuju Bridging Bitcoin događaj u Beogradu tijekom 10. 2024.",
-      "Arhivski unos namjerno ne navodi lokaciju ni točno vrijeme izvan onoga što je vidljivo u izvornoj dokumentaciji.",
+      "Predavanja, razgovori i druženje Bitcoin zajednice u Beogradu u listopadu 2024.",
     ],
     coverImage: "/images/events/Bridging Bitcoin Belgrade October 2024 89.jpeg",
     dateLabel: "10. 2024.",
@@ -460,7 +439,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Rano DvadesetJedan druženje na Rabu, sačuvano kroz fotografije razgovora i zajedničkog vremena na otvorenom.",
     description: [
-      "Nazivi fotografija pouzdano povezuju ovu skupinu s meetupom na Rabu 2022. Točan datum i lokacija nisu potvrđeni u podacima repozitorija.",
+      "Jedno od ranijih DvadesetJedan druženja na Rabu 2022., uz opušten razgovor na otvorenom.",
     ],
     coverImage: "/images/events/Rab meetup 2022.37.jpeg",
     dateLabel: "2022.",
@@ -478,7 +457,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Dokumentirano lokalno Bitcoin okupljanje u Beogradu tijekom 2024.",
     description: [
-      "Fotografije prikazuju meetup i razgovor u Hub21 prostoru. Točan termin nije potvrđen u repozitoriju.",
+      "Otvoreno druženje i razgovor beogradske Bitcoin zajednice u prostoru Hub21.",
     ],
     coverImage: "/images/events/belgrade bitcoin meetup 2024.jpeg",
     dateLabel: "2024.",
@@ -497,7 +476,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Susret u Beogradu dokumentiran fotografijama Bitcoin knjiga i materijala za zajedničko učenje.",
     description: [
-      "Nazivi fotografija pouzdano povezuju ovu skupinu s Bitcoin knjigama u Beogradu 2023. Dodatna logistika nije sačuvana u podacima stranice.",
+      "Druženje u Beogradu uz Bitcoin knjige i materijale za zajedničko učenje.",
     ],
     coverImage: "/images/events/belgrade btc books 2023.jpeg",
     dateLabel: "2023.",
@@ -514,7 +493,7 @@ export const eventDefinitions: EventEntry[] = [
     title: "Bitcoin Halloween u Beogradu 2023",
     summary: "Arhivski trag tematskog okupljanja beogradske Bitcoin zajednice.",
     description: [
-      "Povezanost s događajem proizlazi iz naziva fotografije. Točan datum i program nisu potvrđeni u repozitoriju.",
+      "Tematsko jesensko okupljanje beogradske Bitcoin zajednice 2023.",
     ],
     coverImage: "/images/events/belgrade halloween party 2023.jpeg",
     dateLabel: "2023.",
@@ -532,7 +511,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Beogradsko Bitcoin druženje uz halving, dokumentirano fotografijama prostora i razgovora.",
     description: [
-      "Nazivi fotografija i vidljivi detalji prostora povezuju ovu skupinu s halving meetupom u Beogradu 2024.",
+      "Zajedničko obilježavanje Bitcoin halvinga u beogradskom prostoru Hub21 u travnju 2024.",
     ],
     coverImage: "/images/events/belgrade meetup halving 2.jpeg",
     dateLabel: "4. 2024.",
@@ -551,7 +530,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Jedno od ranijih dokumentiranih okupljanja beogradske Bitcoin zajednice.",
     description: [
-      "Skupina fotografija u repozitoriju označena je kao beogradski meetup iz 5. 2022. Točna lokacija nije potvrđena.",
+      "Jedno od prvih druženja beogradske Bitcoin zajednice u svibnju 2022.",
     ],
     coverImage: "/images/events/belgrade meetup may 2022.01.jpeg",
     dateLabel: "5. 2022.",
@@ -569,7 +548,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Druženje beogradske Bitcoin zajednice na otvorenom u 5. 2023.",
     description: [
-      "Nazivi fotografija pouzdano određuju grad, mjesec i godinu. Točna lokacija nije navedena.",
+      "Proljetno druženje beogradske Bitcoin zajednice na otvorenom u svibnju 2023.",
     ],
     coverImage: "/images/events/belgrade meetup may 2023.12.jpeg",
     dateLabel: "5. 2023.",
@@ -587,7 +566,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Neformalno druženje beogradske Bitcoin zajednice dokumentirano jednom fotografijom.",
     description: [
-      "Godina i grad potvrđeni su nazivom fotografije. Mjesec se javno ne navodi jer naziv i metapodaci nisu usklađeni.",
+      "Neformalno druženje beogradske Bitcoin zajednice tijekom 2023.",
     ],
     coverImage: "/images/events/belgrade meetup september 2023.jpeg",
     dateLabel: "2023.",
@@ -605,7 +584,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Ljetno Bitcoin druženje na Rabu dokumentirano fotografijama zajednice i lokalnog Bitko motiva.",
     description: [
-      "Nazivi fotografija ovu skupinu povezuju s Rabom i 7. 2025. Dodatni detalji susreta nisu navedeni.",
+      "Ljetno Bitcoin druženje zajednice na otoku Rabu u srpnju 2025.",
     ],
     coverImage: "/images/events/rab meetup juli 2025.jpg",
     dateLabel: "7. 2025.",
@@ -623,7 +602,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Trag prisutnosti regionalne Bitcoin zajednice na događaju BTC Prague 2026.",
     description: [
-      "Arhivski unos temelji se na nazivu fotografije. Ne navodimo osobe ni dodatni program koji nije dokumentiran u repozitoriju.",
+      "Susret ekipe iz regije na konferenciji BTC Prague u lipnju 2026.",
     ],
     coverImage: "/images/events/btc prague june 2026.jpeg",
     coverObjectPosition: "object-[center_18%]",
@@ -640,7 +619,7 @@ export const eventDefinitions: EventEntry[] = [
     title: "BTC Prague 2023",
     summary: "Arhivska fotografija s Bitcoin konferencije u Pragu 2023.",
     description: [
-      "Naziv fotografije potvrđuje događaj i godinu. Točan datum nije naveden.",
+      "Regionalna ekipa na konferenciji BTC Prague 2023.",
     ],
     coverImage: "/images/events/btc prague may 2023.jpeg",
     dateLabel: "2023.",
@@ -657,7 +636,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Predstavljanje, razgovori i zajednička fotografija uz Bitcoin van u Beogradu.",
     description: [
-      "Fotografije pouzdano pripadaju istom posjetu Bitcoin vana Beogradu 2023. Mjesec se ne navodi zbog neusklađenih naziva i metapodataka.",
+      "Predstavljanje, razgovori i druženje uz Bitcoin van u prostoru Hub21 u Beogradu 2023.",
     ],
     coverImage: "/images/events/btc van visit belgrade 2023.23.jpeg",
     dateLabel: "2023.",
@@ -676,7 +655,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Praktična prezentacija BTCPay Servera dokumentirana u beogradskom prostoru Hub21.",
     description: [
-      "Nazivi fotografija i metapodaci potvrđuju prezentaciju u Beogradu 2023. Točan javni termin nije sačuvan u podacima stranice.",
+      "Praktična prezentacija i razgovor o BTCPay Serveru u prostoru Hub21 u Beogradu 2023.",
     ],
     coverImage: "/images/events/btcpayserver presentation belgrade.jpeg",
     dateLabel: "2023.",
@@ -695,7 +674,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Fotografski zapis konferencijskih predavanja, izlagača i Bitcoin projekata u Pragu 2024.",
     description: [
-      "Skupina je povezana s BTC Prague 2024 nazivima fotografija i metapodacima. Jedna datoteka s proturječnim metapodacima ostavljena je izvan galerije.",
+      "Predavanja, izlagači i druženje regionalne ekipe na BTC Prague u lipnju 2024.",
     ],
     coverImage: "/images/events/BTC prague june 2024.jpeg",
     dateLabel: "6. 2024.",
@@ -712,7 +691,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Arhivska fotografija okupljanja povodom otvaranja prostora Hub21 u Beogradu.",
     description: [
-      "Događaj, grad i godina proizlaze iz naziva fotografije. Dodatni detalji nisu potvrđeni.",
+      "Okupljanje zajednice povodom otvaranja prostora Hub21 u Beogradu 2023.",
     ],
     coverImage: "/images/events/hub21 belgrade opening 2023.jpeg",
     dateLabel: "2023.",
@@ -731,7 +710,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Druženje uz more, razgovor, hranu i lokalne Bitcoin detalje u Kraljevici.",
     description: [
-      "Nazivi fotografija i metapodaci pouzdano povezuju skupinu s Kraljevicom u 3. 2024.",
+      "Proljetno druženje uz more, roštilj i razgovore o Bitcoinu u Kraljevici u ožujku 2024.",
     ],
     coverImage: "/images/events/kraljevica meetup 2024 5.jpeg",
     dateLabel: "3. 2024.",
@@ -749,7 +728,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Ljetno okupljanje Bitcoin zajednice u Kraljevici dokumentirano zajedničkom fotografijom.",
     description: [
-      "Grad, mjesec i godina proizlaze iz naziva fotografije. Ostala logistika nije potvrđena.",
+      "Ljetno okupljanje Bitcoin zajednice u Kraljevici u kolovozu 2024.",
     ],
     coverImage: "/images/events/kraljevica meetup august 2024.jpeg",
     dateLabel: "8. 2024.",
@@ -767,7 +746,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Fotografski zapis Bitcoin sadržaja i prostora s Plan ₿ događaja u Luganu 2024.",
     description: [
-      "Nazivi fotografija potvrđuju događaj, grad i godinu. Točan termin nije naveden.",
+      "Regionalna ekipa na Plan ₿ konferenciji u Luganu 2024.",
     ],
     coverImage: "/images/events/lugano 2024 planb.jpeg",
     dateLabel: "2024.",
@@ -784,7 +763,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Predavanja, paneli i susreti na Bitcoin konferenciji u Mariboru 2024.",
     description: [
-      "Fotografije pouzdano pripadaju istom konferencijskom događaju u Mariboru 2024. Mjesec se ne navodi jer nazivi datoteka nisu usklađeni.",
+      "Predavanja, paneli i regionalni susreti na Bitcoin konferenciji u Mariboru 2024.",
     ],
     coverImage: "/images/events/maribor conference november 2024.jpeg",
     dateLabel: "2024.",
@@ -802,7 +781,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Predavanja i zajedničko vrijeme na Bitcoin konferenciji u Podgorici 2024.",
     description: [
-      "Nazivi fotografija i metapodaci potvrđuju događaj u Podgorici tijekom 2024.",
+      "Predavanja i druženje zajednice na Bitcoin konferenciji u Podgorici 2024.",
     ],
     coverImage: "/images/events/podgorica conference 2024 3.jpeg",
     dateLabel: "2024.",
@@ -820,7 +799,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Razgovor i zajednička fotografija tijekom dokumentiranog posjeta prostoru Hub21.",
     description: [
-      "Fotografije pouzdano pripadaju istom posjetu Hub21 u Beogradu. Godina u nazivima datoteka proturječi metapodacima pa datum nije javno naveden.",
+      "Razgovor i druženje zajednice tijekom posjeta prostoru Hub21 u Beogradu.",
     ],
     coverImage: "/images/events/samson mow visit 2024.33.jpeg",
     dateLabel: "datum nije potvrđen",
@@ -838,7 +817,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Arhivska fotografija s Bitcoin događaja u Sofiji u 10. 2025.",
     description: [
-      "Grad, mjesec i godina proizlaze iz naziva fotografije. Naziv samog događaja nije potvrđen.",
+      "Susret regionalne Bitcoin ekipe na događaju u Sofiji u listopadu 2025.",
     ],
     coverImage: "/images/events/sofia btc october 2025.jpeg",
     dateLabel: "10. 2025.",
@@ -855,7 +834,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Arhivska fotografija regionalne ekipe s Bitcoin filmskog festivala u Varšavi.",
     description: [
-      "Događaj, grad i godina proizlaze iz naziva fotografije. Ne navodimo identitete osoba na fotografiji.",
+      "Regionalna ekipa na Bitcoin Film Festu u Varšavi 2024.",
     ],
     coverImage: "/images/events/warsaw btc film fest 2024.jpeg",
     dateLabel: "2024.",
@@ -871,7 +850,7 @@ export const eventDefinitions: EventEntry[] = [
     title: "BTC Beer u Nišu",
     summary: "Dokumentiran susret Bitcoin zajednice uz razgovor i piće u Nišu.",
     description: [
-      "Naziv fotografije potvrđuje događaj i grad. Godina u nazivu proturječi metapodacima pa datum nije javno naveden.",
+      "Neformalni BTC Beer susret i razgovor Bitcoin zajednice u Nišu.",
     ],
     coverImage: "/images/events/btc beer nis october 2024.jpeg",
     dateLabel: "datum nije potvrđen",
@@ -888,7 +867,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Prezentacija i razgovor u beogradskom Hub21 prostoru tijekom 2024.",
     description: [
-      "Grad i godina potvrđeni su nazivom fotografije i metapodacima. Mjesec nije naveden jer se izvori ne podudaraju.",
+      "Prezentacija i otvoreni razgovor u beogradskom prostoru Hub21 tijekom 2024.",
     ],
     coverImage: "/images/events/rockstar belgrade presentation may 2024.jpeg",
     dateLabel: "2024.",
@@ -907,7 +886,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Arhivska fotografija posjeta i razgovora u beogradskoj Bitcoin zajednici.",
     description: [
-      "Povezanost s posjetom proizlazi iz naziva fotografije. Javni datum nije potvrđen.",
+      "Posjet i druženje Bitcoin zajednice u prostoru Hub21 u Beogradu.",
     ],
     coverImage: "/images/events/rockstar belgrade visit.jpeg",
     dateLabel: "datum nije potvrđen",
@@ -925,7 +904,7 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Neformalni Bitcoin susret u Beogradu dokumentiran arhivskom fotografijom.",
     description: [
-      "Naziv fotografije potvrđuje događaj i grad. Godina u nazivu proturječi metapodacima pa datum nije javno naveden.",
+      "Neformalni Bitcoin Jam susret zajednice u Beogradu.",
     ],
     coverImage: "/images/events/bitcoin jam belgrade 2023.jpeg",
     dateLabel: "datum nije potvrđen",

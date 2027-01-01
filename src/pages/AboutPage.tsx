@@ -1,139 +1,151 @@
-import { ArrowUpRight, Send } from "lucide-react"
+import { ArrowUpRight, FolderKanban, Send } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
-import { BackLink } from "@/components/BackLink"
-import { CardGrid } from "@/components/CardGrid"
 import { Layout } from "@/components/Layout"
-import { Section } from "@/components/Section"
-import { CONTRIBUTE_URL, media, principles } from "@/data/site"
+import { PageHero } from "@/components/PageHero"
+import {
+  COMMUNITY_PROJECTS_URL,
+  CONTRIBUTE_URL,
+  media,
+} from "@/data/site"
 import { communityHref } from "@/lib/content"
+import { withBasePath } from "@/lib/routes"
 import { usePageMeta } from "@/lib/usePageMeta"
 
-function WorldMapHeroGraphic() {
-  return (
-    <figure
-      aria-label="Stilizirana karta svijeta s DvadesetJedan regijom u narančastoj boji"
-      className="mt-8 overflow-hidden rounded-[1.5rem] bg-[#120e0b] shadow-[var(--shadow-border)]"
-    >
-      <img
-        alt="DvadesetJedan na TwentyOne.World karti"
-        className="aspect-[1.9] min-h-[18rem] w-full object-cover"
-        decoding="async"
-        height={520}
-        loading="lazy"
-        src="/images/twentyone-world-map.svg"
-        width={1000}
-      />
-      <figcaption className="sr-only">
-        Karta svijeta prikazuje DvadesetJedan regiju kao narančasti dio otvorene
-        twentyone.world mreže.
-      </figcaption>
-    </figure>
-  )
-}
+const corePrinciples = [
+  {
+    title: "Samo Bitcoin",
+    text: "Fokus isključivo na Bitcoinu.",
+  },
+  {
+    title: "Na našim jezicima",
+    text: "O novcu i sigurnosti najlakše se uči i raspravlja na vlastitom jeziku.",
+  },
+  {
+    title: "Otvoreno",
+    text: "Podcast, članci, vodiči i druženja otvoreni su svima.",
+  },
+  {
+    title: "Otvoreni kod i arhiva",
+    text: "Stranica, prijevodi i vodiči nastaju javno na GitHubu.",
+  },
+] as const
 
 export function AboutPage() {
   usePageMeta(
     "O projektu | DvadesetJedan",
-    "DvadesetJedan je regionalni Bitcoin-only signal na našem jeziku i dio otvorenog TwentyOne.World koncepta.",
+    "DvadesetJedan je regionalna Bitcoin-only zajednica na našim jezicima i dio otvorene TwentyOne.World mreže.",
   )
 
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <BackLink href="/">Početna</BackLink>
-        <section className="overflow-hidden rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-11">
-          <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
-            <span className="size-1.5 rounded-full bg-primary" />
-            <span>O projektu</span>
-          </p>
-          <h1 className="safe-heading mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
-            O projektu
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-            DvadesetJedan je regionalni Bitcoin-only signal na našem jeziku:
-            mjesto za članke, livestream, događaje i zajednicu ljudi koji žele
-            razumjeti Bitcoin dublje i odgovornije.
-          </p>
-          <WorldMapHeroGraphic />
-        </section>
-
-        <Section
-          title="Što je DvadesetJedan?"
-          intro="DvadesetJedan okuplja bitcoinere s Balkana kroz javni sadržaj, razgovore, prijevode, Telegram grupu i lokalna druženja. Projekt je namjerno Bitcoin-only: bez tokena, bez trading signala, bez obećanja prinosa i bez kratkoročnog hypea."
-        >
-          <div className="rounded-[1.5rem] bg-card px-6 py-6 text-base leading-8 text-foreground shadow-[var(--shadow-border)]">
-            Lokalni jezik i regionalni kontekst nisu ukras, nego način da
-            razgovor o Bitcoinu bude bliži stvarnim pitanjima ljudi iz našeg
-            prostora.
-          </div>
-        </Section>
-
-        <Section
-          title="Zašto postoji?"
-          intro="Većina ljudi prvi put čuje za Bitcoin kroz cijenu, medijske naslove, cikluse rasta i pada ili površne rasprave o kriptovalutama. Takav ulaz često stvara više buke nego razumijevanja. DvadesetJedan postoji kako bi se Bitcoin promatrao kroz pitanje novca, štednje, inflacije, osobne odgovornosti, samostalnog skrbništva i dugoročnog razmišljanja."
-        >
-          <div className="rounded-[1.5rem] bg-card px-6 py-6 text-base leading-8 text-foreground shadow-[var(--shadow-border)]">
-            Cilj nije reći ljudima što da misle, nego stvoriti bolji prostor za
-            pitanja, izvore i dublje razumijevanje.
-          </div>
-        </Section>
-
-        <Section
-          title="Zašto Balkan treba Bitcoin signal?"
-          intro="Balkan dobro poznaje inflaciju, nestabilne institucije, migracije, valutne promjene i nepovjerenje u papirnati novac. Zato Bitcoin ovdje nije apstraktna tema, nego konkretno pitanje slobode, štednje, odgovornosti i dugoročnog planiranja."
-        >
-          <div className="rounded-[1.5rem] bg-card px-6 py-6 text-base leading-8 text-foreground shadow-[var(--shadow-border)]">
-            Regionalni signal pomaže da se globalna tema prevede u svakodnevni
-            život, bez kopiranja tuđeg jezika, hypea ili tržišne buke.
-          </div>
-        </Section>
-
-        <Section
-          title={
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
+        <PageHero
+          actions={
             <>
-              Dio otvorenog{" "}
-              <a
-                className="font-semibold hover:text-primary-strong"
-                href={media.twentyOneUrl}
-                rel="noopener noreferrer"
-                target="_blank"
+              <ActionButton
+                external
+                href={communityHref()}
+                icon={<Send className="size-4" />}
+                primary
               >
-                TwentyOne.World
-              </a>{" "}
-              koncepta
+                Telegram grupa
+              </ActionButton>
+              <ActionButton
+                href={COMMUNITY_PROJECTS_URL}
+                icon={<FolderKanban className="size-4" />}
+              >
+                Iz zajednice
+              </ActionButton>
+              <ActionButton
+                href={CONTRIBUTE_URL}
+                icon={<ArrowUpRight className="size-4" />}
+              >
+                Doprinesi
+              </ActionButton>
             </>
           }
-          intro="DvadesetJedan je regionalni izraz otvorenog twentyone koncepta: stalan Bitcoin signal, lokalni jezik i otvorena zajednica. Ideja nije graditi zatvoreni klub, nego javni prostor u kojem ljudi mogu učiti, pitati, doprinositi i povezivati se."
-        >
-          <div className="flex flex-wrap gap-3">
-            <ActionButton
-              href={media.twentyOneUrl}
-              icon={<ArrowUpRight className="size-4" />}
-              external
-              primary
-            >
-              Pogledaj TwentyOne.World
-            </ActionButton>
-            <ActionButton
-              href={communityHref()}
-              icon={<Send className="size-4" />}
-              external
-            >
-              Uđi u Telegram grupu
-            </ActionButton>
-            <ActionButton
-              href={CONTRIBUTE_URL}
-              icon={<ArrowUpRight className="size-4" />}
-            >
-              Doprinesi
-            </ActionButton>
-          </div>
-        </Section>
+          compact
+          intro="Regionalna Bitcoin-only zajednica na našim jezicima i dio otvorene TwentyOne.World mreže."
+          title="O projektu"
+        />
 
-        <Section title="Načela DvadesetJedan">
-          <CardGrid items={principles} />
-        </Section>
+        <figure className="mt-8 overflow-hidden rounded-[1.5rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
+          <img
+            alt="Karta svijeta s označenim regijama TwentyOne.World mreže"
+            className="aspect-[1.9] min-h-[14rem] w-full object-cover"
+            decoding="async"
+            height={520}
+            loading="lazy"
+            src={withBasePath("/images/twentyone-world-map.svg")}
+            width={1000}
+          />
+          <figcaption className="border-t border-white/10 px-5 py-3 text-xs leading-5 text-white/70">
+            DvadesetJedan je dio otvorene{" "}
+            <a
+              className="font-medium text-white underline underline-offset-4 hover:text-[#ff9f2e]"
+              href={media.twentyOneUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              TwentyOne.World
+            </a>{" "}
+            mreže koja okuplja lokalne Bitcoin zajednice po jezicima i regijama.
+          </figcaption>
+        </figure>
+
+        <section className="mt-8 space-y-4 text-base leading-8 text-muted-foreground">
+          <p>
+            DvadesetJedan okuplja ljude iz regije koje zanima Bitcoin. Svake
+            nedjelje radimo podcast uživo na YouTubeu, održavamo otvorene
+            susrete i kave, prevodimo ključne eseje i održavamo besplatne vodiče
+            za početnike.
+          </p>
+          <p>
+            Projekt vode volonteri iz zajednice kroz javni Telegram i otvoreni
+            GitHub repozitorij — svatko može predložiti članak, prijaviti
+            grešku, dopuniti bilješke ili pokrenuti kavu u svom gradu.
+          </p>
+        </section>
+
+        <section className="mt-10 grid gap-4 sm:grid-cols-2">
+          {corePrinciples.map((item) => (
+            <div
+              className="rounded-[1.35rem] bg-card px-5 py-5 shadow-[var(--shadow-border)]"
+              key={item.title}
+            >
+              <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground">
+                {item.title}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {item.text}
+              </p>
+            </div>
+          ))}
+        </section>
+
+        <section className="mt-10 flex flex-wrap gap-3">
+          <ActionButton
+            external
+            href={media.twentyOneUrl}
+            icon={<ArrowUpRight className="size-4" />}
+            primary
+          >
+            TwentyOne.World
+          </ActionButton>
+          <ActionButton
+            href={COMMUNITY_PROJECTS_URL}
+            icon={<FolderKanban className="size-4" />}
+          >
+            Projekti iz zajednice
+          </ActionButton>
+          <ActionButton
+            href={CONTRIBUTE_URL}
+            icon={<ArrowUpRight className="size-4" />}
+          >
+            Doprinesi
+          </ActionButton>
+        </section>
       </main>
     </Layout>
   )

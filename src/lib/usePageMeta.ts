@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
 import { absoluteUrl, siteConfig } from "@/data/siteConfig"
+import { BASE_PREFIX } from "@/lib/routes"
 
 type PageMetaOptions = {
   ogTitle?: string
@@ -73,17 +74,22 @@ function currentCanonicalUrl(pathname: string) {
 
 function defaultOgImageForPath(pathname: string) {
   const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`
-  if (
-    normalized === "/" ||
-    normalized === "/interni-koncept-21/" ||
-    /^\/dogadaji\/[^/]+\/$/.test(normalized) ||
-    /^\/livestream\/[^/]+\/$/.test(normalized)
-  ) {
+  if (normalized === "/" || /^\/livestream\/[^/]+\/$/.test(normalized)) {
     return siteConfig.defaultOgImage
   }
 
   const key = normalized.replace(/^\/|\/$/g, "").replace(/\//g, "-")
   return key ? `/og/${key}.png` : siteConfig.defaultOgImage
+}
+
+function encodeAbsoluteAssetUrl(value: string) {
+  if (/^https?:\/\//i.test(value)) return value
+  const normalized = value.startsWith("/") ? value : `/${value}`
+  try {
+    return new URL(encodeURI(decodeURI(normalized)), siteConfig.siteUrl).href
+  } catch {
+    return new URL(encodeURI(normalized), siteConfig.siteUrl).href
+  }
 }
 
 export function usePageMeta(
@@ -102,7 +108,7 @@ export function usePageMeta(
     const metaDescription =
       options.ogDescription ?? description ?? siteConfig.defaultDescription
     const requestedImage = options.image ?? defaultOgImageForPath(pathname)
-    const imageUrl = absoluteUrl(
+    const imageUrl = encodeAbsoluteAssetUrl(
       /\/social-preview\.svg(?:[?#]|$)/i.test(requestedImage)
         ? siteConfig.defaultOgImage
         : requestedImage,
@@ -114,13 +120,16 @@ export function usePageMeta(
         ? "video.other"
         : "website"
     const shouldNoindex =
-      options.noindex ?? title.startsWith("Stranica nije pronađena")
+      Boolean(BASE_PREFIX) ||
+      (options.noindex ?? title.startsWith("Stranica nije pronađena"))
 
-    const robotsContent = shouldNoindex
-      ? options.nofollow
-        ? "noindex, nofollow, noarchive"
-        : "noindex, follow"
-      : "index, follow"
+    const robotsContent = BASE_PREFIX
+      ? "noindex, nofollow, noarchive"
+      : shouldNoindex
+        ? options.nofollow
+          ? "noindex, nofollow, noarchive"
+          : "noindex, follow"
+        : "index, follow"
 
     updateCanonical(canonicalUrl)
 

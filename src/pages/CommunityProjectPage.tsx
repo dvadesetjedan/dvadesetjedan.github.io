@@ -1,5 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react"
-import { ArrowUpRight, Check, CheckCircle2, Copy, HeartHandshake } from "lucide-react"
+import { useEffect, useState } from "react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+} from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
@@ -13,12 +21,41 @@ import {
   type CommunityProject,
 } from "@/data/communityProjects"
 import { COMMUNITY_PROJECTS_URL, LIVESTREAM_URL } from "@/data/site"
+import { withBasePath } from "@/lib/routes"
 import { truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 
-const donationDisclaimer =
-  "Donacije idu izravno autoru ili projektu. DvadesetJedan ne posreduje i ne jamči za korištenje sredstava."
+const projectVisualBySlug: Record<string, { src: string; alt: string }> = {
+  "bitcoin-drustvo-slovenije": {
+    src: "/images/cities/ljubljana-960.webp",
+    alt: "Ljubljana — sjedište Bitcoin Društva Slovenije",
+  },
+  "villa-btc": {
+    src: "/events/villa-btc-split-podstrana.jpg",
+    alt: "Villa BTC događaj u Splitu",
+  },
+  "bitcoin-diploma-na-nasem-jeziku": {
+    src: "/images/pages/resursi.webp",
+    alt: "Uredno složene knjige i edukativni materijali",
+  },
+  "lux-bitcoin-clanci-i-prijevodi": {
+    src: "/images/pages/resursi.webp",
+    alt: "Uredno složene knjige i prijevodi",
+  },
+  bitchamler: {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: "Kreativni studio s mikrofonom i knjigom",
+  },
+  croatianhodl: {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: "Kreativni studio s mikrofonom i knjigom",
+  },
+  "bitcoin-filozofija-2022": {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: "Kreativni studio s mikrofonom i knjigom",
+  },
+}
 
 const helpBySlug: Record<string, string[]> = {
   bitchamler: [
@@ -31,36 +68,23 @@ const helpBySlug: Record<string, string[]> = {
     "pogledaj edukativne videe",
     "podijeli kanal s ljudima kojima bi mogao pomoći",
     "predloži temu za budući video",
-    "Marin može poslati dodatne linkove ili opis za objavu",
   ],
   "lux-bitcoin-clanci-i-prijevodi": [
     "otvori Luxov Substack",
     "podijeli korisne tekstove s ljudima kojima bi mogli pomoći",
-    "Lux može poslati dodatne linkove, opis ili istaknute tekstove za objavu",
   ],
   "villa-btc": [
     "otvori službenu Villa BTC stranicu",
-    "pogledaj DvadesetJedan event page",
+    "pogledaj stranicu susreta iz 2026. na DvadesetJedan",
     "podijeli događaj s bitcoinerima kojima bi mogao biti koristan",
   ],
-  "bitcoin-drustvo-slovenije": [
-    "otvori službenu stranicu",
-    "koristi unos kao regionalnu poveznicu, ne kao službenu preporuku",
-  ],
+  "bitcoin-drustvo-slovenije": ["otvori službenu stranicu"],
   "bitcoin-filozofija-2022": [
     "pogledaj playlistu ako te zanima filozofski sloj Bitcoina",
     "koristi epizode kao ulaz u teme poput slobode, odgovornosti, privatnosti, energije i duga",
     "podijeli serijal s ljudima kojima više odgovaraju dugi razgovori nego kratki uvodi",
-    "predloži u zajednici koje bi teme vrijedilo ponovno otvoriti u novim livestreamovima",
+    "predloži u zajednici koje bi teme vrijedilo ponovno otvoriti u novim epizodama podcasta",
   ],
-}
-
-function relationshipNote(project: CommunityProject) {
-  if (project.slug === "bitcoin-filozofija-2022") {
-    return "Ovo je arhivski doprinos člana zajednice kroz DvadesetJedan kanal."
-  }
-
-  return "Ovo nije službeni projekt DvadesetJedan zajednice."
 }
 
 function isNavigableHref(href: string) {
@@ -131,11 +155,9 @@ function NostrLinkCard({
 function LinkList({
   title,
   links,
-  note,
 }: {
   title: string
   links: CommunityProject["links"]
-  note?: ReactNode
 }) {
   if (!links.length) return null
 
@@ -147,12 +169,22 @@ function LinkList({
       <div className="mt-5 grid gap-3">
         {links.map((link) => {
           if (isNavigableHref(link.href)) {
+            const isPdf = link.type === "pdf"
+            const isExternal = link.href.startsWith("http")
             return (
               <ActionButton
                 download={downloadName(link)}
-                external={link.href.startsWith("http")}
+                external={isExternal}
                 href={link.href}
-                icon={<ArrowUpRight className="size-4" />}
+                icon={
+                  isPdf ? (
+                    <Download className="size-4" />
+                  ) : isExternal ? (
+                    <ArrowUpRight className="size-4" />
+                  ) : (
+                    <ArrowRight className="size-4" />
+                  )
+                }
                 key={`${link.label}-${link.href}`}
               >
                 {link.label}
@@ -180,7 +212,6 @@ function LinkList({
           )
         })}
       </div>
-      {note ? <div className="mt-5 border-t border-border/60 pt-4">{note}</div> : null}
     </section>
   )
 }
@@ -212,8 +243,11 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
   const helpItems = helpBySlug[project.slug] ?? [
     "otvori javne linkove projekta",
     "podijeli projekt s ljudima kojima bi mogao biti koristan",
-    "pošalji dodatne javne informacije za objavu",
   ]
+  const visual = projectVisualBySlug[project.slug] ?? {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: project.title,
+  }
 
   return (
     <Layout>
@@ -221,49 +255,51 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
         <BackLink href={COMMUNITY_PROJECTS_URL}>Iz zajednice</BackLink>
 
         <article className="overflow-hidden rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-11">
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="outline">
-              {communityProjectCategoryLabels[project.category]}
-            </Badge>
-            <Badge variant="outline">
-              {communityProjectStatusLabels[project.status]}
-            </Badge>
-            <Badge variant="outline">
-              {communityProjectRelationshipLabels[project.relationship]}
-            </Badge>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-center">
+            <div className="min-w-0">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="outline">
+                  {communityProjectCategoryLabels[project.category]}
+                </Badge>
+                <Badge variant="outline">
+                  {communityProjectStatusLabels[project.status]}
+                </Badge>
+                <Badge variant="outline">
+                  {communityProjectRelationshipLabels[project.relationship]}
+                </Badge>
+              </div>
+
+              <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.1rem]">
+                {project.title}
+              </h1>
+              <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">
+                {project.summary}
+              </p>
+
+              <p className="mt-4 text-xs font-medium text-muted-foreground">
+                {project.tags.slice(0, 4).join(" · ")}
+              </p>
+            </div>
+
+            <figure className="overflow-hidden rounded-[1.15rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
+              <img
+                alt={visual.alt}
+                className="aspect-[16/10] w-full object-cover"
+                decoding="async"
+                fetchPriority="high"
+                height={420}
+                loading="eager"
+                src={withBasePath(visual.src)}
+                width={672}
+              />
+            </figure>
           </div>
-
-          <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
-            {project.title}
-          </h1>
-          <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">
-            {project.summary}
-          </p>
-
-          <p className="mt-5 text-xs font-medium text-muted-foreground">
-            {project.tags.slice(0, 4).join(" · ")}
-          </p>
 
           <div className="mt-8 space-y-5 text-base leading-8 text-foreground">
             {project.description.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-
-          {!project.description.some((paragraph) =>
-            paragraph.includes("Ovo nije službeni projekt DvadesetJedan zajednice"),
-          ) ? (
-            <p className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-4 text-sm leading-7 text-foreground shadow-[var(--shadow-border)] sm:px-6">
-              {relationshipNote(project)}
-            </p>
-          ) : null}
-
-          {project.needsDetails ? (
-            <p className="mt-4 rounded-[1.25rem] bg-background/80 px-5 py-4 text-sm leading-7 text-muted-foreground shadow-[var(--shadow-border)] sm:px-6">
-              Ovaj unos je početna verzija. Projekt može poslati dodatni opis,
-              linkove ili materijale za objavu.
-            </p>
-          ) : null}
         </article>
 
         <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
@@ -298,39 +334,28 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
           </section>
         ) : null}
 
-        <div className="mt-8 grid items-start gap-5 lg:grid-cols-2">
+        <div
+          className={`mt-8 grid items-start gap-5 ${
+            regularLinks.length && donationLinks.length ? "lg:grid-cols-2" : ""
+          }`}
+        >
           <LinkList links={regularLinks} title="Linkovi projekta" />
-          <LinkList
-            links={donationLinks}
-            note={
-              <div className="flex gap-3 text-xs leading-6 text-muted-foreground">
-                <HeartHandshake className="mt-0.5 size-4 shrink-0 text-primary-strong" />
-                <div className="space-y-1.5">
-                  {project.donationNote ? (
-                    <p className="text-foreground">{project.donationNote}</p>
-                  ) : null}
-                  <p>{donationDisclaimer}</p>
-                </div>
-              </div>
-            }
-            title="Podrži projekt"
-          />
+          <LinkList links={donationLinks} title="Podrži projekt" />
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
           <ActionButton
             href={COMMUNITY_PROJECTS_URL}
-            icon={<ArrowUpRight className="size-4" />}
-            primary
+            icon={<ArrowLeft className="size-4" />}
           >
             Natrag na Iz zajednice
           </ActionButton>
           {project.status === "archive" ? (
             <ActionButton
               href={LIVESTREAM_URL}
-              icon={<ArrowUpRight className="size-4" />}
+              icon={<ArrowRight className="size-4" />}
             >
-              Otvori livestream arhivu
+              Otvori arhivu podcasta
             </ActionButton>
           ) : null}
         </div>

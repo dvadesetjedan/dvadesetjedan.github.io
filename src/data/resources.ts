@@ -48,7 +48,7 @@ export const resourceGroups: ResourceGroup[] = [
       },
       {
         title: "TwentyOne.World",
-        text: "Otvoreni koncept za lokalne Bitcoin zajednice i javni signal.",
+        text: "Otvorena mreža za lokalne Bitcoin zajednice i susrete.",
         href: media.twentyOneUrl,
         external: true,
       },
@@ -65,13 +65,13 @@ export const resourceGroups: ResourceGroup[] = [
       },
       {
         title: "Članci",
-        text: "Pisani Bitcoin signal i tekstovi za dublje razumijevanje.",
+        text: "Odabrani eseji i prijevodi za dublje razumijevanje Bitcoina.",
         href: ARTICLES_URL,
         external: false,
       },
       {
-        title: "Livestream",
-        text: "Razgovori, pitanja uživo i regionalna perspektiva.",
+        title: "Podcast",
+        text: "DvadesetJedan Podcast nedjeljom uživo i arhiva epizoda.",
         href: LIVESTREAM_URL,
         external: false,
       },

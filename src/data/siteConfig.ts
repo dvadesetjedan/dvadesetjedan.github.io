@@ -2,9 +2,9 @@ export const siteConfig = {
   siteName: "DvadesetJedan",
   siteUrl: "https://dvadesetjedan.com",
   githubPagesUrl: "https://dvadesetjedan.github.io",
-  defaultTitle: "DvadesetJedan | Bitcoin signal i druženja uživo",
+  defaultTitle: "DvadesetJedan | Bitcoin zajednica, podcast i susreti",
   defaultDescription:
-    "Bitcoin signal, otvorena zajednica i druženja uživo za ljude koji govore našim jezicima.",
+    "DvadesetJedan Podcast nedjeljom uživo, druženja u regiji i otvorena Bitcoin zajednica.",
   defaultOgImage: "/social-preview.png",
   locale: "hr_HR",
   languagePolicy:
@@ -18,13 +18,6 @@ export const siteConfig = {
     github: "https://github.com/dvadesetjedan/dvadesetjedan.github.io",
     meetup: "https://www.meetup.com/dvadeset-jedan/",
     twentyOneWorld: "https://twentyone.world/",
-  },
-  disclaimers: {
-    educationalOnly: "Sadržaj je obrazovne naravi.",
-    noFinancialAdvice: "Ne predstavlja financijski savjet.",
-    noLegalAdvice: "Ne predstavlja pravni savjet.",
-    noTaxAdvice: "Ne predstavlja porezni savjet.",
-    bitcoinOnly: "DvadesetJedan je Bitcoin-only projekt.",
   },
 } as const
 

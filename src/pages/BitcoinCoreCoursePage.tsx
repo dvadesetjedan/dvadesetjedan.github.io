@@ -28,16 +28,17 @@ import {
   Upload,
 } from "lucide-react"
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
   type ChangeEvent,
+  type KeyboardEvent,
 } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
-import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { OptimizedImage } from "@/components/OptimizedImage"
 import {
@@ -89,7 +90,6 @@ type CourseProgressState = {
   lessonNotes: Record<string, string>
   lastBookmark: LastBookmark | null
   quizAnswers: Record<string, number>
-  btcSavingsEur: number
 }
 
 const DEFAULT_PROGRESS: CourseProgressState = {
@@ -106,7 +106,6 @@ const DEFAULT_PROGRESS: CourseProgressState = {
   lessonNotes: {},
   lastBookmark: null,
   quizAnswers: {},
-  btcSavingsEur: 18000,
 }
 
 const PUBLISHED_LABS: ReadonlyArray<{
@@ -119,85 +118,309 @@ const PUBLISHED_LABS: ReadonlyArray<{
 ]
 
 const REF_BTC_PRICE_EUR = 90000
+const MAX_IMPORT_BYTES = 1_048_576
+const MAX_NOTE_CHARS = 10_000
+const MAX_TOTAL_NOTE_CHARS = 100_000
+const FORBIDDEN_KEYS = new Set(["__proto__", "prototype", "constructor"])
+
+function chapterKey(lessonId: string, time: string) {
+  return `${lessonId}@${time}`
+}
+
+function missionStepKey(week: number, stepIndex: number) {
+  return `w${week}-s${stepIndex}`
+}
+
+// Strict drip filtering: ONLY published weeks (<= PUBLISHED_MAX_WEEK) are accessible!
+const publishedWeeks = courseWeeks.filter((w) => w.week <= PUBLISHED_MAX_WEEK)
+const lockedWeeks = courseWeeks.filter((w) => w.week > PUBLISHED_MAX_WEEK)
+const publishedLessons = courseLessons.filter(
+  (lesson) => lesson.week <= PUBLISHED_MAX_WEEK,
+)
+
+const publishedQuizzes: readonly LessonQuiz[] = publishedLessons.flatMap(
+  (lesson) => lesson.quizzes ?? [],
+)
+
+const publishedActionIds: readonly string[] = publishedLessons.flatMap(
+  (lesson) => (lesson.actionItems ?? []).map((item) => item.id),
+)
+
+const publishedChapterKeys: readonly string[] = publishedLessons.flatMap(
+  (lesson) =>
+    (lesson.chapters ?? []).map((chapter) =>
+      chapterKey(lesson.id, chapter.time),
+    ),
+)
+
+const publishedMissionStepKeys: readonly string[] = publishedWeeks.flatMap(
+  (w) => w.missionSteps.map((_, idx) => missionStepKey(w.week, idx)),
+)
+
+const publishedWeekSet = new Set(publishedWeeks.map((w) => w.week))
+const publishedLessonIdSet = new Set(publishedLessons.map((l) => l.id))
+const publishedActionIdSet = new Set(publishedActionIds)
+const publishedChapterKeySet = new Set(publishedChapterKeys)
+const publishedMissionStepSet = new Set(publishedMissionStepKeys)
+const publishedLabIdSet = new Set<string>(PUBLISHED_LABS.map((l) => l.id))
+const equipmentIdSet = new Set(equipmentChecklistItems.map((e) => e.id))
+const publishedQuizMap = new Map<string, number>(
+  publishedQuizzes.map((q) => [q.id, q.options.length]),
+)
 
 const PROGRESS_CHANGE_EVENT = "dvadesetjedan:course-progress"
 let cachedRawProgress: string | null = null
 let cachedParsedProgress: CourseProgressState = DEFAULT_PROGRESS
+let lastStorageError: string | null = null
 
-function asStringArray(val: unknown): string[] {
-  if (!Array.isArray(val)) return []
-  return val.filter((item): item is string => typeof item === "string")
+function getStorageErrorSnapshot(): string | null {
+  return lastStorageError
 }
 
-function asNumberArray(val: unknown): number[] {
-  if (!Array.isArray(val)) return []
-  return val.filter((item): item is number => typeof item === "number")
+function getServerStorageErrorSnapshot(): string | null {
+  return null
 }
 
-function normalizeProgress(raw: unknown): CourseProgressState | null {
-  if (!raw || typeof raw !== "object") return null
-  const candidate = raw as Record<string, unknown>
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+function hasForbiddenKeys(value: unknown, depth = 0): boolean {
+  if (depth > 8 || !value || typeof value !== "object") return false
+  if (Array.isArray(value)) {
+    return value.some((item) => hasForbiddenKeys(item, depth + 1))
+  }
+  for (const key of Object.keys(value)) {
+    if (FORBIDDEN_KEYS.has(key)) return true
+    if (
+      hasForbiddenKeys(
+        (value as Record<string, unknown>)[key],
+        depth + 1,
+      )
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+function readAllowedStringArray(
+  value: unknown,
+  allowed: Set<string>,
+  strict: boolean,
+): string[] | null {
+  if (value === undefined) return []
+  if (!Array.isArray(value)) return strict ? null : []
+  const result: string[] = []
+  for (const item of value) {
+    if (typeof item !== "string" || !allowed.has(item)) {
+      if (strict) return null
+      continue
+    }
+    if (!result.includes(item)) result.push(item)
+  }
+  return result
+}
+
+function readAllowedNumberArray(
+  value: unknown,
+  allowed: Set<number>,
+  strict: boolean,
+): number[] | null {
+  if (value === undefined) return []
+  if (!Array.isArray(value)) return strict ? null : []
+  const result: number[] = []
+  for (const item of value) {
+    if (
+      typeof item !== "number" ||
+      !Number.isInteger(item) ||
+      !allowed.has(item)
+    ) {
+      if (strict) return null
+      continue
+    }
+    if (!result.includes(item)) result.push(item)
+  }
+  return result
+}
+
+const ALLOWED_PROGRESS_KEYS = new Set([
+  "completedLessons",
+  "watchedVideos",
+  "reviewedSlides",
+  "completedChapters",
+  "completedActions",
+  "completedLabs",
+  "completedEquipment",
+  "completedMissions",
+  "completedMissionSteps",
+  "flaggedLessons",
+  "lessonNotes",
+  "lastBookmark",
+  "quizAnswers",
+  // Legacy key tolerated only on non-strict localStorage read (stripped immediately).
+  "btcSavingsEur",
+])
+
+function normalizeProgress(
+  raw: unknown,
+  options: { strict?: boolean } = {},
+): CourseProgressState | null {
+  const strict = Boolean(options.strict)
+  if (!isPlainObject(raw) || hasForbiddenKeys(raw)) return null
+  if (strict) {
+    for (const key of Object.keys(raw)) {
+      if (key === "btcSavingsEur" || !ALLOWED_PROGRESS_KEYS.has(key)) {
+        return null
+      }
+    }
+  }
   if (
-    !Array.isArray(candidate.completedLessons) &&
-    !Array.isArray(candidate.watchedVideos)
+    !Array.isArray(raw.completedLessons) &&
+    !Array.isArray(raw.watchedVideos)
   ) {
     return null
   }
 
-  const completedLessons = asStringArray(candidate.completedLessons)
-  const watchedRaw = asStringArray(candidate.watchedVideos)
-  const watchedVideos = Array.from(new Set([...watchedRaw, ...completedLessons]))
-  const reviewedSlides = asStringArray(candidate.reviewedSlides)
-  const completedChapters = asStringArray(candidate.completedChapters)
-  const completedActions = asStringArray(candidate.completedActions)
-  const validLabSet = new Set<string>(PUBLISHED_LABS.map((l) => l.id))
-  const completedLabs = asStringArray(candidate.completedLabs).filter(
-    (id): id is CourseLabId => validLabSet.has(id),
+  const completedLessons = readAllowedStringArray(
+    raw.completedLessons,
+    publishedLessonIdSet,
+    strict,
   )
-  const completedEquipment = asStringArray(candidate.completedEquipment)
-  const completedMissions = asNumberArray(candidate.completedMissions)
-  const completedMissionSteps = asStringArray(candidate.completedMissionSteps)
-  const flaggedLessons = asStringArray(candidate.flaggedLessons)
+  const watchedRaw = readAllowedStringArray(
+    raw.watchedVideos,
+    publishedLessonIdSet,
+    strict,
+  )
+  const reviewedSlides = readAllowedStringArray(
+    raw.reviewedSlides,
+    publishedLessonIdSet,
+    strict,
+  )
+  const completedChapters = readAllowedStringArray(
+    raw.completedChapters,
+    publishedChapterKeySet,
+    strict,
+  )
+  const completedActions = readAllowedStringArray(
+    raw.completedActions,
+    publishedActionIdSet,
+    strict,
+  )
+  const completedLabs = readAllowedStringArray(
+    raw.completedLabs,
+    publishedLabIdSet,
+    strict,
+  ) as CourseLabId[] | null
+  const completedEquipment = readAllowedStringArray(
+    raw.completedEquipment,
+    equipmentIdSet,
+    strict,
+  )
+  const completedMissions = readAllowedNumberArray(
+    raw.completedMissions,
+    publishedWeekSet,
+    strict,
+  )
+  const completedMissionSteps = readAllowedStringArray(
+    raw.completedMissionSteps,
+    publishedMissionStepSet,
+    strict,
+  )
+  const flaggedLessons = readAllowedStringArray(
+    raw.flaggedLessons,
+    publishedLessonIdSet,
+    strict,
+  )
+
+  if (
+    !completedLessons ||
+    !watchedRaw ||
+    !reviewedSlides ||
+    !completedChapters ||
+    !completedActions ||
+    !completedLabs ||
+    !completedEquipment ||
+    !completedMissions ||
+    !completedMissionSteps ||
+    !flaggedLessons
+  ) {
+    return null
+  }
+
+  const watchedVideos = Array.from(new Set([...watchedRaw, ...completedLessons]))
 
   const lessonNotes: Record<string, string> = {}
-  if (candidate.lessonNotes && typeof candidate.lessonNotes === "object") {
-    for (const [k, v] of Object.entries(
-      candidate.lessonNotes as Record<string, unknown>,
-    )) {
-      if (typeof v === "string") lessonNotes[k] = v
-    }
-  }
-
-  const quizAnswers: Record<string, number> = {}
-  if (candidate.quizAnswers && typeof candidate.quizAnswers === "object") {
-    for (const [k, v] of Object.entries(
-      candidate.quizAnswers as Record<string, unknown>,
-    )) {
-      if (typeof v === "number") quizAnswers[k] = v
-    }
-  }
-
-  let lastBookmark: LastBookmark | null = null
-  if (candidate.lastBookmark && typeof candidate.lastBookmark === "object") {
-    const bm = candidate.lastBookmark as Record<string, unknown>
-    if (
-      typeof bm.lessonId === "string" &&
-      typeof bm.chapterTime === "string" &&
-      typeof bm.chapterTitle === "string"
-    ) {
-      lastBookmark = {
-        lessonId: bm.lessonId,
-        chapterTime: bm.chapterTime,
-        chapterTitle: bm.chapterTitle,
+  if (raw.lessonNotes !== undefined) {
+    if (!isPlainObject(raw.lessonNotes)) {
+      if (strict) return null
+    } else {
+      let totalChars = 0
+      for (const [k, v] of Object.entries(raw.lessonNotes)) {
+        if (!publishedLessonIdSet.has(k) || typeof v !== "string") {
+          if (strict) return null
+          continue
+        }
+        if (v.length > MAX_NOTE_CHARS || totalChars + v.length > MAX_TOTAL_NOTE_CHARS) {
+          if (strict) return null
+          const remaining = MAX_TOTAL_NOTE_CHARS - totalChars
+          if (remaining > 0) {
+            const clipped = v.slice(0, Math.min(MAX_NOTE_CHARS, remaining))
+            lessonNotes[k] = clipped
+            totalChars += clipped.length
+          }
+          continue
+        }
+        lessonNotes[k] = v
+        totalChars += v.length
       }
     }
   }
 
-  const btcSavingsEur =
-    typeof candidate.btcSavingsEur === "number" &&
-    Number.isFinite(candidate.btcSavingsEur)
-      ? candidate.btcSavingsEur
-      : DEFAULT_PROGRESS.btcSavingsEur
+  const quizAnswers: Record<string, number> = {}
+  if (raw.quizAnswers !== undefined) {
+    if (!isPlainObject(raw.quizAnswers)) {
+      if (strict) return null
+    } else {
+      for (const [k, v] of Object.entries(raw.quizAnswers)) {
+        const optionCount = publishedQuizMap.get(k)
+        if (
+          optionCount === undefined ||
+          typeof v !== "number" ||
+          !Number.isInteger(v) ||
+          v < 0 ||
+          v >= optionCount
+        ) {
+          if (strict) return null
+          continue
+        }
+        quizAnswers[k] = v
+      }
+    }
+  }
+
+  let lastBookmark: LastBookmark | null = null
+  if (raw.lastBookmark !== undefined && raw.lastBookmark !== null) {
+    if (!isPlainObject(raw.lastBookmark)) {
+      if (strict) return null
+    } else {
+      const { lessonId, chapterTime, chapterTitle } = raw.lastBookmark
+      if (
+        typeof lessonId === "string" &&
+        publishedLessonIdSet.has(lessonId) &&
+        typeof chapterTime === "string" &&
+        /^\d{1,2}:[0-5]\d(?::[0-5]\d)?$/.test(chapterTime) &&
+        typeof chapterTitle === "string" &&
+        chapterTitle.length <= 240
+      ) {
+        lastBookmark = { lessonId, chapterTime, chapterTitle }
+      } else if (strict) {
+        return null
+      }
+    }
+  }
 
   return {
     completedLessons,
@@ -213,7 +436,6 @@ function normalizeProgress(raw: unknown): CourseProgressState | null {
     lessonNotes,
     lastBookmark,
     quizAnswers,
-    btcSavingsEur,
   }
 }
 
@@ -222,13 +444,15 @@ function readProgressSnapshot(): CourseProgressState {
   try {
     const raw = window.localStorage.getItem(COURSE_STORAGE_KEY)
     if (raw === cachedRawProgress) return cachedParsedProgress
-    cachedRawProgress = raw
     if (!raw) {
+      cachedRawProgress = raw
       cachedParsedProgress = DEFAULT_PROGRESS
       return cachedParsedProgress
     }
     const parsed: unknown = JSON.parse(raw)
-    cachedParsedProgress = normalizeProgress(parsed) ?? DEFAULT_PROGRESS
+    const normalized = normalizeProgress(parsed, { strict: false }) ?? DEFAULT_PROGRESS
+    cachedRawProgress = raw
+    cachedParsedProgress = normalized
     return cachedParsedProgress
   } catch {
     return DEFAULT_PROGRESS
@@ -257,19 +481,23 @@ function writeProgress(
   updater:
     | CourseProgressState
     | ((prev: CourseProgressState) => CourseProgressState),
-) {
+): boolean {
   const current = readProgressSnapshot()
   const next = typeof updater === "function" ? updater(current) : updater
   const serialized = JSON.stringify(next)
-  cachedRawProgress = serialized
-  cachedParsedProgress = next
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(COURSE_STORAGE_KEY, serialized)
-    } catch {
-      // Ignore storage quota errors
-    }
+  if (typeof window === "undefined") return false
+  try {
+    window.localStorage.setItem(COURSE_STORAGE_KEY, serialized)
+    cachedRawProgress = serialized
+    cachedParsedProgress = next
+    lastStorageError = null
     window.dispatchEvent(new Event(PROGRESS_CHANGE_EVENT))
+    return true
+  } catch {
+    lastStorageError =
+      "Preglednik nije dopustio spremanje napretka (localStorage je pun ili blokiran)."
+    window.dispatchEvent(new Event(PROGRESS_CHANGE_EVENT))
+    return false
   }
 }
 
@@ -303,12 +531,10 @@ function chapterUrl(url: string, time: string) {
   return target.href
 }
 
-function chapterKey(lessonId: string, time: string) {
-  return `${lessonId}@${time}`
-}
-
-function missionStepKey(week: number, stepIndex: number) {
-  return `w${week}-s${stepIndex}`
+function markdownCodeFence(text: string): string {
+  const matches = text.match(/`+/g) ?? []
+  const maxRun = matches.reduce((max, run) => Math.max(max, run.length), 0)
+  return "`".repeat(Math.max(3, maxRun + 1))
 }
 
 function chapterGroupPictogram(title: string): {
@@ -330,40 +556,9 @@ function toggleInArray<T>(items: readonly T[], target: T): T[] {
     : [...items, target]
 }
 
-// Strict drip filtering: ONLY published weeks (<= PUBLISHED_MAX_WEEK) are accessible!
-const publishedWeeks = courseWeeks.filter((w) => w.week <= PUBLISHED_MAX_WEEK)
-const lockedWeeks = courseWeeks.filter((w) => w.week > PUBLISHED_MAX_WEEK)
-const publishedLessons = courseLessons.filter(
-  (lesson) => lesson.week <= PUBLISHED_MAX_WEEK,
-)
-
-const publishedQuizzes: readonly LessonQuiz[] = publishedLessons.flatMap(
-  (lesson) => lesson.quizzes ?? [],
-)
-
-const publishedActionIds: readonly string[] = publishedLessons.flatMap(
-  (lesson) => (lesson.actionItems ?? []).map((item) => item.id),
-)
-
-const publishedChapterKeys: readonly string[] = publishedLessons.flatMap(
-  (lesson) =>
-    (lesson.chapters ?? []).map((chapter) =>
-      chapterKey(lesson.id, chapter.time),
-    ),
-)
-
-const publishedMissionStepKeys: readonly string[] = publishedWeeks.flatMap(
-  (w) => w.missionSteps.map((_, idx) => missionStepKey(w.week, idx)),
-)
-
-const publishedLessonIdSet = new Set(publishedLessons.map((l) => l.id))
-const publishedActionIdSet = new Set(publishedActionIds)
-const publishedChapterKeySet = new Set(publishedChapterKeys)
-const publishedMissionStepSet = new Set(publishedMissionStepKeys)
-
 export function BitcoinCoreCoursePage() {
   usePageMeta(
-    "Bitcoin Core Self-Custody Tečaj | DvadesetJedan",
+    "Bitcoin Core Tečaj | DvadesetJedan",
     "Besplatni interaktivni tečaj samostalnog skrbništva nad Bitcoinom: generički hardver, Linux, Bitcoin Core, KeePassXC, GPG i PSBT na DvadesetJedan.",
   )
 
@@ -372,7 +567,42 @@ export function BitcoinCoreCoursePage() {
     readProgressSnapshot,
     getServerProgressSnapshot,
   )
+  const storageError = useSyncExternalStore(
+    subscribeProgress,
+    getStorageErrorSnapshot,
+    getServerStorageErrorSnapshot,
+  )
   const setProgress = writeProgress
+
+  // Volatile budget slider value — intentionally never persisted to localStorage.
+  const [btcSavingsEur, setBtcSavingsEur] = useState(18000)
+
+  // Strip legacy btcSavingsEur from localStorage on mount so old financial values do not linger.
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    try {
+      const raw = window.localStorage.getItem(COURSE_STORAGE_KEY)
+      if (!raw) return
+      const parsed: unknown = JSON.parse(raw)
+      if (
+        isPlainObject(parsed) &&
+        Object.prototype.hasOwnProperty.call(parsed, "btcSavingsEur")
+      ) {
+        const cleaned =
+          normalizeProgress(parsed, { strict: false }) ?? DEFAULT_PROGRESS
+        const serialized = JSON.stringify(cleaned)
+        window.localStorage.setItem(COURSE_STORAGE_KEY, serialized)
+        cachedRawProgress = serialized
+        cachedParsedProgress = cleaned
+        lastStorageError = null
+        window.dispatchEvent(new Event(PROGRESS_CHANGE_EVENT))
+      }
+    } catch {
+      lastStorageError =
+        "Nije moguće ukloniti stari spremljeni iznos iz preglednika (localStorage je nedostupan)."
+      window.dispatchEvent(new Event(PROGRESS_CHANGE_EVENT))
+    }
+  }, [])
 
   const [activeWeek, setActiveWeek] = useState(1)
   const [activeLessonId, setActiveLessonId] = useState<string>("1.1")
@@ -388,7 +618,14 @@ export function BitcoinCoreCoursePage() {
   const [copiedPrompt, setCopiedPrompt] = useState(false)
   const [copiedChaptersId, setCopiedChaptersId] = useState<string | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
+  const [includeNotesInExport, setIncludeNotesInExport] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [pendingImport, setPendingImport] = useState<CourseProgressState | null>(
+    null,
+  )
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const activeReaderRef = useRef<FileReader | null>(null)
+  const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
 
   // Q&A Question Builder (strictly published lessons)
   const [qaLessonId, setQaLessonId] = useState("1.4C")
@@ -674,9 +911,9 @@ export function BitcoinCoreCoursePage() {
 
   const displayedLessons = viewMode === "step" ? [activeLesson] : weekLessons
 
-  const maxHardwareBudgetEur = Math.round(progress.btcSavingsEur / 60)
+  const maxHardwareBudgetEur = Math.round(btcSavingsEur / 60)
   const approxBits = Math.round(
-    (progress.btcSavingsEur / REF_BTC_PRICE_EUR) * 1_000_000,
+    (btcSavingsEur / REF_BTC_PRICE_EUR) * 1_000_000,
   )
 
   // Granular toggle handlers
@@ -987,24 +1224,38 @@ export function BitcoinCoreCoursePage() {
     selectLessonById(nextIncompleteLesson?.id ?? "1.1")
   }
 
-  const sendNoteToQaBuilder = (lessonId: string) => {
-    const note = progress.lessonNotes[lessonId]?.trim() ?? ""
+  const handleQaLessonChange = (lessonId: string, nextText?: string) => {
     setQaLessonId(lessonId)
     if (
       progress.lastBookmark &&
       progress.lastBookmark.lessonId === lessonId &&
       progress.lastBookmark.chapterTime
     ) {
-      setQaMinute(progress.lastBookmark.chapterTime)
+      const bm = progress.lastBookmark.chapterTime.trim()
+      const parts = bm.split(":")
+      setQaMinute(
+        parts.length === 2
+          ? `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}`
+          : bm,
+      )
     } else {
       setQaMinute("00:00")
     }
-    if (note) setQaText(note)
+    setQaText(nextText ?? "")
+    setCopiedQa(false)
+  }
+
+  const sendNoteToQaBuilder = (lessonId: string) => {
+    const note = progress.lessonNotes[lessonId]?.trim() ?? ""
+    handleQaLessonChange(lessonId, note)
     document.getElementById("qa-seminar")?.scrollIntoView({ behavior: "smooth" })
   }
 
   const handleExportProgress = () => {
-    const blob = new Blob([JSON.stringify(progress, null, 2)], {
+    const payload: CourseProgressState = includeNotesInExport
+      ? progress
+      : { ...progress, lessonNotes: {} }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     })
     const url = URL.createObjectURL(blob)
@@ -1023,7 +1274,7 @@ export function BitcoinCoreCoursePage() {
     const formattedDate = `${dd}.${mm}.${yyyy}.`
 
     const lines: string[] = [
-      `# DvadesetJedan — Dnevnik učenja (Bitcoin Core Self-Custody Tečaj)`,
+      `# DvadesetJedan — Dnevnik učenja (Bitcoin Core Tečaj)`,
       ``,
       `- Datum izvoza: ${formattedDate}`,
       `- Ukupni napredak Tjedna 1: ${doneCheckpoints}/${totalCheckpoints} stavki (${overallPercent}%)`,
@@ -1031,6 +1282,7 @@ export function BitcoinCoreCoursePage() {
       `- Provjera razumijevanja: ${passedQuizCount}/${totalQuizzes} točnih odgovora`,
       `- Isprobani simulatori: ${completedLabsCount}/${totalLabs}`,
       `- Spremnost opreme: ${completedEquipmentCount}/${totalEquipment}`,
+      `- Osobne bilješke uključene: ${includeNotesInExport ? "Da (nešifriran tekst)" : "Ne"}`,
       ``,
       `## Pregled po lekcijama (Tjedan 1)`,
       ``,
@@ -1046,9 +1298,12 @@ export function BitcoinCoreCoursePage() {
       lines.push(
         `  - Video: ${st?.videoDone ? "Pogledan ✓" : "Nije označen"} | PDF slajdovi: ${st?.slidesDone ? "Pregledani ✓" : "Nisu označeni"} | Koraci: ${st?.doneActionsCount ?? 0}/${st?.totalActionsCount ?? 0} | Poglavlja: ${st?.doneChaptersCount ?? 0}/${st?.totalChaptersCount ?? 0} | Kviz: ${st?.passedQuizCount ?? 0}/${st?.totalQuizCount ?? 0}`,
       )
-      const note = progress.lessonNotes[lesson.id]?.trim()
-      if (note) {
-        lines.push(`  - Bilješka: ${note.replace(/\n+/g, " ")}`)
+      if (includeNotesInExport) {
+        const note = progress.lessonNotes[lesson.id]?.trim()
+        if (note) {
+          const fence = markdownCodeFence(note)
+          lines.push(``, `  Bilješka:`, ``, `${fence}text`, note, fence, ``)
+        }
       }
     }
 
@@ -1071,24 +1326,64 @@ export function BitcoinCoreCoursePage() {
 
   const handleImportProgress = (event: ChangeEvent<HTMLInputElement>) => {
     setImportError(null)
+    setPendingImport(null)
+    setConfirmReset(false)
     const file = event.target.files?.[0]
+    event.target.value = ""
     if (!file) return
+    if (file.size > MAX_IMPORT_BYTES) {
+      setImportError("Datoteka je prevelika (najviše 1 MiB).")
+      return
+    }
+    activeReaderRef.current?.abort()
     const reader = new FileReader()
+    activeReaderRef.current = reader
     reader.onload = () => {
+      if (activeReaderRef.current !== reader) return
+      activeReaderRef.current = null
       try {
         const parsed: unknown = JSON.parse(String(reader.result ?? ""))
-        const normalized = normalizeProgress(parsed)
+        const normalized = normalizeProgress(parsed, { strict: true })
         if (!normalized) {
-          setImportError("Datoteka nema ispravan format napretka tečaja.")
+          setImportError(
+            "Datoteka ne odgovara važećem formatu ili sadrži nepoznate ID-jeve.",
+          )
           return
         }
-        setProgress(normalized)
+        if (doneCheckpoints > 0 || notesCount > 0) {
+          setPendingImport(normalized)
+        } else {
+          setProgress(normalized)
+        }
       } catch {
         setImportError("Neuspješno čitanje JSON datoteke.")
       }
     }
+    reader.onerror = () => {
+      if (activeReaderRef.current === reader) activeReaderRef.current = null
+      setImportError("Neuspješno čitanje JSON datoteke.")
+    }
+    reader.onabort = () => {
+      if (activeReaderRef.current === reader) activeReaderRef.current = null
+    }
     reader.readAsText(file)
-    event.target.value = ""
+  }
+
+  const handleConfirmReset = () => {
+    activeReaderRef.current?.abort()
+    activeReaderRef.current = null
+    setPendingImport(null)
+    setImportError(null)
+    setConfirmReset(false)
+    setProgress(DEFAULT_PROGRESS)
+  }
+
+  const handleConfirmImport = () => {
+    if (!pendingImport) return
+    const next = pendingImport
+    setPendingImport(null)
+    setImportError(null)
+    setProgress(next)
   }
 
   const handleCopyAuditPrompt = async () => {
@@ -1115,9 +1410,27 @@ export function BitcoinCoreCoursePage() {
     }
   }
 
-  const formattedQaMessage = `[Q&A Tečaj · Lekcija ${qaLessonId} · min ${qaMinute || "00:00"}]\n${qaText.trim() || "(Upiši svoje pitanje ili korak gdje je zapelo)"}`
+  const selectedQaLesson =
+    publishedLessons.find((l) => l.id === qaLessonId) ?? publishedLessons[0]
+  const qaDurationSeconds = selectedQaLesson
+    ? parseDurationSeconds(selectedQaLesson.duration)
+    : 0
+  const qaMinuteTrimmed = qaMinute.trim()
+  const qaMinuteFormatValid = /^\d{2}:[0-5]\d$/.test(qaMinuteTrimmed)
+  const qaMinuteSeconds = qaMinuteFormatValid
+    ? parseDurationSeconds(qaMinuteTrimmed)
+    : -1
+  const qaMinuteError = !qaMinuteFormatValid
+    ? "Upiši vrijeme u obliku MM:SS (npr. 08:15)."
+    : qaDurationSeconds > 0 && qaMinuteSeconds >= qaDurationSeconds
+      ? `Vrijeme mora biti kraće od trajanja lekcije (${selectedQaLesson.duration}).`
+      : null
+  const canCopyQa = qaText.trim().length > 0 && !qaMinuteError
+
+  const formattedQaMessage = `[Q&A Tečaj · Lekcija ${qaLessonId} · min ${qaMinuteTrimmed}]\n${qaText.trim()}`
 
   const handleCopyQa = async () => {
+    if (!canCopyQa) return
     try {
       await navigator.clipboard.writeText(formattedQaMessage)
       setCopiedQa(true)
@@ -1125,6 +1438,25 @@ export function BitcoinCoreCoursePage() {
     } catch {
       setCopiedQa(false)
     }
+  }
+
+  const handleCourseTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    const count = weekLessons.length
+    if (!count) return
+    let nextIndex = -1
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % count
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + count) % count
+    else if (event.key === "Home") nextIndex = 0
+    else if (event.key === "End") nextIndex = count - 1
+    if (nextIndex < 0) return
+    event.preventDefault()
+    const target = weekLessons[nextIndex]
+    setActiveLessonId(target.id)
+    setViewMode("step")
+    tabRefs.current.get(target.id)?.focus()
   }
 
   const jumpToLab = (labId: string) => {
@@ -1199,7 +1531,7 @@ export function BitcoinCoreCoursePage() {
                 </span>
               ) : null}
               {lesson.chapterGroup ? (
-                <span className="rounded-full bg-primary/12 px-3 py-1 font-semibold text-primary-strong">
+                <span className="rounded-full bg-secondary px-3 py-1 font-semibold text-primary-strong">
                   {lesson.chapterGroup}
                 </span>
               ) : null}
@@ -1222,7 +1554,7 @@ export function BitcoinCoreCoursePage() {
               aria-pressed={isFlagged}
               className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold shadow-[var(--shadow-border)] transition-[background-color,color,scale] duration-150 active:scale-[0.96] motion-reduce:transition-none ${
                 isFlagged
-                  ? "bg-primary/18 text-primary-strong"
+                  ? "bg-secondary text-primary-strong ring-1 ring-primary/45"
                   : "bg-card text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => toggleFlagLesson(lesson.id)}
@@ -1351,7 +1683,7 @@ export function BitcoinCoreCoursePage() {
           id={`video-stage-${lesson.id}`}
         >
           {activeEmbedUrl && playingVideo ? (
-            <div className="aspect-video overflow-hidden rounded-[1.5rem] bg-[#17110d] shadow-[var(--shadow-border)]">
+            <div className="aspect-video overflow-hidden rounded-[1.5rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
               <iframe
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -1363,12 +1695,12 @@ export function BitcoinCoreCoursePage() {
               />
             </div>
           ) : (
-            <div className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#1b140f] px-5 py-7 text-[#fbf6ef] shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
+            <div className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#0d0f12] px-5 py-7 text-[#f3f4f6] shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
               {lesson.visualImage ? (
                 <OptimizedImage
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-38 saturate-[0.88]"
+                  className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-35 saturate-[0.88]"
                   decoding="async"
                   height={756}
                   loading="lazy"
@@ -1382,34 +1714,34 @@ export function BitcoinCoreCoursePage() {
                 className="pointer-events-none absolute inset-0 -z-10"
                 style={{
                   background:
-                    "linear-gradient(105deg, rgba(23, 17, 13, 0.96) 0%, rgba(27, 20, 15, 0.89) 55%, rgba(27, 20, 15, 0.72) 100%), radial-gradient(circle at 14% 20%, rgba(247, 147, 26, 0.22), transparent 46%)",
+                    "linear-gradient(105deg, rgba(13, 15, 18, 0.96) 0%, rgba(21, 24, 29, 0.9) 55%, rgba(21, 24, 29, 0.78) 100%)",
                 }}
               />
 
               <div className="relative z-10 flex flex-col justify-between gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-xs font-semibold text-[#ffd7a6] backdrop-blur-xs">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#f3f4f6] backdrop-blur-xs">
                     <PlayCircle className="size-4 shrink-0 text-[#f7931a]" />
                     <span>
                       {lesson.videoPlaceholderBadge ??
                         `Video lekcija (${lesson.duration}) · DvadesetJedan`}
                     </span>
                   </span>
-                  <span className="rounded-full bg-black/35 px-3 py-1 font-mono text-xs font-semibold text-[#fbf6ef] backdrop-blur-xs tabular-nums">
+                  <span className="rounded-full bg-black/40 px-3 py-1 font-mono text-xs font-semibold text-[#f3f4f6] backdrop-blur-xs tabular-nums">
                     {videoDone ? "✓ Pogledano · " : ""}
                     {lesson.id} · {lesson.duration}
                   </span>
                 </div>
 
                 <div className="max-w-3xl">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f7a53c]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9f2e]">
                     DvadesetJedan YouTube kanal · Bitcoin Core Tečaj
                   </p>
-                  <h4 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[#fffaf4] sm:text-2xl">
+                  <h4 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white sm:text-2xl">
                     {lesson.title}
                   </h4>
                   {lesson.videoPlaceholderHighlights?.length ? (
-                    <ul className="mt-3.5 space-y-2 text-xs leading-6 text-[#efe0ce] sm:text-sm">
+                    <ul className="mt-3.5 space-y-2 text-xs leading-6 text-[#d1d5db] sm:text-sm">
                       {lesson.videoPlaceholderHighlights.map((highlight) => (
                         <li className="flex items-start gap-2.5" key={highlight}>
                           <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#f7931a]" />
@@ -1627,7 +1959,7 @@ export function BitcoinCoreCoursePage() {
 
           {/* Honest Engineering Caveat */}
           {lesson.honestCaveat ? (
-            <div className="rounded-[1.25rem] border-l-4 border-chart-2 bg-chart-2/10 px-5 py-4 text-sm leading-7 text-foreground sm:px-6">
+            <div className="callout-accent callout-accent-teal rounded-[1.25rem] bg-chart-2/10 px-6 py-4 text-sm leading-7 text-foreground">
               <div className="flex items-center gap-2.5">
                 <CoursePictogram size="sm" tone="teal" topic="shield-caveat" />
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-chart-2">
@@ -1740,8 +2072,8 @@ export function BitcoinCoreCoursePage() {
                             <span
                               className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold shadow-[var(--shadow-border)] tabular-nums ${
                                 isBookmarkedHere
-                                  ? "bg-primary/20 text-primary-strong"
-                                  : "bg-background text-primary-strong group-hover:bg-primary/14"
+                                  ? "bg-secondary text-primary-strong ring-1 ring-primary/45"
+                                  : "bg-background text-primary-strong group-hover:bg-secondary"
                               }`}
                             >
                               ▶ {chapter.time}
@@ -1768,7 +2100,7 @@ export function BitcoinCoreCoursePage() {
 
                       <div className="flex flex-wrap items-center gap-2">
                         {isBookmarkedHere ? (
-                          <span className="rounded-full bg-primary/14 px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong">
+                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong">
                             Zadnje gledano
                           </span>
                         ) : null}
@@ -1937,8 +2269,8 @@ export function BitcoinCoreCoursePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-medium text-muted-foreground">
                   {lessonNoteValue.trim()
-                    ? "Spremljeno lokalno ✓"
-                    : "Ostaje samo u tvom pregledniku"}
+                    ? "Spremljeno nešifrirano u localStorage ovog preglednika ✓"
+                    : "Ostaje nešifrirano lokalno u ovom pregledniku"}
                 </span>
                 {lessonNoteValue.trim() ? (
                   <button
@@ -2113,36 +2445,33 @@ export function BitcoinCoreCoursePage() {
   return (
     <Layout>
       <main className="pb-20">
-        {/* Full-Bleed Illustrated Hero Banner + Multi-Track Study Progress Dashboard */}
-        <section className="relative isolate overflow-hidden border-b border-border/65 bg-[#fbf6ef] dark:bg-background">
-          <OptimizedImage
-            alt="Generički crni prijenosnik uz USB stick i šalicu kave na drvenom radnom stolu"
-            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] dark:brightness-[0.58] dark:saturate-[0.85] sm:object-right"
-            decoding="async"
-            fetchPriority="high"
-            height={756}
-            loading="eager"
-            pictureClassName="pointer-events-none absolute inset-0 -z-20 block"
-            sizes="100vw"
-            src="/images/course/hero-trezor-laptop.jpg"
-            width={1344}
-          />
-          <div
-            aria-hidden="true"
-            className="hero-light-fade pointer-events-none absolute inset-0 -z-10"
-          />
+        {/* Framed Illustrated Hero Banner + Multi-Track Study Progress Dashboard */}
+        <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-8 sm:pt-6">
+          <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-card shadow-[var(--shadow-border)]">
+            <OptimizedImage
+              alt="Generički crni prijenosnik uz USB stick i šalicu kave na drvenom radnom stolu"
+              className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] saturate-[0.25] dark:grayscale dark:brightness-[0.42] sm:object-right"
+              decoding="async"
+              fetchPriority="high"
+              height={756}
+              loading="eager"
+              pictureClassName="pointer-events-none absolute inset-0 -z-20 block"
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              src="/images/course/hero-trezor-laptop.jpg"
+              width={1344}
+            />
+            <div
+              aria-hidden="true"
+              className="hero-light-fade pointer-events-none absolute inset-0 -z-10"
+            />
 
-          <div className="mx-auto max-w-7xl px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
-            <BackLink href="/">Početna</BackLink>
-
-            <div className="mt-6 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-              <div className="hero-copy min-w-0 lg:col-span-7">
-                <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
-                  <span className="size-2 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.16)]" />
-                  <span>
-                    DvadesetJedan · Bitcoin Core Self-Custody Tečaj (Tjedan 1)
-                  </span>
-                </p>
+            <div className="px-6 pb-10 pt-9 sm:px-10 sm:pb-12 sm:pt-11 lg:px-12 lg:pb-14 lg:pt-12">
+              <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+                <div className="hero-copy min-w-0 lg:col-span-7">
+                  <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
+                    <span className="size-2 shrink-0 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.16)]" />
+                    <span>DvadesetJedan · Bitcoin Core Tečaj (Tjedan 1)</span>
+                  </p>
 
                 <h1 className="safe-heading mt-4 max-w-2xl text-4xl font-semibold leading-[1.03] tracking-[-0.045em] text-foreground sm:text-6xl">
                   Nauči čuvati Bitcoin uz Bitcoin Core i Linux.
@@ -2245,7 +2574,7 @@ export function BitcoinCoreCoursePage() {
                 {/* Last Watched Bookmark Bar (if saved) */}
                 {progress.lastBookmark ? (
                   <button
-                    className="mt-3 flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-primary/10 px-3.5 py-2 text-left text-xs transition-colors hover:bg-primary/16"
+                    className="mt-3 flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-secondary px-3.5 py-2 text-left text-xs ring-1 ring-primary/35 transition-colors hover:bg-secondary/80"
                     onClick={resumeFromLastBookmark}
                     type="button"
                   >
@@ -2288,7 +2617,7 @@ export function BitcoinCoreCoursePage() {
                         aria-label={`Otvori Lekciju ${lesson.id}: ${lesson.title} (${st?.phasesCompleted ?? 0}/4 faze)`}
                         className={`flex min-h-12 min-w-0 cursor-pointer flex-col justify-between rounded-xl px-2 py-2 text-left transition-[background-color,box-shadow,scale] duration-150 active:scale-[0.96] motion-reduce:transition-none sm:px-2.5 ${
                           active
-                            ? "bg-primary/15 ring-2 ring-primary"
+                            ? "bg-secondary ring-2 ring-primary"
                             : full
                               ? "bg-chart-2/12 shadow-[var(--shadow-border)]"
                               : "bg-background/85 shadow-[var(--shadow-border)] hover:bg-background"
@@ -2345,130 +2674,227 @@ export function BitcoinCoreCoursePage() {
                   {notesCount > 0 ? ` · ${notesCount} s bilješkom` : ""}
                 </p>
 
-                {/* 4 Independent Progress Dimensions */}
-                <dl className="mt-3.5 grid grid-cols-2 gap-2 text-xs">
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                {/* Collapsible Detailed Metrics + Backup/Export Tools */}
+                <details className="mt-3.5 rounded-xl bg-background/70 px-3.5 py-2.5 shadow-[var(--shadow-border)]">
+                  <summary className="disclosure-summary cursor-pointer list-none text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                    Detalji napretka i izvoz (.md / JSON)
+                  </summary>
+
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <PlayCircle
                           aria-hidden="true"
                           className="size-3 shrink-0 text-primary-strong"
                         />
                         <span>Videi i PDF</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {watchedVideosCount}/{totalLessons} ·{" "}
                         {reviewedSlidesCount}/{totalLessons}
                       </dd>
                     </div>
-                  </div>
 
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <ListChecks
                           aria-hidden="true"
                           className="size-3 shrink-0 text-chart-2"
                         />
                         <span>Koraci i labovi</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {completedActionsCount}/{totalActions} ·{" "}
                         {completedLabsCount}/{totalLabs}
                       </dd>
                     </div>
-                  </div>
 
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <HelpCircle
                           aria-hidden="true"
                           className="size-3 shrink-0 text-primary-strong"
                         />
                         <span>Kvizovi i pogl.</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {passedQuizCount}/{totalQuizzes} ·{" "}
                         {completedChaptersCount}/{totalChapters}
                       </dd>
                     </div>
-                  </div>
 
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <Scale
                           aria-hidden="true"
                           className="size-3 shrink-0 text-chart-2"
                         />
                         <span>Oprema i zad.</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {completedEquipmentCount}/{totalEquipment} ·{" "}
                         {completedMissionStepsCount}/{totalMissionSteps}
                       </dd>
                     </div>
-                  </div>
-                </dl>
+                  </dl>
 
-                <div className="mt-3.5 flex flex-wrap gap-2">
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={handleExportStudyJournalMarkdown}
-                    title="Preuzmi čitljivi Markdown izvještaj sa svim kvačicama i tvojim bilješkama"
-                    type="button"
-                  >
-                    <FileDown className="size-3.5" />
-                    <span>Dnevnik (.md)</span>
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={handleExportProgress}
-                    type="button"
-                  >
-                    <Download className="size-3.5" />
-                    <span>JSON</span>
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={() => fileInputRef.current?.click()}
-                    type="button"
-                  >
-                    <Upload className="size-3.5" />
-                    <span>Uvezi</span>
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-[var(--shadow-border)] transition-colors hover:text-destructive"
-                    onClick={() => setProgress(DEFAULT_PROGRESS)}
-                    type="button"
-                  >
-                    <RotateCcw className="size-3.5" />
-                    <span>Reset</span>
-                  </button>
-                  <input
-                    accept="application/json"
-                    className="hidden"
-                    onChange={handleImportProgress}
-                    ref={fileInputRef}
-                    type="file"
-                  />
-                </div>
-                {importError ? (
-                  <p className="mt-2 text-xs text-destructive">{importError}</p>
-                ) : null}
-                <p className="mt-2.5 text-[11px] leading-5 text-muted-foreground">
-                  100% privatno: sve kvačice, oznake za ponavljanje i bilješke
-                  ostaju lokalno u tvom pregledniku.
-                </p>
+                  <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-muted-foreground">
+                    <input
+                      checked={includeNotesInExport}
+                      className="course-checkbox mt-0.5"
+                      onChange={(event) =>
+                        setIncludeNotesInExport(event.target.checked)
+                      }
+                      type="checkbox"
+                    />
+                    <span>
+                      Uključi osobne bilješke u izvoz (.md / JSON) — izvoz je
+                      nešifriran tekst.
+                    </span>
+                  </label>
+
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
+                      onClick={handleExportStudyJournalMarkdown}
+                      title="Preuzmi čitljivi Markdown izvještaj"
+                      type="button"
+                    >
+                      <FileDown className="size-3.5" />
+                      <span>Dnevnik (.md)</span>
+                    </button>
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
+                      onClick={handleExportProgress}
+                      type="button"
+                    >
+                      <Download className="size-3.5" />
+                      <span>JSON</span>
+                    </button>
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
+                      onClick={() => fileInputRef.current?.click()}
+                      type="button"
+                    >
+                      <Upload className="size-3.5" />
+                      <span>Uvezi</span>
+                    </button>
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-[var(--shadow-border)] transition-colors hover:text-[var(--destructive-text)]"
+                      onClick={() => {
+                        setPendingImport(null)
+                        setConfirmReset(true)
+                      }}
+                      type="button"
+                    >
+                      <RotateCcw className="size-3.5" />
+                      <span>Reset</span>
+                    </button>
+                    <input
+                      accept="application/json"
+                      className="hidden"
+                      onChange={handleImportProgress}
+                      ref={fileInputRef}
+                      type="file"
+                    />
+                  </div>
+                  {confirmReset ? (
+                    <div
+                      className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-card px-3 py-2 text-xs text-foreground"
+                      role="alert"
+                    >
+                      <span>Obrisati sav spremljeni napredak i bilješke?</span>
+                      <button
+                        className="inline-flex min-h-8 cursor-pointer items-center rounded-full bg-destructive px-3 py-1 font-semibold text-white"
+                        onClick={handleConfirmReset}
+                        type="button"
+                      >
+                        Potvrdi reset
+                      </button>
+                      <button
+                        className="inline-flex min-h-8 cursor-pointer items-center rounded-full bg-background px-3 py-1 font-medium text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
+                        onClick={() => setConfirmReset(false)}
+                        type="button"
+                      >
+                        Odustani
+                      </button>
+                    </div>
+                  ) : null}
+                  {pendingImport ? (
+                    <div
+                      className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-primary/35 bg-card px-3 py-2 text-xs text-foreground"
+                      role="alert"
+                    >
+                      <span>Uvoz će zamijeniti trenutni napredak i bilješke.</span>
+                      <button
+                        className="inline-flex min-h-8 cursor-pointer items-center rounded-full bg-[var(--cta-bg)] px-3 py-1 font-semibold text-[var(--cta-fg)]"
+                        onClick={handleConfirmImport}
+                        type="button"
+                      >
+                        Zamijeni trenutni napredak
+                      </button>
+                      <button
+                        className="inline-flex min-h-8 cursor-pointer items-center rounded-full bg-background px-3 py-1 font-medium text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
+                        onClick={() => setPendingImport(null)}
+                        type="button"
+                      >
+                        Odustani
+                      </button>
+                    </div>
+                  ) : null}
+                  {importError ? (
+                    <p
+                      className="mt-2 text-xs font-medium text-[var(--destructive-text)]"
+                      role="alert"
+                    >
+                      {importError}
+                    </p>
+                  ) : null}
+                  {storageError ? (
+                    <p
+                      className="mt-2 text-xs font-medium text-[var(--destructive-text)]"
+                      role="alert"
+                    >
+                      {storageError}
+                    </p>
+                  ) : null}
+                  <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+                    Kvačice i bilješke ostaju nešifrirano lokalno u tvom
+                    pregledniku.
+                  </p>
+                </details>
               </aside>
             </div>
           </div>
-        </section>
+          </section>
+        </div>
 
-        <div className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 sm:pt-14">
+        <nav
+          aria-label="Brza navigacija tečajem"
+          className="mx-auto mt-5 max-w-7xl px-5 sm:px-8"
+        >
+          <ul className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
+            {[
+              ["#uvod", "Uvod"],
+              ["#kurikulum", "Lekcije"],
+              ["#interaktivni-labovi", "Labovi"],
+              ["#oprema", "Oprema"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <a
+                  className="inline-flex min-h-10 items-center rounded-full bg-card px-4 py-1.5 text-muted-foreground shadow-[var(--shadow-border)] transition-colors hover:text-foreground hover:shadow-[var(--shadow-border-hover)]"
+                  href={href}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-10">
           {/* Ritam Kohorte #1 */}
-          <section className="grid gap-5 md:grid-cols-3">
+          <section className="grid scroll-mt-24 gap-5 md:grid-cols-3" id="uvod">
             {cohortSchedule.map((item) => (
               <article
                 className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]"
@@ -2590,7 +3016,7 @@ export function BitcoinCoreCoursePage() {
                       </span>
                     </span>
                     <span className="font-mono text-base text-primary-strong tabular-nums">
-                      {progress.btcSavingsEur.toLocaleString("hr-HR")} € (~
+                      {btcSavingsEur.toLocaleString("hr-HR")} € (~
                       {approxBits.toLocaleString("hr-HR")} bits)
                     </span>
                   </label>
@@ -2600,16 +3026,14 @@ export function BitcoinCoreCoursePage() {
                     max={120000}
                     min={1500}
                     onChange={(event) =>
-                      setProgress((prev) => ({
-                        ...prev,
-                        btcSavingsEur: Number(event.target.value),
-                      }))
+                      setBtcSavingsEur(Number(event.target.value))
                     }
                     step={1500}
                     type="range"
-                    value={progress.btcSavingsEur}
+                    value={btcSavingsEur}
                   />
                   <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                    Iznos ostaje samo u ovoj sesiji i ne sprema se u preglednik.
                     Napomena o jedinicama:{" "}
                     <strong>1 BTC = 1.000.000 bits</strong> (1 bit = 100
                     satoshija; izračun u bitsima prikazan je okvirno pri
@@ -2650,15 +3074,18 @@ export function BitcoinCoreCoursePage() {
               </div>
 
               <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
-                {equipmentChecklistItems.map((eq) => {
+                {equipmentChecklistItems.map((eq, idx) => {
                   const checked = progress.completedEquipment.includes(eq.id)
+                  const spansFull =
+                    equipmentChecklistItems.length % 2 === 1 &&
+                    idx === equipmentChecklistItems.length - 1
                   return (
                     <label
                       className={`flex cursor-pointer items-start gap-3.5 rounded-[1.25rem] px-5 py-4 shadow-[var(--shadow-border)] transition-colors ${
                         checked
                           ? "bg-chart-2/12 text-foreground"
                           : "bg-background/85 text-foreground hover:bg-background"
-                      }`}
+                      } ${spansFull ? "md:col-span-2" : ""}`}
                       key={eq.id}
                     >
                       <input
@@ -2757,13 +3184,13 @@ export function BitcoinCoreCoursePage() {
 
             {/* 2-Column Split Player */}
             <div
-              className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[19.5rem_minmax(0,1fr)]"
+              className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-6 scroll-mt-24 xl:grid-cols-[19.5rem_minmax(0,1fr)]"
               id="aktivna-lekcija"
             >
               {/* Left Sticky Curriculum Navigator with Study Filters */}
               <aside
                 aria-label="Navigacija kroz poglavlja i lekcije Tjedna 1"
-                className="min-w-0 max-w-full rounded-[1.75rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] lg:sticky lg:top-24"
+                className="min-w-0 max-w-full rounded-[1.75rem] bg-card px-5 py-6 shadow-[var(--shadow-border)] xl:sticky xl:top-24"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-4">
                   <div className="flex items-center gap-2.5">
@@ -2971,13 +3398,13 @@ export function BitcoinCoreCoursePage() {
               {/* Right Active Lesson Stage */}
               <div className="min-w-0 max-w-full space-y-6">
                 <div className="min-w-0 max-w-full rounded-[1.75rem] bg-card px-4 py-5 shadow-[var(--shadow-border)] sm:px-7 sm:py-6">
-                  {/* Mobile quick horizontal stepper */}
+                  {/* Mobile/tablet quick horizontal stepper */}
                   <div
                     aria-label="Brzi odabir lekcija Tjedna 1"
-                    className="course-tablist mb-5 gap-1 lg:hidden"
+                    className="course-tablist mb-5 gap-1 xl:hidden"
                     role="tablist"
                   >
-                    {weekLessons.map((lesson) => {
+                    {weekLessons.map((lesson, idx) => {
                       const st = lessonPhaseStatusMap.get(lesson.id)
                       const done = st?.isFullyComplete ?? false
                       const selected =
@@ -2985,14 +3412,22 @@ export function BitcoinCoreCoursePage() {
 
                       return (
                         <button
+                          aria-controls="course-lesson-panel"
                           aria-selected={selected}
                           className="course-tab"
+                          id={`course-tab-${lesson.id}`}
                           key={lesson.id}
                           onClick={() => {
                             setActiveLessonId(lesson.id)
                             setViewMode("step")
                           }}
+                          onKeyDown={(event) => handleCourseTabKeyDown(event, idx)}
+                          ref={(node) => {
+                            if (node) tabRefs.current.set(lesson.id, node)
+                            else tabRefs.current.delete(lesson.id)
+                          }}
                           role="tab"
+                          tabIndex={selected ? 0 : -1}
                           type="button"
                         >
                           {done ? (
@@ -3011,12 +3446,21 @@ export function BitcoinCoreCoursePage() {
                   </div>
 
                   {/* Lesson Card(s) */}
-                  <div className="space-y-6">
+                  <div
+                    aria-labelledby={
+                      viewMode === "step"
+                        ? `course-tab-${activeLesson.id}`
+                        : undefined
+                    }
+                    className="space-y-6"
+                    id="course-lesson-panel"
+                    role={viewMode === "step" ? "tabpanel" : undefined}
+                  >
                     {displayedLessons.map((lesson) => renderLessonCard(lesson))}
                   </div>
 
                   {/* Weekly Practical Assignment Checklist (each step checkable!) */}
-                  <div className="mt-8 rounded-[1.5rem] bg-primary/10 px-5 py-6 shadow-[var(--shadow-border)] sm:px-6">
+                  <div className="callout-accent mt-8 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 max-w-3xl">
                         <div className="flex items-center gap-2.5">
@@ -3242,7 +3686,9 @@ export function BitcoinCoreCoursePage() {
                     <select
                       className="mt-1.5 min-h-11 w-full rounded-xl bg-background px-3 py-2.5 text-sm text-foreground shadow-[var(--shadow-border)]"
                       id="qa-lesson"
-                      onChange={(event) => setQaLessonId(event.target.value)}
+                      onChange={(event) =>
+                        handleQaLessonChange(event.target.value)
+                      }
                       value={qaLessonId}
                     >
                       {publishedLessons.map((l) => (
@@ -3258,9 +3704,10 @@ export function BitcoinCoreCoursePage() {
                       className="block text-xs font-semibold text-foreground"
                       htmlFor="qa-minute"
                     >
-                      Minuta u videu
+                      Minuta u videu (MM:SS)
                     </label>
                     <input
+                      aria-invalid={Boolean(qaMinuteError)}
                       className="mt-1.5 min-h-11 w-full rounded-xl bg-background px-3 py-2.5 font-mono text-sm text-foreground shadow-[var(--shadow-border)]"
                       id="qa-minute"
                       onChange={(event) => setQaMinute(event.target.value)}
@@ -3268,6 +3715,14 @@ export function BitcoinCoreCoursePage() {
                       type="text"
                       value={qaMinute}
                     />
+                    {qaMinuteError ? (
+                      <p
+                        className="mt-1 text-xs font-medium text-[var(--destructive-text)]"
+                        role="alert"
+                      >
+                        {qaMinuteError}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -3289,7 +3744,12 @@ export function BitcoinCoreCoursePage() {
 
                 <div className="flex flex-wrap gap-3">
                   <button
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-fg)] shadow-[var(--cta-shadow)] transition-transform active:scale-[0.96] motion-reduce:transition-none"
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-transform motion-reduce:transition-none ${
+                      canCopyQa
+                        ? "cursor-pointer bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)] active:scale-[0.96]"
+                        : "cursor-not-allowed bg-[#e6e9ee] text-[#5b626e] dark:bg-[#232830] dark:text-[#8b93a1]"
+                    }`}
+                    disabled={!canCopyQa}
                     onClick={() => void handleCopyQa()}
                     type="button"
                   >
@@ -3313,6 +3773,10 @@ export function BitcoinCoreCoursePage() {
                     Otvori Telegram
                   </ActionButton>
                 </div>
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Pitanje kopiraš u javnu Telegram grupu — provjeri da ne
+                  sadrži iznose, adrese, imena datoteka ni seed riječi.
+                </p>
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3 border-t border-border/75 pt-5 text-xs text-muted-foreground">

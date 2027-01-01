@@ -24,7 +24,7 @@ export const cities: CityEntry[] = [
     name: "Beograd",
     country: "Srbija",
     summary:
-      "Beograd ima javno najavljene Bitcoin-only susrete kroz DvadesetJedan Meetup arhivu. Za aktualnu koordinaciju koristi službene najave i Telegram zajednicu.",
+      "Mjesečni Bitcoin susret treće srede u mesecu u Docker Breweryju.",
     status: "active",
     image: {
       src: "/images/cities/beograd.jpg",
@@ -42,9 +42,6 @@ export const cities: CityEntry[] = [
       "bitcoin-only-meetup-belgrade-2026-06-17",
       "revolution-rocks-belgrade-2026",
     ],
-    notes: [
-      "Ne objavljuj privatne kontakte ni lokacijske detalje koji nisu već javni u najavi događaja.",
-    ],
   },
   {
     slug: "split",
@@ -52,8 +49,8 @@ export const cities: CityEntry[] = [
     country: "Hrvatska",
     region: "Dalmacija",
     summary:
-      "Split je vezan uz javno najavljeni Villa BTC 2026 događaj. Stranica služi kao ulaz u postojeće događaje i regionalnu zajednicu, bez izmišljanja lokalnih voditelja.",
-    status: "active",
+      "Villa BTC 2026 i susreti zajednice u Dalmaciji.",
+    status: "archive",
     image: {
       src: "/images/cities/split.jpg",
       alt: "Splitska Riva i Marjan",
@@ -69,7 +66,7 @@ export const cities: CityEntry[] = [
     name: "Rab",
     country: "Hrvatska",
     summary:
-      "Rab je dio arhive javno najavljenih DvadesetJedan druženja. Buduće najave ovise o zajednici i službenim kanalima.",
+      "Ljetna Bitcoin druženja zajednice na Rabu.",
     status: "archive",
     image: {
       src: "/images/cities/rab.jpg",
@@ -88,7 +85,7 @@ export const cities: CityEntry[] = [
     country: "Hrvatska",
     region: "Kvarner",
     summary:
-      "Kraljevica je dio fotografski dokumentirane arhive Bitcoin druženja iz 2024. Buduće najave ovise o zajednici i službenim kanalima.",
+      "Bitcoin druženja uz more u Kraljevici.",
     status: "archive",
     image: {
       src: "/images/events/kraljevica meetup august 2024.jpeg",
@@ -103,7 +100,7 @@ export const cities: CityEntry[] = [
     name: "Zagreb",
     country: "Hrvatska",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Zagreb još čeka svoju prvu objavljenu Bitcoin kavu. Dvoje ljudi za stolom dovoljan je početak.",
     status: "emerging",
     image: {
       src: "/images/cities/zagreb.jpg",
@@ -119,7 +116,7 @@ export const cities: CityEntry[] = [
     name: "Ljubljana",
     country: "Slovenija",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Najbliži arhivirani susret u Sloveniji bio je u Mariboru. Za lokalnu zajednicu pogledaj i Bitcoin Društvo Slovenije.",
     status: "emerging",
     image: {
       src: "/images/cities/ljubljana.jpg",
@@ -134,8 +131,7 @@ export const cities: CityEntry[] = [
     slug: "sarajevo",
     name: "Sarajevo",
     country: "Bosna i Hercegovina",
-    summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+    summary: "Sarajevo čeka prvu Bitcoin kavu.",
     status: "emerging",
     image: {
       src: "/images/cities/sarajevo.jpg",
@@ -151,7 +147,7 @@ export const cities: CityEntry[] = [
     name: "Novi Sad",
     country: "Srbija",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Najbliži stalni susret je u Beogradu, treće srede u mesecu. Za lokalni susret u Novom Sadu javi se u Telegram.",
     status: "emerging",
     image: {
       src: "/images/cities/novi-sad.jpg",
@@ -166,8 +162,7 @@ export const cities: CityEntry[] = [
     slug: "podgorica",
     name: "Podgorica",
     country: "Crna Gora",
-    summary:
-      "Podgorica je dio fotografski dokumentirane arhive regionalnih Bitcoin događaja iz 2024. Buduće najave ovise o zajednici i službenim kanalima.",
+    summary: "Bitcoin konferencija i susreti u Podgorici.",
     status: "archive",
     image: {
       src: "/images/cities/podgorica.jpg",
@@ -183,7 +178,7 @@ export const cities: CityEntry[] = [
     name: "Rijeka",
     country: "Hrvatska",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Najbliže dokumentirano druženje bilo je u Kraljevici 2024. Za kavu u Rijeci predloži termin u Telegramu.",
     status: "emerging",
     image: {
       src: "/images/cities/rijeka.jpg",
@@ -199,7 +194,7 @@ export const cities: CityEntry[] = [
     name: "Banja Luka",
     country: "Bosna i Hercegovina",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Banja Luka još nema objavljen termin — predloži prvo druženje uz kavu u Telegram temi za susrete.",
     status: "emerging",
     image: {
       src: "/images/cities/banja-luka.jpg",
@@ -214,8 +209,7 @@ export const cities: CityEntry[] = [
     slug: "maribor",
     name: "Maribor",
     country: "Slovenija",
-    summary:
-      "Maribor je dio fotografski dokumentirane arhive regionalnih Bitcoin događaja iz 2024. Buduće najave ovise o zajednici i službenim kanalima.",
+    summary: "Bitcoin konferencija i regionalni susreti u Mariboru.",
     status: "archive",
     image: {
       src: "/images/cities/maribor.jpg",
@@ -231,7 +225,7 @@ export const cities: CityEntry[] = [
     name: "Osijek",
     country: "Hrvatska",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Osijek čeka prvu objavljenu Bitcoin kavu. Dogovori jednostavan termin i javi ekipi u Telegramu.",
     status: "emerging",
     image: {
       src: "/images/cities/osijek.jpg",
@@ -247,7 +241,7 @@ export const cities: CityEntry[] = [
     name: "Zadar",
     country: "Hrvatska",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Zadar čeka prvi susret uz more ili kavu. Najbliža arhivirana druženja bila su na Rabu i u Splitu.",
     status: "emerging",
     image: {
       src: "/images/cities/zadar.jpg",
@@ -262,7 +256,7 @@ export const cities: CityEntry[] = [
     name: "Mostar",
     country: "Bosna i Hercegovina",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Mostar još nema najavljen termin — dvoje ljudi na kavi već je dovoljno za prvi susret.",
     status: "emerging",
     image: {
       src: "/images/cities/mostar.jpg",
@@ -278,7 +272,7 @@ export const cities: CityEntry[] = [
     name: "Tuzla",
     country: "Bosna i Hercegovina",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Tuzla čeka prvo Bitcoin druženje. Javi se u Telegram i provjeri tko je u blizini.",
     status: "emerging",
     image: {
       src: "/images/cities/tuzla.jpg",
@@ -293,8 +287,7 @@ export const cities: CityEntry[] = [
     slug: "nis",
     name: "Niš",
     country: "Srbija",
-    summary:
-      "Niš ima fotografski dokumentiran Bitcoin susret, ali godina održavanja još treba ljudsku potvrdu. Buduće najave ovise o zajednici i službenim kanalima.",
+    summary: "BTC Beer susret Bitcoin zajednice u Nišu.",
     status: "archive",
     image: {
       src: "/images/cities/nis.jpg",
@@ -310,7 +303,7 @@ export const cities: CityEntry[] = [
     name: "Kragujevac",
     country: "Srbija",
     summary:
-      "Još nema javno potvrđenih DvadesetJedan događaja u ovom gradu. Ako želiš pokrenuti mali Bitcoin-only susret, javi se u zajednicu.",
+      "Najbliži stalni susret je u Beogradu, treće srede u mesecu. Za lokalni susret u Kragujevcu javi se u Telegram.",
     status: "emerging",
     image: {
       src: "/images/cities/kragujevac.jpg",

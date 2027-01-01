@@ -4,9 +4,9 @@ import { organizationJsonLd, websiteJsonLd } from "@/lib/seo"
 export const coreRouteManifest: SeoMetadata[] = [
   {
     path: "/",
-    title: "DvadesetJedan | Bitcoin Zajednica",
+    title: "DvadesetJedan | Bitcoin zajednica, podcast i susreti",
     description:
-      "Bitcoin signal za ljude koji govore našim jezicima: članci, livestream, događaji i zajednica bez tradinga, tokena i obećanja zarade.",
+      "DvadesetJedan Podcast nedjeljom uživo, druženja u regiji i otvorena Bitcoin zajednica.",
     routeType: "home",
     jsonLd: [organizationJsonLd(), websiteJsonLd()],
   },
@@ -14,21 +14,14 @@ export const coreRouteManifest: SeoMetadata[] = [
     path: "/o-projektu/",
     title: "O projektu | DvadesetJedan",
     description:
-      "DvadesetJedan je regionalni Bitcoin-only signal na našem jeziku i dio otvorenog TwentyOne.World koncepta.",
+      "DvadesetJedan je regionalna Bitcoin-only zajednica na našim jezicima i dio otvorene TwentyOne.World mreže.",
     routeType: "page",
   },
   {
     path: "/pocni-ovdje/",
-    title: "Počni ovdje | DvadesetJedan",
+    title: "Bitcoin za početnike | DvadesetJedan",
     description:
-      "Početni put za ljude koji žele razumjeti Bitcoin bez žurbe, hypea i početničkih sigurnosnih grešaka.",
-    routeType: "page",
-  },
-  {
-    path: "/teme/",
-    title: "Teme | DvadesetJedan",
-    description:
-      "Teme kroz koje DvadesetJedan obrađuje Bitcoin: novac, sigurnost, štednja, zajednica i dugoročno razmišljanje.",
+      "21 kratki korak od nule: kako novac radi, zašto postoji Bitcoin i kako ga čuvati.",
     routeType: "page",
   },
   {
@@ -42,35 +35,35 @@ export const coreRouteManifest: SeoMetadata[] = [
     path: "/resursi/",
     title: "Resursi | DvadesetJedan",
     description:
-      "Polazna mjesta za učenje o Bitcoinu, provjeru mreže i kvalitetne izvore bez crypto buke.",
+      "Polazna mjesta za učenje o Bitcoinu i provjeru mreže.",
     routeType: "page",
   },
   {
     path: "/sigurnost/",
-    title: "Sigurnost | DvadesetJedan",
+    title: "Čuvanje bitcoina | DvadesetJedan",
     description:
-      "Početnički Bitcoin sigurnosni vodič: seed phrase, privatni ključevi, exchange, phishing, Telegram i meetupi.",
+      "Pet praktičnih koraka za sigurno čuvanje vlastitog bitcoina.",
     routeType: "page",
   },
   {
     path: "/clanci/",
     title: "Članci | DvadesetJedan",
     description:
-      "Pisani Bitcoin signal DvadesetJedan zajednice: početni redoslijed čitanja, tematski putokazi i arhiva tekstova.",
+      "Odabrani eseji i prijevodi o Bitcoinu na našim jezicima, posloženi prema vremenu čitanja.",
     routeType: "page",
   },
   {
     path: "/livestream/",
-    title: "Livestream | DvadesetJedan",
+    title: "DvadesetJedan Podcast | DvadesetJedan",
     description:
-      "Bitcoin livestream DvadesetJedan zajednice: vijesti, komentari, razgovori, pitanja uživo i regionalna perspektiva.",
+      "Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo.",
     routeType: "page",
   },
   {
     path: "/dogadaji/",
-    title: "Događaji | DvadesetJedan",
+    title: "Susreti | DvadesetJedan",
     description:
-      "Nadolazeći Bitcoin događaji, arhiva druženja i način kako predložiti lokalni događaj kroz DvadesetJedan zajednicu.",
+      "Nadolazeći Bitcoin susreti, arhiva lokalnih druženja i regionalne konferencije.",
     routeType: "page",
   },
   {
@@ -84,7 +77,7 @@ export const coreRouteManifest: SeoMetadata[] = [
     path: "/zajednica/",
     title: "Zajednica | DvadesetJedan",
     description:
-      "Ulaz u DvadesetJedan zajednicu: Telegram, YouTube, događaji, načela razgovora i Bitcoin-only pravila.",
+      "Ulaz u DvadesetJedan zajednicu: Telegram grupa i kanal za najave, YouTube, X, RSS i kalendar događaja.",
     routeType: "page",
   },
   {

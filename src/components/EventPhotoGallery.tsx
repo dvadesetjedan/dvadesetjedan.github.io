@@ -6,6 +6,16 @@ import { SafeImage } from "@/components/SafeImage"
 import type { EventGallery } from "@/data/eventGalleries"
 import { cn } from "@/lib/utils"
 
+function photoCountLabel(count: number) {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11) return `${count} fotografija`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} fotografije`
+  }
+  return `${count} fotografija`
+}
+
 export function EventPhotoGallery({ gallery }: { gallery: EventGallery }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
 
@@ -24,8 +34,8 @@ export function EventPhotoGallery({ gallery }: { gallery: EventGallery }) {
             Fotografije s druženja
           </h2>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {gallery.photos.length} fotografija
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {photoCountLabel(gallery.photos.length)}
         </p>
       </div>
 
@@ -47,6 +57,7 @@ export function EventPhotoGallery({ gallery }: { gallery: EventGallery }) {
               alt={photo.alt}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               height={900}
+              pictureClassName="block h-full w-full"
               sizes={
                 index === 0
                   ? "(min-width: 1024px) 470px, (min-width: 768px) 620px, 95vw"

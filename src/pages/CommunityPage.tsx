@@ -6,7 +6,6 @@ import {
   PlayCircle,
   Rss,
   Send,
-  ShieldCheck,
 } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -16,7 +15,6 @@ import { PageHero } from "@/components/PageHero"
 import {
   COMMUNITY_PROJECT_ISSUE_URL,
   COMMUNITY_PROJECTS_URL,
-  GITHUB_URL,
   LIVESTREAM_URL,
   START_MEETUP_URL,
   TELEGRAM_ANNOUNCEMENTS_URL,
@@ -26,18 +24,10 @@ import {
 import { communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
-const principles = [
-  "Bitcoin-only: bez altcoina, tokena i trading signala.",
-  "Obrazovanje prije akcije: prvo razumij osnove i sigurnost.",
-  "Početnici su dobrodošli, ali scamovi i obećanja zarade nisu.",
-  "Ne dijeli seed phrase, iznose, privatne podatke ni osjetljive planove.",
-  "Pitanja su dobrodošla kada su konkretna, strpljiva i dobronamjerna.",
-] as const
-
 export function CommunityPage() {
   usePageMeta(
     "Zajednica | DvadesetJedan",
-    "Ulaz u DvadesetJedan zajednicu: Telegram grupa i kanal za najave, YouTube, X, RSS, kalendar događaja i Bitcoin-only pravila.",
+    "Ulaz u DvadesetJedan zajednicu: Telegram grupa i kanal za najave, YouTube, X, RSS i kalendar događaja.",
   )
 
   return (
@@ -46,36 +36,14 @@ export function CommunityPage() {
         <BackLink href="/">Početna</BackLink>
 
         <PageHero
-          aside={
-            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Kamo prvo ući
-              </p>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                <li className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Razgovor</span>
-                  <span className="font-semibold text-foreground">
-                    Telegram grupa
-                  </span>
-                </li>
-                <li className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Samo najave</span>
-                  <span className="font-semibold text-foreground">
-                    Telegram kanal
-                  </span>
-                </li>
-                <li className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Uživo</span>
-                  <span className="font-semibold text-foreground">
-                    YouTube & gradovi
-                  </span>
-                </li>
-              </ul>
-            </div>
-          }
           eyebrow="Zajednica"
-          intro="Odaberi ritam koji ti odgovara: otvoreni razgovor u Telegram grupi, tihi kanal samo za najave, nedjeljni livestreamovi na YouTubeu ili kratke objave na X-u. Fokus ostaje strogo Bitcoin-only."
+          intro="Odaberi ritam koji ti odgovara: otvoreni razgovor u Telegram grupi, tihi kanal za najave, nedjeljni podcast na YouTubeu ili objave na X-u."
           title="Otvoreni Bitcoin prostor za regiju."
+          visual={{
+            src: "/images/events/btc van visit belgrade 2023.23.jpeg",
+            alt: "Skupina bitcoinera ispred Bitcoin kombija u Beogradu, 2023.",
+            caption: "Beograd · Druženja u regiji",
+          }}
         />
 
         <section className="mt-10 grid gap-5 md:grid-cols-2">
@@ -113,8 +81,8 @@ export function CommunityPage() {
                 Telegram kanal — Samo najave
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Ako želiš pratiti samo obavijesti o novim livestreamovima,
-                člancima i potvrđenim druženjima bez praćenja grupnog chata.
+                Ako želiš pratiti samo obavijesti o novim epizodama podcasta,
+                člancima i potvrđenim susretima bez praćenja grupnog chata.
               </p>
             </div>
             <div className="mt-6">
@@ -134,7 +102,7 @@ export function CommunityPage() {
                 Video i arhiva
               </p>
               <h2 className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                YouTube livestream i arhiva
+                YouTube podcast i arhiva
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 Redovni razgovori o Bitcoinu, vijestima tjedna i pitanjima iz
@@ -167,7 +135,7 @@ export function CommunityPage() {
                 X (@dvadesetjedan21)
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Kratke objave, podsjetnici za livestream, najave lokalnih
+                Kratke objave, podsjetnici za podcast, najave lokalnih
                 okupljanja i dijeljenje tekstova na našem jeziku.
               </p>
             </div>
@@ -209,51 +177,9 @@ export function CommunityPage() {
                 href={START_MEETUP_URL}
                 icon={<Coffee className="size-4" />}
               >
-                Pokreni meetup
+                Pokreni susret
               </ActionButton>
             </div>
-          </div>
-        </section>
-
-        <section className="mt-10 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
-          <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            Načela zajednice
-          </h2>
-          <ul className="mt-6 grid gap-3 text-base leading-8 text-muted-foreground md:grid-cols-2">
-            {principles.map((principle) => (
-              <li className="flex gap-3" key={principle}>
-                <ShieldCheck className="mt-1.5 size-4 shrink-0 text-primary-strong" />
-                <span>{principle}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mt-8 rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-10">
-          <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-            Kako postaviti dobro pitanje
-          </h2>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
-            Napiši što pokušavaš razumjeti, što si već pročitao ili probao i
-            gdje je zapelo. Ne šalji privatne ključeve, seed phrase, screenshot
-            stanja računa ili osobne dokumente.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ActionButton
-              external
-              href={communityHref()}
-              icon={<Send className="size-4" />}
-              primary
-            >
-              Pitaj u Telegramu
-            </ActionButton>
-            <ActionButton
-              external
-              href={GITHUB_URL}
-              icon={<ArrowUpRight className="size-4" />}
-            >
-              GitHub
-            </ActionButton>
           </div>
         </section>
 

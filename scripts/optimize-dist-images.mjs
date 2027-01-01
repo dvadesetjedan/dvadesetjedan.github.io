@@ -6,14 +6,12 @@ import sharp from "sharp"
 const TARGET_DIRS = [
   "images/events",
   "images/cities",
+  "images/articles",
   "events",
   "images/livestream",
 ]
 
-const TARGET_FILES = [
-  "images/bitcoin-kao-novac-beograd-2026-hero.png",
-  "images/sava-centar-lighting.jpg",
-]
+const TARGET_FILES = ["images/sava-centar-lighting.jpg"]
 
 const EXCLUDED_BASENAMES = new Set([
   "social-preview.png",

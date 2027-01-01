@@ -1,5 +1,5 @@
-import { ArrowUpRight, PlayCircle } from "lucide-react"
-import { useState } from "react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
 import { episodes, type EpisodeEntry } from "@/data/episodes"
 import { articleMetas } from "@/data/articlesIndex"
@@ -9,37 +9,60 @@ import { Layout } from "@/components/Layout"
 import { SafeImage } from "@/components/SafeImage"
 import { events } from "@/data/events"
 import { CONTRIBUTE_URL, LIVESTREAM_URL } from "@/data/site"
-import { articleHref, eventHref, formatEpisodeDate } from "@/lib/content"
+import { articleHref, episodeHref, eventHref, formatEpisodeDate } from "@/lib/content"
 import { getYoutubeThumbnail } from "@/lib/images"
 import { usePageMeta } from "@/lib/usePageMeta"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 
-function youtubeEmbedUrl(url: string, autoplay = false) {
+function parseTimeToSeconds(time: string) {
+  return time
+    .split(":")
+    .reduce((total, part) => total * 60 + Number(part), 0)
+}
+
+function youtubeEmbedUrl(url: string, autoplay = false, startSeconds = 0) {
   const match = url.match(/(?:live\/|v=|youtu\.be\/)([A-Za-z0-9_-]+)/)
   if (!match) return null
-  return `https://www.youtube.com/embed/${match[1]}${autoplay ? "?autoplay=1" : ""}`
+  const params = new URLSearchParams()
+  params.set("rel", "0")
+  if (autoplay) params.set("autoplay", "1")
+  if (startSeconds > 0) params.set("start", String(startSeconds))
+  const qs = params.toString()
+  return `https://www.youtube.com/embed/${match[1]}${qs ? `?${qs}` : ""}`
 }
 
 function chapterUrl(url: string, time: string) {
-  const seconds = time
-    .split(":")
-    .reduce((total, part) => total * 60 + Number(part), 0)
+  const seconds = parseTimeToSeconds(time)
   const target = new URL(url)
   target.searchParams.set("t", `${seconds}s`)
   return target.href
 }
 
+function isBoilerplateParagraph(paragraph: string) {
+  const trimmed = paragraph.trim()
+  if (/^DvadesetJedan:\s*$/im.test(trimmed)) return true
+  if (
+    /Web:\s*https?:\/\/dvadesetjedan\.com/i.test(trimmed) &&
+    /Telegram:\s*https?:\/\/t\.me\//i.test(trimmed)
+  ) {
+    return true
+  }
+  return false
+}
+
 function DescriptionText({ text }: { text: string }) {
   // Chapter lines appear once, as timestamp links in the chapters panel.
+  // Strip raw YouTube channel/website footer boilerplate.
   const paragraphs = text
     .split("\n")
     .filter((line) => !/^\s*\d{1,2}:\d{2}(?::\d{2})?\s+/.test(line))
     .join("\n")
     .split(/\n\s*\n/)
-    .filter((paragraph) => paragraph.trim())
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph && !isBoilerplateParagraph(paragraph))
 
   return (
-    <div className="mt-8 space-y-4 text-base leading-8 text-muted-foreground">
+    <div className="mt-7 space-y-4 text-base leading-8 text-muted-foreground">
       {paragraphs.map((paragraph, index) => (
         <p className="whitespace-pre-line break-words" key={index}>
           {paragraph.split(/(https?:\/\/[^\s]+)/).map((part, partIndex) =>
@@ -77,16 +100,58 @@ export function LivestreamEpisodePage({
     return <NotFoundPage />
   }
 
-  return <LivestreamEpisodeView episode={episode} />
+  return <LivestreamEpisodeView episode={episode} key={episode.slug} />
+}
+
+function getInitialStartSeconds(): number {
+  if (typeof window === "undefined") return 0
+  const raw = new URLSearchParams(window.location.search).get("t")
+  if (!raw) return 0
+  const trimmed = raw.trim().replace(/s$/i, "")
+  if (/^\d+$/.test(trimmed)) return Math.max(0, Number(trimmed))
+  return 0
 }
 
 function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
-  usePageMeta(`${episode.title} | DvadesetJedan`, episode.summary)
+  const thumbs = getYoutubeThumbnail(episode.youtubeUrl, "hero")
+  const episodeTitleMatch = episode.title.match(
+    /^(.*?)\s*\|\s*DvadesetJedan\s+Uživo\s*(#\d+)\s*$/i,
+  )
+  usePageMeta(`${episode.title} | DvadesetJedan`, episode.summary, {
+    ogTitle: episodeTitleMatch
+      ? `${episodeTitleMatch[1].trim()} · Podcast ${episodeTitleMatch[2]}`
+      : episode.title,
+    image: thumbs?.jpg ?? thumbs?.fallbackJpg,
+    ogType: "video.other",
+  })
 
   const [isPlaying, setIsPlaying] = useState(false)
+  const [startSeconds, setStartSeconds] = useState(0)
+
+  useEffect(() => {
+    const initialSeek = getInitialStartSeconds()
+    if (initialSeek <= 0) return
+    const timer = window.setTimeout(() => {
+      setStartSeconds(initialSeek)
+      setIsPlaying(true)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
   const [failedPrimaryThumb, setFailedPrimaryThumb] = useState(false)
-  const embedUrl = youtubeEmbedUrl(episode.youtubeUrl, true)
-  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const playerRef = useRef<HTMLDivElement>(null)
+  const embedUrl = youtubeEmbedUrl(episode.youtubeUrl, true, startSeconds)
+  const currentIndex = episodes.findIndex((entry) => entry.slug === episode.slug)
+  const newerEpisode = currentIndex > 0 ? episodes[currentIndex - 1] : null
+  const olderEpisode =
+    currentIndex >= 0 && currentIndex < episodes.length - 1
+      ? episodes[currentIndex + 1]
+      : null
+
+  const playFromChapter = (time: string) => {
+    setStartSeconds(parseTimeToSeconds(time))
+    setIsPlaying(true)
+    playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+  }
   const posterSrc = failedPrimaryThumb
     ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
     : (thumbs?.jpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
@@ -115,7 +180,7 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
           <article className="min-w-0 rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-12">
             <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
               <span className="size-1.5 rounded-full bg-primary" />
-              <span>Livestream</span>
+              <span>Podcast</span>
             </p>
             <h1 className="safe-heading mt-4 text-4xl font-semibold leading-[1.06] tracking-[-0.038em] text-foreground sm:text-5xl">
               {episode.title}
@@ -127,12 +192,16 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
             ) : null}
 
             {embedUrl ? (
-              <div className="relative z-0 mt-8 aspect-video overflow-hidden rounded-[1.25rem] bg-[#14100d] shadow-[var(--shadow-border)]">
+              <div
+                className="relative z-0 mt-7 aspect-video overflow-hidden rounded-[1.25rem] bg-[#111318] shadow-[var(--shadow-border)]"
+                ref={playerRef}
+              >
                 {isPlaying ? (
                   <iframe
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     className="h-full w-full"
+                    key={`${episode.slug}-${startSeconds}`}
                     referrerPolicy="strict-origin-when-cross-origin"
                     src={embedUrl}
                     title={episode.title}
@@ -172,6 +241,45 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
               </div>
             ) : null}
 
+            {episode.chapters?.length ? (
+              <details className="mt-6 rounded-[1.15rem] bg-background/80 px-4 py-3 shadow-[var(--shadow-border)] lg:hidden">
+                <summary className="disclosure-summary cursor-pointer text-sm font-semibold text-foreground">
+                  Poglavlja ({episode.chapters.length})
+                </summary>
+                <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+                  {episode.chapters.map((chapter) => (
+                    <li
+                      className="flex items-center justify-between gap-2"
+                      key={`mob-${chapter.time}-${chapter.title}`}
+                    >
+                      <button
+                        className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-1 py-2 text-left transition-colors hover:text-primary-strong"
+                        onClick={() => playFromChapter(chapter.time)}
+                        type="button"
+                      >
+                        <span className="w-14 shrink-0 font-semibold tabular-nums text-primary-strong">
+                          {chapter.time}
+                        </span>
+                        <span className="min-w-0 break-words leading-snug">
+                          {chapter.title}
+                        </span>
+                      </button>
+                      <a
+                        aria-label={`Otvori ${chapter.time} na YouTubeu`}
+                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground/75 transition-colors hover:bg-card hover:text-primary-strong"
+                        href={chapterUrl(episode.youtubeUrl, chapter.time)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title="Otvori na YouTubeu"
+                      >
+                        <ArrowUpRight className="size-4" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+
             <DescriptionText
               text={
                 episode.description || episode.summary || "Sažetak će biti dodan."
@@ -192,15 +300,15 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
                   href={CONTRIBUTE_URL}
                   icon={<ArrowUpRight className="size-4" />}
                 >
-                  Dodaj shownotes
+                  Dodaj bilješke
                 </ActionButton>
               ) : null}
             </div>
 
             {episode.needsShownotes ? (
-              <section className="mt-8 rounded-[1.25rem] bg-primary/8 px-5 py-5 shadow-[var(--shadow-border)] sm:px-6">
+              <section className="mt-8 rounded-[1.25rem] border-l-2 border-primary bg-secondary/75 px-5 py-5 shadow-[var(--shadow-border)] sm:px-6">
                 <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
-                  Ovoj epizodi još trebaju shownotes.
+                  Ovoj epizodi još trebaju bilješke.
                 </h2>
                 <p className="mt-2.5 text-sm leading-7 text-muted-foreground">
                   Ovoj epizodi još trebaju sažetak, poglavlja i linkovi. Možeš
@@ -328,6 +436,49 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
                 </div>
               </section>
             ) : null}
+            {newerEpisode || olderEpisode ? (
+              <nav
+                aria-label="Navigacija kroz epizode"
+                className={`mt-10 grid gap-3 border-t border-border/75 pt-7 ${
+                  newerEpisode && olderEpisode ? "sm:grid-cols-2" : ""
+                }`}
+              >
+                {olderEpisode ? (
+                  <a
+                    className="group rounded-[1.15rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
+                    href={episodeHref(olderEpisode.slug)}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      <ArrowLeft className="size-3.5" />
+                      Prethodna epizoda
+                    </span>
+                    <span className="mt-1.5 line-clamp-2 block text-sm font-semibold text-foreground group-hover:text-primary-strong">
+                      {olderEpisode.title}
+                    </span>
+                  </a>
+                ) : null}
+                {newerEpisode ? (
+                  <a
+                    className={`group rounded-[1.15rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)] ${
+                      olderEpisode ? "text-right" : ""
+                    }`}
+                    href={episodeHref(newerEpisode.slug)}
+                  >
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground ${
+                        olderEpisode ? "justify-end" : ""
+                      }`}
+                    >
+                      Sljedeća epizoda
+                      <ArrowRight className="size-3.5" />
+                    </span>
+                    <span className="mt-1.5 line-clamp-2 block text-sm font-semibold text-foreground group-hover:text-primary-strong">
+                      {newerEpisode.title}
+                    </span>
+                  </a>
+                ) : null}
+              </nav>
+            ) : null}
           </article>
 
           {hasSidebar ? (
@@ -346,24 +497,42 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
               ) : null}
 
               {episode.chapters?.length || episode.links?.length ? (
-                <div className="rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)]">
+                <div
+                  className={`rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] ${
+                    episode.links?.length ? "" : "hidden lg:block"
+                  }`}
+                >
                   <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
-                    Poglavlja i linkovi
+                    {episode.links?.length ? "Poglavlja i linkovi" : "Poglavlja"}
                   </h2>
                   {episode.chapters?.length ? (
-                    <ul className="mt-4 space-y-2.5 text-sm leading-6 text-muted-foreground">
+                    <ul className="mt-4 hidden space-y-1 text-sm leading-6 text-muted-foreground lg:block">
                       {episode.chapters.map((chapter) => (
-                        <li key={`${chapter.time}-${chapter.title}`}>
+                        <li
+                          className="flex items-center justify-between gap-1.5"
+                          key={`${chapter.time}-${chapter.title}`}
+                        >
+                          <button
+                            className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-2 rounded-lg px-1 py-2 text-left transition-colors hover:text-primary-strong"
+                            onClick={() => playFromChapter(chapter.time)}
+                            type="button"
+                          >
+                            <span className="w-14 shrink-0 font-semibold tabular-nums text-primary-strong">
+                              {chapter.time}
+                            </span>
+                            <span className="min-w-0 break-words leading-snug">
+                              {chapter.title}
+                            </span>
+                          </button>
                           <a
-                            className="block break-words rounded-sm transition-colors hover:text-primary-strong"
+                            aria-label={`Otvori ${chapter.time} na YouTubeu`}
+                            className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground/75 transition-colors hover:bg-background hover:text-primary-strong"
                             href={chapterUrl(episode.youtubeUrl, chapter.time)}
                             rel="noopener noreferrer"
                             target="_blank"
+                            title="Otvori na YouTubeu"
                           >
-                            <span className="font-semibold tabular-nums text-primary-strong">
-                              {chapter.time}
-                            </span>{" "}
-                            — {chapter.title}
+                            <ArrowUpRight className="size-4" />
                           </a>
                         </li>
                       ))}

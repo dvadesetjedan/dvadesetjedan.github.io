@@ -11,6 +11,11 @@ export const legacyRedirects: LegacyRedirect[] = [
     reason: "Stara početnička ruta preusmjerava na aktualni početni vodič.",
   },
   {
+    from: "/teme/",
+    to: "/clanci/",
+    reason: "Pregled tema objedinjen je u arhivi članaka.",
+  },
+  {
     from: "/eventi/",
     to: "/dogadaji/",
     reason:
