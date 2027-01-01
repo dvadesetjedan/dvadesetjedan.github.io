@@ -1,5 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
+import { readSourceString } from "./read-source-string.mjs"
 
 const CHANNEL_HANDLE = "dvadesetjedan"
 const EPISODES_PATH = path.resolve("src/data/episodes.ts")
@@ -80,6 +82,136 @@ function serializeEntry(entry) {
   lines.push(`    needsShownotes: ${entry.needsShownotes},`)
   lines.push("  },")
   return lines.join("\n")
+}
+
+function extractEpisodeObjects(source, limit = 4) {
+  const start = source.indexOf("export const episodes")
+  if (start === -1) {
+    throw new Error("Ne mogu pronaći `export const episodes` u episodes.ts")
+  }
+  const equalsIndex = source.indexOf("=", start)
+  const arrayStart = equalsIndex === -1 ? -1 : source.indexOf("[", equalsIndex)
+  if (arrayStart === -1) {
+    throw new Error("Ne mogu pronaći početak niza `episodes` u episodes.ts")
+  }
+
+  const objects = []
+  let depth = 0
+  let objectStart = -1
+  let inString = null
+  let escaped = false
+  let inLineComment = false
+  let inBlockComment = false
+
+  for (let i = arrayStart + 1; i < source.length; i += 1) {
+    const ch = source[i]
+    const next = source[i + 1]
+
+    if (inLineComment) {
+      if (ch === "\n") inLineComment = false
+      continue
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false
+        i += 1
+      }
+      continue
+    }
+    if (inString) {
+      if (escaped) {
+        escaped = false
+      } else if (ch === "\\") {
+        escaped = true
+      } else if (ch === inString) {
+        inString = null
+      }
+      continue
+    }
+
+    if (ch === "/" && next === "/") {
+      inLineComment = true
+      i += 1
+      continue
+    }
+    if (ch === "/" && next === "*") {
+      inBlockComment = true
+      i += 1
+      continue
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      inString = ch
+      continue
+    }
+    if (ch === "{") {
+      if (depth === 0) objectStart = i
+      depth += 1
+    } else if (ch === "}") {
+      depth -= 1
+      if (depth === 0 && objectStart >= 0) {
+        objects.push(source.slice(objectStart, i + 1))
+        objectStart = -1
+        if (objects.length >= limit) break
+      }
+    } else if (ch === "]" && depth === 0) {
+      break
+    }
+  }
+
+  return objects
+}
+
+export function buildLatestEpisodeModule(episodesSource) {
+  const objects = extractEpisodeObjects(episodesSource, 4)
+  if (objects.length < 4) {
+    throw new Error(
+      `Očekivane su najmanje 4 epizode u src/data/episodes.ts, pronađeno: ${objects.length}.`
+    )
+  }
+
+  const entries = objects.map((objectSource, index) => {
+    const slug = readSourceString(objectSource, "slug")
+    const title = readSourceString(objectSource, "title")
+    const youtubeUrl = readSourceString(objectSource, "youtubeUrl")
+    const publishedAt = readSourceString(objectSource, "publishedAt")
+    if (!slug || !title || !youtubeUrl || !publishedAt) {
+      throw new Error(
+        `Epizoda #${index + 1} u src/data/episodes.ts nema obavezna polja za latestEpisode.ts.`
+      )
+    }
+    const chapterCount = [
+      ...objectSource.matchAll(/\btime:\s*"[^"]+"\s*,\s*title:\s*"/g),
+    ].length
+    return { slug, title, youtubeUrl, publishedAt, chapterCount }
+  })
+
+  const serialized = entries
+    .map(
+      (entry) => `  {
+    slug: ${JSON.stringify(entry.slug)},
+    title: ${JSON.stringify(entry.title)},
+    youtubeUrl: ${JSON.stringify(entry.youtubeUrl)},
+    publishedAt: ${JSON.stringify(entry.publishedAt)},
+    chapterCount: ${entry.chapterCount},
+  },`
+    )
+    .join("\n")
+
+  return `import type { EpisodeEntry } from "@/data/episodes"
+
+export type HomepageEpisodeSummary = Pick<
+  EpisodeEntry,
+  "slug" | "title" | "youtubeUrl" | "publishedAt"
+> & {
+  chapterCount: number
+}
+
+export const homepageEpisodes: readonly HomepageEpisodeSummary[] = [
+${serialized}
+]
+
+export const latestEpisode: HomepageEpisodeSummary = homepageEpisodes[0]
+`
 }
 
 async function main() {
@@ -185,19 +317,7 @@ async function main() {
 
   fs.writeFileSync(EPISODES_PATH, updated, "utf8")
 
-  const newest = newEntries[0]
-  const latestContent = `import type { EpisodeEntry } from "@/data/episodes"
-
-export const latestEpisode: Pick<
-  EpisodeEntry,
-  "slug" | "title" | "youtubeUrl" | "publishedAt"
-> = {
-  slug: ${JSON.stringify(newest.slug)},
-  title: ${JSON.stringify(newest.title)},
-  youtubeUrl: ${JSON.stringify(newest.youtubeUrl)},
-  publishedAt: ${JSON.stringify(newest.publishedAt)},
-}
-`
+  const latestContent = buildLatestEpisodeModule(updated)
   fs.writeFileSync(LATEST_EPISODE_PATH, latestContent, "utf8")
 
   console.log(
@@ -205,7 +325,12 @@ export const latestEpisode: Pick<
   )
 }
 
-main().catch((err) => {
-  console.error(err)
-  process.exit(1)
-})
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  main().catch((err) => {
+    console.error(err)
+    process.exit(1)
+  })
+}
