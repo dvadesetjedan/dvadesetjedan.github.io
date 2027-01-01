@@ -251,31 +251,31 @@ export function HomePage() {
           </section>
         ) : null}
 
-        {/* Latest Podcast + Upcoming Meetup (single source, zero duplication) */}
+        {/* Latest Podcast + Upcoming Meetup (separate per-column headers) */}
         <section
           aria-labelledby="sada-heading"
           className="mx-auto max-w-7xl scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12"
           id="signal"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2
-              className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl"
-              id="sada-heading"
-            >
-              DvadesetJedan Podcast i sljedeći susret
-            </h2>
-            <a
-              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
-              href={withBasePath(LIVESTREAM_URL)}
-            >
-              Sve epizode ({episodes.length})
-              <ArrowRight className="size-4" />
-            </a>
-          </div>
-
-          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
             {/* Left: Latest episode + 3 recent */}
-            <div className="min-w-0 space-y-4 lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
+              <div className="mb-4 flex items-end justify-between gap-4">
+                <h2
+                  className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl"
+                  id="sada-heading"
+                >
+                  DvadesetJedan Podcast
+                </h2>
+                <a
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
+                  href={withBasePath(LIVESTREAM_URL)}
+                >
+                  Sve epizode
+                  <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="space-y-4">
               {latestEpisode ? (
                 <a
                   className="group block overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
@@ -329,10 +329,24 @@ export function HomePage() {
                   ))}
                 </div>
               ) : null}
+              </div>
             </div>
 
             {/* Right: Arrival-focused Meetup Invitation Card */}
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] lg:col-span-5 lg:self-start">
+            <div className="min-w-0 lg:col-span-5">
+              <div className="mb-4 flex items-end justify-between gap-4">
+                <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+                  Sljedeći susret
+                </h2>
+                <a
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
+                  href={withBasePath(EVENTS_URL)}
+                >
+                  Svi susreti
+                  <ArrowRight className="size-4" />
+                </a>
+              </div>
+              <div className="flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)]">
               {nextEvent ? (
                 <>
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40">
@@ -364,17 +378,9 @@ export function HomePage() {
 
                   <div className="flex flex-col gap-4 p-5 sm:p-6">
                     <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
-                          {formatEventDate(nextEvent)}
-                        </p>
-                        <a
-                          className="text-xs font-semibold text-muted-foreground hover:text-primary-strong"
-                          href={withBasePath(EVENTS_URL)}
-                        >
-                          Svi susreti →
-                        </a>
-                      </div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
+                        {formatEventDate(nextEvent)}
+                      </p>
 
                       <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
                         {nextEvent.title}
@@ -478,6 +484,7 @@ export function HomePage() {
                   </div>
                 </div>
               )}
+              </div>
             </div>
           </div>
         </section>
