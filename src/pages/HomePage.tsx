@@ -521,25 +521,16 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* Option 2: Subtle dynamic Tečaj card driven by PUBLISHED_MAX_WEEK */}
+              {/* Dynamic Tečaj card driven by PUBLISHED_MAX_WEEK (NOVO appears once in top strip) */}
               <a
-                className={`group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)] ${
-                  courseState.isFresh ? "border border-primary/30" : ""
-                }`}
+                className="group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
                 href={withBasePath(BITCOIN_CORE_COURSE_URL)}
               >
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {courseState.isFresh ? (
-                      <span className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[var(--cta-fg)]">
-                        Novo
-                      </span>
-                    ) : null}
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-primary-strong tabular-nums">
-                      Tjedan {courseState.week.week} ·{" "}
-                      {courseState.week.totalDurationLabel}
-                    </p>
-                  </div>
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-primary-strong tabular-nums">
+                    Tjedan {courseState.week.week} ·{" "}
+                    {courseState.week.totalDurationLabel}
+                  </p>
                   <p className="mt-1 text-sm font-semibold text-foreground group-hover:text-primary-strong">
                     Bitcoin Core Self-Custody Tečaj
                   </p>
