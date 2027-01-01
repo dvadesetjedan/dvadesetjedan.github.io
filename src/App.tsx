@@ -24,7 +24,9 @@ import { RouteContext } from "@/lib/routeContext"
 import { getCachedRoute, preloadRoute } from "@/lib/routePreload"
 import {
   cleanPathFromLegacyHash,
+  normalizePath,
   parseRouteFromPath,
+  withBasePath,
   type Route,
 } from "@/lib/routes"
 
@@ -184,7 +186,7 @@ function resolveInitialRoute(): Route {
 
   const legacyPath = cleanPathFromLegacyHash(window.location.hash)
   if (legacyPath) {
-    window.history.replaceState(null, "", legacyPath)
+    window.history.replaceState(null, "", withBasePath(legacyPath))
     return parseRouteFromPath(legacyPath)
   }
 
@@ -268,7 +270,7 @@ function App({
     ) => {
       const requestId = ++navRequestIdRef.current
       const pushUrl = url
-        ? `${url.pathname}${url.search}${url.hash}`
+        ? `${withBasePath(normalizePath(url.pathname))}${url.search}${url.hash}`
         : undefined
       const cached = getCachedRoute(nextRoute)
 

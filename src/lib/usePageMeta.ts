@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
 import { absoluteUrl, siteConfig } from "@/data/siteConfig"
+import { BASE_PREFIX } from "@/lib/routes"
 
 type PageMetaOptions = {
   ogTitle?: string
@@ -114,13 +115,16 @@ export function usePageMeta(
         ? "video.other"
         : "website"
     const shouldNoindex =
-      options.noindex ?? title.startsWith("Stranica nije pronađena")
+      Boolean(BASE_PREFIX) ||
+      (options.noindex ?? title.startsWith("Stranica nije pronađena"))
 
-    const robotsContent = shouldNoindex
-      ? options.nofollow
-        ? "noindex, nofollow, noarchive"
-        : "noindex, follow"
-      : "index, follow"
+    const robotsContent = BASE_PREFIX
+      ? "noindex, nofollow, noarchive"
+      : shouldNoindex
+        ? options.nofollow
+          ? "noindex, nofollow, noarchive"
+          : "noindex, follow"
+        : "index, follow"
 
     updateCanonical(canonicalUrl)
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import {
   ArrowUpRight,
   CalendarDays,
@@ -101,16 +101,22 @@ function buildClientIcs({
   ].join("\r\n")
 }
 
+const subscribeEmpty = () => () => {}
+
 export function StartMeetupPage() {
   usePageMeta(
     "Pokreni meetup | DvadesetJedan",
     "Dvoje ljudi na kavi već je meetup. Sastavi najavu za Telegram, preuzmi .ics pozivnicu i ispiši stolnu karticu.",
   )
 
-  const [cityName, setCityName] = useState(() => {
-    if (typeof window === "undefined") return ""
-    return new URLSearchParams(window.location.search).get("grad") ?? ""
-  })
+  const urlCityParam = useSyncExternalStore(
+    subscribeEmpty,
+    () => new URLSearchParams(window.location.search).get("grad") ?? "",
+    () => "",
+  )
+  const [cityInput, setCityInput] = useState<string | null>(null)
+  const cityName = cityInput ?? urlCityParam
+  const setCityName = (value: string) => setCityInput(value)
   const [dateIso, setDateIso] = useState("")
   const [time, setTime] = useState("19:00")
   const [venue, setVenue] = useState("")
