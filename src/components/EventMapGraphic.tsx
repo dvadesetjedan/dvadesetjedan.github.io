@@ -63,39 +63,35 @@ export function EventMapGraphic({
     "object-center"
 
   const gradId = `event-map-glow-${variant}-${event.citySlug ?? "region"}-${uid}`
+  const seaId = `event-map-sea-${variant}-${event.citySlug ?? "region"}-${uid}`
   const gridId = `event-map-grid-${variant}-${event.citySlug ?? "region"}-${uid}`
 
   const viewBox = point
     ? hasCityPhoto
       ? variant === "thumb"
-        ? `${point.x - 48} ${point.y - 60} 110 120`
+        ? `${point.x - 48} ${point.y - 60} 118 120`
         : variant === "hero"
-          ? `${point.x - 106} ${point.y - 68} 240 155`
-          : `${point.x - 77} ${point.y - 68} 175 155`
+          ? `${point.x - 160} ${point.y - 98} 430 196`
+          : `${point.x - 84} ${point.y - 72} 215 162`
       : variant === "thumb"
         ? `${point.x - 60} ${point.y - 48} 120 96`
         : variant === "hero"
-          ? `${point.x - 170} ${point.y - 75} 340 150`
+          ? `${point.x - 190} ${point.y - 88} 380 176`
           : `${point.x - 130} ${point.y - 78} 260 150`
     : "100 72 455 300"
 
   const glowCx = point?.x ?? 320
   const glowCy = point?.y ?? 215
-  const glowR = variant === "thumb" ? 65 : 155
-  const dividerTopX = variant === "thumb" ? 51.6 : 51.05
-  const photoClipPath =
-    variant === "thumb"
-      ? "polygon(12% 0, 100% 0, 100% 100%, 0 100%)"
-      : "polygon(11% 0, 100% 0, 100% 100%, 0 100%)"
+  const glowR = variant === "thumb" ? 72 : 165
 
   return (
     <div
       className={cn(
-        "relative overflow-hidden bg-[#0b0d11] text-[#f3f4f6]",
+        "relative overflow-hidden bg-[#0a192c] text-[#f3f4f6]",
         className,
       )}
     >
-      <div className={hasCityPhoto ? "relative h-full w-[57%]" : "relative h-full w-full"}>
+      <div className="relative h-full w-full">
         <svg
           aria-label={`Karta lokacije: ${event.city}, ${event.country}`}
           className="block h-full w-full"
@@ -104,10 +100,15 @@ export function EventMapGraphic({
           viewBox={viewBox}
         >
           <defs>
+            <linearGradient id={seaId} x1="0%" x2="100%" y1="0%" y2="100%">
+              <stop offset="0%" stopColor="#091728" />
+              <stop offset="55%" stopColor="#0e223a" />
+              <stop offset="100%" stopColor="#13304c" />
+            </linearGradient>
             <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#475569" stopOpacity="0.22" />
-              <stop offset="55%" stopColor="#475569" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#475569" stopOpacity="0" />
+              <stop offset="0%" stopColor="#f7931a" stopOpacity="0.28" />
+              <stop offset="45%" stopColor="#2dd4bf" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#0e223a" stopOpacity="0" />
             </radialGradient>
             <pattern
               height="24"
@@ -118,24 +119,24 @@ export function EventMapGraphic({
               <path
                 d="M 24 0 L 0 0 0 24"
                 fill="none"
-                stroke="rgba(255,255,255,0.03)"
+                stroke="rgba(148,197,255,0.06)"
                 strokeWidth="0.75"
               />
             </pattern>
           </defs>
 
-          <rect fill="#0b0d11" height="500" width="620" x="0" y="0" />
-          <rect fill={`url(#${gridId})`} height="500" width="620" x="0" y="0" />
+          <rect fill={`url(#${seaId})`} height="700" width="1200" x="-260" y="-120" />
+          <rect fill={`url(#${gridId})`} height="700" width="1200" x="-260" y="-120" />
           <circle cx={glowCx} cy={glowCy} fill={`url(#${gradId})`} r={glowR} />
 
           <g strokeLinejoin="round" strokeWidth="1">
             {regionalMapCountries.map((country) => (
               <path
                 d={country.d}
-                fill={country.focus ? "#171c24" : "#0f1319"}
+                fill={country.focus ? "#1b3350" : "#102136"}
                 key={country.code}
-                stroke={country.focus ? "#f7931a" : "#262b34"}
-                strokeOpacity={country.focus ? 0.34 : 0.85}
+                stroke={country.focus ? "#f7931a" : "#2f4a6b"}
+                strokeOpacity={country.focus ? 0.52 : 0.85}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -147,40 +148,40 @@ export function EventMapGraphic({
                 cx={point.x}
                 cy={point.y}
                 fill="none"
-                r={13}
+                r={variant === "hero" ? 13 : 14}
                 stroke="#f7931a"
-                strokeOpacity={0.45}
-                strokeWidth={1.5}
+                strokeOpacity={0.55}
+                strokeWidth={1.6}
                 vectorEffect="non-scaling-stroke"
               />
               <circle
                 cx={point.x}
                 cy={point.y}
                 fill="#f7931a"
-                fillOpacity={0.25}
-                r={7}
+                fillOpacity={0.28}
+                r={variant === "hero" ? 7 : 7.5}
               />
               <circle
                 cx={point.x}
                 cy={point.y}
                 fill="#f7931a"
-                r={4.2}
+                r={variant === "hero" ? 4.2 : 4.2}
                 stroke="#ffffff"
                 strokeWidth={1.6}
                 vectorEffect="non-scaling-stroke"
               />
               {variant !== "thumb" ? (
                 <text
-                  fill="#f3f4f6"
-                  fontSize={variant === "hero" ? 11 : 10.5}
+                  fill="#f8fafc"
+                  fontSize={variant === "hero" ? 10 : 10.5}
                   fontWeight={600}
                   paintOrder="stroke"
-                  stroke="#0b0d11"
+                  stroke="#0a192c"
                   strokeLinejoin="round"
-                  strokeWidth={3.5}
-                  textAnchor={hasCityPhoto ? "middle" : "start"}
-                  x={hasCityPhoto ? point.x : point.x + 15}
-                  y={hasCityPhoto ? point.y - 19 : point.y + 4}
+                  strokeWidth={variant === "hero" ? 3 : 3.8}
+                  textAnchor={hasCityPhoto ? "end" : "start"}
+                  x={hasCityPhoto ? point.x - (variant === "hero" ? 18 : 16) : point.x + 15}
+                  y={point.y + 3.5}
                 >
                   {event.city}
                 </text>
@@ -191,71 +192,48 @@ export function EventMapGraphic({
       </div>
 
       {cityPhoto ? (
-        <>
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-[64%] overflow-hidden"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(100deg, transparent 0%, rgba(0,0,0,0.42) 18%, black 42%)",
+            maskImage:
+              "linear-gradient(100deg, transparent 0%, rgba(0,0,0,0.42) 18%, black 42%)",
+          }}
+        >
+          <SafeImage
+            alt={cityPhoto.alt}
+            className={cn(
+              "h-full w-full object-cover brightness-[0.95] contrast-[1.06] saturate-[1.08] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
+              cityObjectPosition,
+            )}
+            fallbackClassName={cn(
+              "h-full w-full object-cover",
+              cityObjectPosition,
+            )}
+            height={variant === "thumb" ? 240 : 900}
+            fetchPriority={priority || variant === "hero" ? "high" : undefined}
+            loading={priority || variant === "hero" ? "eager" : "lazy"}
+            pictureClassName="block h-full w-full"
+            sizes={
+              variant === "thumb"
+                ? "96px"
+                : variant === "hero"
+                  ? "(min-width: 1024px) 640px, 64vw"
+                  : "(min-width: 1024px) 380px, 64vw"
+            }
+            src={cityPhoto.src}
+            width={variant === "thumb" ? 360 : 1440}
+          />
           <div
-            className="absolute inset-y-0 right-0 w-[55%] overflow-hidden bg-[#0b0d11]"
-            style={{ clipPath: photoClipPath }}
-          >
-            <SafeImage
-              alt={cityPhoto.alt}
-              className={cn(
-                "h-full w-full object-cover brightness-[0.9] contrast-[1.04] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
-                cityObjectPosition,
-              )}
-              fallbackClassName={cn(
-                "h-full w-full object-cover",
-                cityObjectPosition,
-              )}
-              height={variant === "thumb" ? 240 : 900}
-              fetchPriority={priority || variant === "hero" ? "high" : undefined}
-              loading={priority || variant === "hero" ? "eager" : "lazy"}
-              pictureClassName="block h-full w-full"
-              sizes={
-                variant === "thumb"
-                  ? "80px"
-                  : variant === "hero"
-                    ? "(min-width: 1024px) 560px, 55vw"
-                    : "(min-width: 1024px) 320px, 55vw"
-              }
-              src={cityPhoto.src}
-              width={variant === "thumb" ? 360 : 1440}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0d11]/45 via-transparent to-transparent"
-            />
-          </div>
-
-          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            preserveAspectRatio="none"
-            viewBox="0 0 100 100"
-          >
-            <line
-              stroke="#0b0d11"
-              strokeWidth={variant === "thumb" ? 2 : 3}
-              vectorEffect="non-scaling-stroke"
-              x1={dividerTopX}
-              x2={45}
-              y1={0}
-              y2={100}
-            />
-            <line
-              stroke="rgba(255,255,255,0.18)"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              x1={dividerTopX}
-              x2={45}
-              y1={0}
-              y2={100}
-            />
-          </svg>
-        </>
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e223a]/55 via-transparent to-[#091728]/20"
+          />
+        </div>
       ) : null}
 
       {variant === "hero" ? (
-        <div className="pointer-events-none absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/15 bg-black/75 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur sm:bottom-5 sm:left-6">
+        <div className="pointer-events-none absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/15 bg-[#0a192c]/80 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur sm:bottom-5 sm:left-6">
           <MapPin className="size-3.5 shrink-0 text-[#f7931a]" />
           <span className="truncate">
             {event.city}

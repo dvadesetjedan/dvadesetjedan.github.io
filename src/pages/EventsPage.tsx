@@ -486,6 +486,55 @@ export function EventsPage({
               </p>
             </div>
 
+            {activeCitySlug === null ? (
+              <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                {[
+                  {
+                    slug: "rab-meetup-2022",
+                    src: "/images/events/Rab meetup 2022.37.jpeg",
+                    alt: "Bitcoin druženje za stolom pod borovima na Rabu, 2022.",
+                    label: "Rab · 2022.",
+                    position: "object-center",
+                  },
+                  {
+                    slug: "beograd-bitcoin-meetup-2024",
+                    src: "/images/events/belgrade bitcoin meetup 2024.jpeg",
+                    alt: "Bitcoin meetup u Beogradu, 2024.",
+                    label: "Beograd · 2024.",
+                    position: "object-[center_72%]",
+                  },
+                  {
+                    slug: "kraljevica-meetup-kolovoz-2024",
+                    src: "/images/events/kraljevica meetup august 2024.jpeg",
+                    alt: "Bitcoin meetup u Kraljevici, kolovoz 2024.",
+                    label: "Kraljevica · 2024.",
+                    position: "object-center",
+                  },
+                ].map((moment) => (
+                  <a
+                    className="group relative block overflow-hidden rounded-[1.2rem] bg-[#0d0f12] shadow-[var(--shadow-border)]"
+                    href={eventHref(moment.slug)}
+                    key={moment.slug}
+                  >
+                    <SafeImage
+                      alt={moment.alt}
+                      className={`aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${moment.position}`}
+                      height={360}
+                      loading="lazy"
+                      pictureClassName="block w-full"
+                      sizes="(min-width: 1024px) 390px, (min-width: 640px) 33vw, 100vw"
+                      src={moment.src}
+                      width={576}
+                    />
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
+                    <span className="pointer-events-none absolute bottom-2.5 left-3 text-xs font-semibold text-white">
+                      {moment.label}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ) : null}
+
             <div className="mt-6 space-y-10">
               {localByYear.map(([year, yearEvents]) => {
                 const milestones = yearEvents.filter(isPhotoMilestone)

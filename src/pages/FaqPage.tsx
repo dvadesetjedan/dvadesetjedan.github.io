@@ -22,6 +22,10 @@ export function FaqPage() {
           eyebrow="FAQ"
           title="Česta pitanja"
           intro="Kratki odgovori za ljude koji tek upoznaju DvadesetJedan, Bitcoin-only pristup i načine uključivanja u zajednicu."
+          visual={{
+            src: "/images/pages/faq.webp",
+            alt: "Svjetionik na jadranskoj obali u sumrak sa snopom toplog svjetla",
+          }}
         />
 
         <section className="mt-10 space-y-8">

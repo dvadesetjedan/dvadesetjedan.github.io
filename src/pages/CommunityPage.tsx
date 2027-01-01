@@ -36,36 +36,14 @@ export function CommunityPage() {
         <BackLink href="/">Početna</BackLink>
 
         <PageHero
-          aside={
-            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Kamo prvo ući
-              </p>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                <li className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Razgovor</span>
-                  <span className="font-semibold text-foreground">
-                    Telegram grupa
-                  </span>
-                </li>
-                <li className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Samo najave</span>
-                  <span className="font-semibold text-foreground">
-                    Telegram kanal
-                  </span>
-                </li>
-                <li className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Uživo</span>
-                  <span className="font-semibold text-foreground">
-                    YouTube & gradovi
-                  </span>
-                </li>
-              </ul>
-            </div>
-          }
           eyebrow="Zajednica"
           intro="Odaberi ritam koji ti odgovara: otvoreni razgovor u Telegram grupi, tihi kanal za najave, nedjeljni podcast na YouTubeu ili objave na X-u."
           title="Otvoreni Bitcoin prostor za regiju."
+          visual={{
+            src: "/images/events/btc van visit belgrade 2023.23.jpeg",
+            alt: "Skupina bitcoinera ispred Bitcoin kombija u Beogradu, 2023.",
+            caption: "Beograd · Druženja u regiji",
+          }}
         />
 
         <section className="mt-10 grid gap-5 md:grid-cols-2">

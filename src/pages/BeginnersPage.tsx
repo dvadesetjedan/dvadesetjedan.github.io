@@ -61,9 +61,12 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
               </ActionButton>
             </>
           }
-          compact
           intro="21 kratki korak od nule: kako novac radi, zašto postoji Bitcoin i kako ga čuvati."
           title="Bitcoin za početnike"
+          visual={{
+            src: "/images/pages/pocni-ovdje.webp",
+            alt: "Kompas na obalnoj stazi okrenutoj prema izlasku sunca",
+          }}
         />
 
         {/* Single-column accordion stack: no empty side holes or orphan cards */}

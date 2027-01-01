@@ -188,9 +188,12 @@ export function CommunityProjectsPage() {
               Predloži projekt
             </ActionButton>
           }
-          compact
           intro={`Nezavisne Bitcoin-only inicijative, prijevodi, videa i susreti ljudi iz regije · ${orderedProjects.length} projekata.`}
           title="Iz zajednice"
+          visual={{
+            src: "/images/pages/iz-zajednice.webp",
+            alt: "Radni stol s mikrofonom, otvorenom knjigom i toplom lampom u sumrak",
+          }}
         />
 
         <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-5 shadow-[var(--shadow-border)]">

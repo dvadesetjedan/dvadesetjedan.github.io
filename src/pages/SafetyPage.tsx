@@ -35,9 +35,12 @@ export function SafetyPage() {
               </ActionButton>
             </>
           }
-          compact
           intro="Pet praktičnih koraka za sigurno čuvanje vlastitog bitcoina."
           title="Čuvanje bitcoina"
+          visual={{
+            src: "/images/pages/sigurnost.webp",
+            alt: "Mehanizam trezora od tamnog čelika i kovani ključ",
+          }}
         />
 
         <section className="mt-8 space-y-4">

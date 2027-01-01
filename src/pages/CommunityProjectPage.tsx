@@ -21,9 +21,41 @@ import {
   type CommunityProject,
 } from "@/data/communityProjects"
 import { COMMUNITY_PROJECTS_URL, LIVESTREAM_URL } from "@/data/site"
+import { withBasePath } from "@/lib/routes"
 import { truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 import { NotFoundPage } from "@/pages/NotFoundPage"
+
+const projectVisualBySlug: Record<string, { src: string; alt: string }> = {
+  "bitcoin-drustvo-slovenije": {
+    src: "/images/cities/ljubljana-960.webp",
+    alt: "Ljubljana — sjedište Bitcoin Društva Slovenije",
+  },
+  "villa-btc": {
+    src: "/events/villa-btc-split-podstrana.jpg",
+    alt: "Villa BTC događaj u Splitu",
+  },
+  "bitcoin-diploma-na-nasem-jeziku": {
+    src: "/images/pages/resursi.webp",
+    alt: "Uredno složene knjige i edukativni materijali",
+  },
+  "lux-bitcoin-clanci-i-prijevodi": {
+    src: "/images/pages/resursi.webp",
+    alt: "Uredno složene knjige i prijevodi",
+  },
+  bitchamler: {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: "Kreativni studio s mikrofonom i knjigom",
+  },
+  croatianhodl: {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: "Kreativni studio s mikrofonom i knjigom",
+  },
+  "bitcoin-filozofija-2022": {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: "Kreativni studio s mikrofonom i knjigom",
+  },
+}
 
 const helpBySlug: Record<string, string[]> = {
   bitchamler: [
@@ -212,6 +244,10 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
     "otvori javne linkove projekta",
     "podijeli projekt s ljudima kojima bi mogao biti koristan",
   ]
+  const visual = projectVisualBySlug[project.slug] ?? {
+    src: "/images/pages/iz-zajednice.webp",
+    alt: project.title,
+  }
 
   return (
     <Layout>
@@ -219,28 +255,45 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
         <BackLink href={COMMUNITY_PROJECTS_URL}>Iz zajednice</BackLink>
 
         <article className="overflow-hidden rounded-[1.75rem] bg-card/85 px-6 py-8 shadow-[var(--shadow-border)] sm:px-10 sm:py-11">
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="outline">
-              {communityProjectCategoryLabels[project.category]}
-            </Badge>
-            <Badge variant="outline">
-              {communityProjectStatusLabels[project.status]}
-            </Badge>
-            <Badge variant="outline">
-              {communityProjectRelationshipLabels[project.relationship]}
-            </Badge>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-center">
+            <div className="min-w-0">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="outline">
+                  {communityProjectCategoryLabels[project.category]}
+                </Badge>
+                <Badge variant="outline">
+                  {communityProjectStatusLabels[project.status]}
+                </Badge>
+                <Badge variant="outline">
+                  {communityProjectRelationshipLabels[project.relationship]}
+                </Badge>
+              </div>
+
+              <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.1rem]">
+                {project.title}
+              </h1>
+              <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">
+                {project.summary}
+              </p>
+
+              <p className="mt-4 text-xs font-medium text-muted-foreground">
+                {project.tags.slice(0, 4).join(" · ")}
+              </p>
+            </div>
+
+            <figure className="overflow-hidden rounded-[1.15rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
+              <img
+                alt={visual.alt}
+                className="aspect-[16/10] w-full object-cover"
+                decoding="async"
+                fetchPriority="high"
+                height={420}
+                loading="eager"
+                src={withBasePath(visual.src)}
+                width={672}
+              />
+            </figure>
           </div>
-
-          <h1 className="safe-heading mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
-            {project.title}
-          </h1>
-          <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">
-            {project.summary}
-          </p>
-
-          <p className="mt-5 text-xs font-medium text-muted-foreground">
-            {project.tags.slice(0, 4).join(" · ")}
-          </p>
 
           <div className="mt-8 space-y-5 text-base leading-8 text-foreground">
             {project.description.map((paragraph) => (

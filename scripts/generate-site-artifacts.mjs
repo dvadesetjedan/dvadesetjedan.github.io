@@ -430,6 +430,7 @@ function loadEvents() {
         venue,
         address,
         city,
+        citySlug,
         country,
         registrationUrl,
         coverImage: image,
@@ -449,6 +450,7 @@ function loadEvents() {
           description: truncate(summary || title),
           type: "page",
           date: normalizeDate(sortDate),
+          citySlug,
           image,
         }
       }
@@ -466,6 +468,7 @@ function loadEvents() {
             ogDescription,
             type: "event",
             date: startDate,
+            citySlug,
             image,
             jsonLd: {
               "@context": "https://schema.org",
@@ -618,6 +621,7 @@ function loadCities() {
             title: `${name} | DvadesetJedan gradovi`,
             description: truncate(summary || name),
             type: "city",
+            slug,
           }
         : null
     })
@@ -643,6 +647,7 @@ function loadCommunityProjects() {
             title: `${title} | DvadesetJedan`,
             description: truncate(summary || title),
             type: "communityProject",
+            slug,
             featured,
             jsonLd: {
               "@context": "https://schema.org",
@@ -1178,7 +1183,7 @@ const routes = [
   ...loadCommunityProjects(),
 ]
 const legacyRedirects = loadLegacyRedirects()
-const ogCount = await generateOgImages(distDir, routes)
+const ogCount = await generateOgImages(distDir, routes, path.join(root, "public"))
 
 for (const route of routes) {
   if (route.type === "event" && route.jsonLd && route.image) {

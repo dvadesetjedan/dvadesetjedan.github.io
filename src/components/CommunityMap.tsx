@@ -1,10 +1,13 @@
 import { LocateFixed, MapPin, Minus, Plus } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { SafeImage } from "@/components/SafeImage"
 import type { CityEntry } from "@/data/cities"
+import { getEventGallery, type GalleryPhoto } from "@/data/eventGalleries"
 import { eventSortTime, getEventStatus, type EventEntry } from "@/data/events"
 import { regionalMapCountries } from "@/data/regionalMapPaths"
 import { cityHref, eventHref, formatEventDate } from "@/lib/content"
+import { withBasePath } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 type MapPoint = { x: number; y: number }
@@ -113,6 +116,26 @@ export function CommunityMap({
   const activeSlug = previewSlug ?? selectedSlug ?? defaultCitySlug
   const activeCity = cities.find((city) => city.slug === activeSlug)
   const activeMetrics = activeCity ? metrics.get(activeCity.slug) : undefined
+  const activeCityPhotos = useMemo(() => {
+    if (!activeCity) return [] as Array<{ photo: GalleryPhoto; eventSlug: string }>
+    const cityPast = events
+      .filter((event) => event.citySlug === activeCity.slug)
+      .sort((left, right) => eventSortTime(right) - eventSortTime(left))
+    const picked: Array<{ photo: GalleryPhoto; eventSlug: string }> = []
+    const seen = new Set<string>()
+    for (const ev of cityPast) {
+      const gallery = getEventGallery(ev.slug)
+      if (!gallery?.photos.length) continue
+      const candidate =
+        gallery.photos.find((photo) => photo.featured) ?? gallery.photos[0]
+      if (!candidate || seen.has(candidate.src)) continue
+      seen.add(candidate.src)
+      picked.push({ photo: candidate, eventSlug: ev.slug })
+      if (picked.length >= 3) break
+    }
+    return picked
+  }, [activeCity, events])
+  const backdropSrc = activeCity?.image?.src
   const viewWidth = 455 / zoom
   const viewHeight = 330 / zoom
   const viewBox = `${327.5 - viewWidth / 2} ${237 - viewHeight / 2} ${viewWidth} ${viewHeight}`
@@ -125,93 +148,133 @@ export function CommunityMap({
   return (
     <figure
       className={cn(
-        "relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#111318] text-[#f3f4f6] shadow-soft",
+        "relative overflow-hidden rounded-[1.5rem] border border-white/12 bg-[#0a192c] text-[#f3f4f6] shadow-soft",
         className,
       )}
     >
-      <div className="absolute right-2.5 top-2.5 z-10 flex gap-1 rounded-full border border-white/10 bg-black/75 p-1 backdrop-blur sm:right-3 sm:top-3 sm:gap-2 sm:p-1.5">
-        <button
-          aria-label="Povećaj kartu"
-          className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] disabled:opacity-40 sm:size-11"
-          disabled={zoom >= 1.75}
-          onClick={() => setZoom((value) => Math.min(1.75, value + 0.25))}
-          type="button"
-        >
-          <Plus className="size-4" />
-        </button>
-        <button
-          aria-label="Smanji kartu"
-          className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] disabled:opacity-40 sm:size-11"
-          disabled={zoom <= 1}
-          onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
-          type="button"
-        >
-          <Minus className="size-4" />
-        </button>
-        <button
-          aria-label="Vrati početni prikaz karte"
-          className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] sm:size-11"
-          onClick={() => setZoom(1)}
-          type="button"
-        >
-          <LocateFixed className="size-4" />
-        </button>
-      </div>
-
-      <svg
-        aria-labelledby="community-map-title community-map-description"
-        className={cn(
-          "aspect-[1.45] w-full",
-          compact ? "max-h-[22rem] min-h-[16rem]" : "max-h-[27rem] min-h-[19rem]",
-        )}
-        role="img"
-        viewBox={viewBox}
-      >
-        <title id="community-map-title">Karta DvadesetJedan gradova</title>
-        <desc id="community-map-description">
-          Interaktivna karta gradova s nadolazećim i dokumentiranim Bitcoin
-          događajima.
-        </desc>
-        <defs>
-          <radialGradient id="community-region-glow" cx="50%" cy="54%" r="55%">
-            <stop offset="0%" stopColor="#475569" stopOpacity="0.2" />
-            <stop offset="55%" stopColor="#475569" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#475569" stopOpacity="0" />
-          </radialGradient>
-          <filter
-            id="community-marker-glow"
-            height="260%"
-            width="260%"
-            x="-80%"
-            y="-80%"
+      <div className="relative overflow-hidden">
+        {backdropSrc ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[68%] overflow-hidden opacity-[0.3]"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(100deg, transparent 0%, rgba(0,0,0,0.45) 30%, black 75%)",
+              maskImage:
+                "linear-gradient(100deg, transparent 0%, rgba(0,0,0,0.45) 30%, black 75%)",
+            }}
           >
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
+            <img
+              alt=""
+              className="h-full w-full scale-[1.12] object-cover object-top saturate-[1.15]"
+              loading="lazy"
+              src={withBasePath(backdropSrc)}
+            />
+          </div>
+        ) : null}
 
-        <rect height="500" width="620" fill="#0b0d11" x="0" y="0" />
-        <circle cx="305" cy="230" fill="url(#community-region-glow)" r="235" />
+        <div className="absolute right-2.5 top-2.5 z-10 flex gap-1 rounded-full border border-white/15 bg-[#0a192c]/80 p-1 backdrop-blur sm:right-3 sm:top-3 sm:gap-2 sm:p-1.5">
+          <button
+            aria-label="Povećaj kartu"
+            className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] disabled:opacity-40 sm:size-11"
+            disabled={zoom >= 1.75}
+            onClick={() => setZoom((value) => Math.min(1.75, value + 0.25))}
+            type="button"
+          >
+            <Plus className="size-4" />
+          </button>
+          <button
+            aria-label="Smanji kartu"
+            className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] disabled:opacity-40 sm:size-11"
+            disabled={zoom <= 1}
+            onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
+            type="button"
+          >
+            <Minus className="size-4" />
+          </button>
+          <button
+            aria-label="Vrati početni prikaz karte"
+            className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] sm:size-11"
+            onClick={() => setZoom(1)}
+            type="button"
+          >
+            <LocateFixed className="size-4" />
+          </button>
+        </div>
 
-        <g strokeLinejoin="round" strokeWidth="1.25">
-          {regionalMapCountries.map((country) => {
-            const isFocus = isRegionalFocusCountry(country.code)
-            return (
+        <svg
+          aria-labelledby="community-map-title community-map-description"
+          className={cn(
+            "relative z-[1] aspect-[1.45] w-full",
+            compact ? "max-h-[22rem] min-h-[16rem]" : "max-h-[27rem] min-h-[19rem]",
+          )}
+          role="img"
+          viewBox={viewBox}
+        >
+          <title id="community-map-title">Karta DvadesetJedan gradova</title>
+          <desc id="community-map-description">
+            Interaktivna karta gradova s nadolazećim i dokumentiranim Bitcoin
+            događajima.
+          </desc>
+          <defs>
+            <linearGradient id="community-sea-gradient" x1="0%" x2="100%" y1="0%" y2="100%">
+              <stop offset="0%" stopColor="#091728" stopOpacity="0.86" />
+              <stop offset="55%" stopColor="#0e223a" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#13304c" stopOpacity="0.58" />
+            </linearGradient>
+            <pattern
+              height="28"
+              id="community-map-grid"
+              patternUnits="userSpaceOnUse"
+              width="28"
+            >
               <path
-                d={country.d}
-                fill={isFocus ? "#161a21" : "#0d1015"}
-                fillOpacity={1}
-                key={country.code}
-                stroke={isFocus ? "#f7931a" : "#262b34"}
-                strokeOpacity={isFocus ? 0.34 : 0.85}
-                vectorEffect="non-scaling-stroke"
+                d="M 28 0 L 0 0 0 28"
+                fill="none"
+                stroke="rgba(148,197,255,0.06)"
+                strokeWidth="0.75"
               />
-            )
-          })}
-        </g>
+            </pattern>
+            <radialGradient id="community-region-glow" cx="50%" cy="54%" r="55%">
+              <stop offset="0%" stopColor="#f7931a" stopOpacity="0.16" />
+              <stop offset="48%" stopColor="#2dd4bf" stopOpacity="0.09" />
+              <stop offset="100%" stopColor="#0e223a" stopOpacity="0" />
+            </radialGradient>
+            <filter
+              id="community-marker-glow"
+              height="260%"
+              width="260%"
+              x="-80%"
+              y="-80%"
+            >
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <rect height="700" width="1200" fill="url(#community-sea-gradient)" x="-260" y="-120" />
+          <rect height="700" width="1200" fill="url(#community-map-grid)" x="-260" y="-120" />
+          <circle cx="305" cy="230" fill="url(#community-region-glow)" r="235" />
+
+          <g strokeLinejoin="round" strokeWidth="1.25">
+            {regionalMapCountries.map((country) => {
+              const isFocus = isRegionalFocusCountry(country.code)
+              return (
+                <path
+                  d={country.d}
+                  fill={isFocus ? "#1b324e" : "#102136"}
+                  fillOpacity={isFocus ? 0.88 : 0.78}
+                  key={country.code}
+                  stroke={isFocus ? "#f7931a" : "#2f4a6b"}
+                  strokeOpacity={isFocus ? 0.48 : 0.85}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )
+            })}
+          </g>
 
         <g filter="url(#community-marker-glow)">
           {cities.map((city) => {
@@ -309,7 +372,7 @@ export function CommunityMap({
                 fontWeight={isSelected ? 700 : 500}
                 key={`label-${city.slug}`}
                 paintOrder="stroke"
-                stroke="#0b0d11"
+                stroke="#0a192c"
                 strokeLinejoin="round"
                 strokeWidth={3 / Math.sqrt(zoom)}
                 textAnchor={anchor}
@@ -321,10 +384,11 @@ export function CommunityMap({
             )
           })}
         </g>
-      </svg>
+        </svg>
+      </div>
 
-      <div className="border-t border-white/10 px-5 py-5 sm:px-6">
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/75">
+      <div className="border-t border-white/10 bg-[#0d1d31]/90 px-5 py-5 sm:px-6">
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/80">
           <span className="inline-flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[#ffffff]" />
             Nadolazeće
@@ -342,14 +406,32 @@ export function CommunityMap({
         {activeCity ? (
           <div
             aria-live="polite"
-            className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end"
+            className="mt-4 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
           >
-            <div>
+            {activeCity.image ? (
+              <a
+                className="group relative block w-full shrink-0 overflow-hidden rounded-[0.9rem] bg-[#091728] ring-1 ring-white/12 sm:w-40"
+                href={cityHref(activeCity.slug)}
+              >
+                <SafeImage
+                  alt={activeCity.image.alt}
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"
+                  height={200}
+                  loading="lazy"
+                  pictureClassName="block w-full"
+                  sizes="160px"
+                  src={activeCity.image.src}
+                  width={320}
+                />
+              </a>
+            ) : null}
+
+            <div className="min-w-0">
               <p className="flex items-center gap-2 text-xl font-semibold tracking-[-0.03em]">
-                <MapPin className="size-4 text-[#f7931a]" />
-                {activeCity.name}
+                <MapPin className="size-4 shrink-0 text-[#f7931a]" />
+                <span>{activeCity.name}</span>
               </p>
-              <p className="mt-2 text-sm text-white/65">
+              <p className="mt-1 text-sm text-white/70">
                 {eventCountLabel(
                   activeMetrics?.allCount ?? 0,
                   activeMetrics?.upcomingCount ?? 0,
@@ -357,20 +439,46 @@ export function CommunityMap({
               </p>
               {activeMetrics?.nextEvent ? (
                 <a
-                  className="mt-3 block text-sm font-medium text-[#ff9f2e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
+                  className="mt-2 block text-sm font-medium text-[#ff9f2e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
                   href={eventHref(activeMetrics.nextEvent.slug)}
                 >
                   Sljedeće: {formatEventDate(activeMetrics.nextEvent)} ·{" "}
                   {activeMetrics.nextEvent.title}
                 </a>
               ) : (
-                <p className="mt-3 text-sm text-white/65">
+                <p className="mt-2 text-sm text-white/70">
                   Još nema najavljenog termina — pokreni susret.
                 </p>
               )}
+
+              {activeCityPhotos.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {activeCityPhotos.map(({ photo, eventSlug }) => (
+                    <a
+                      aria-label={photo.caption}
+                      className="group block overflow-hidden rounded-lg bg-[#091728] ring-1 ring-white/15 transition hover:ring-[#f7931a]"
+                      href={eventHref(eventSlug)}
+                      key={photo.src}
+                      title={photo.caption}
+                    >
+                      <SafeImage
+                        alt={photo.alt}
+                        className="h-11 w-16 object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
+                        height={88}
+                        loading="lazy"
+                        pictureClassName="block"
+                        sizes="64px"
+                        src={photo.src}
+                        width={128}
+                      />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </div>
+
             <a
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition-colors hover:border-[#f7931a] hover:text-[#ff9f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/5 px-4 text-sm font-semibold text-white transition-colors hover:border-[#f7931a] hover:bg-[#f7931a]/10 hover:text-[#ff9f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
               href={cityHref(activeCity.slug)}
             >
               Stranica grada

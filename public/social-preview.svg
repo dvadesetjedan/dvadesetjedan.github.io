@@ -9,15 +9,15 @@
 
   <text x="86" y="172" fill="#f7931a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="2.4">BITCOIN-ONLY · BALKAN</text>
 
-  <text x="86" y="256" fill="#f3f4f6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="58" font-weight="700" letter-spacing="-1">
+  <text x="86" y="248" fill="#f3f4f6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="58" font-weight="700" letter-spacing="-1">
     <tspan x="86" dy="0">DvadesetJedan</tspan>
   </text>
 
-  <text x="86" y="354" fill="#9ca3af" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="25" font-weight="400">
+  <text x="86" y="344" fill="#b0b8c4" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="400">
     <tspan x="86" dy="0">Podcast, susreti i Bitcoin zajednica na našim jezicima.</tspan>
   </text>
 
-  <line x1="86" y1="522" x2="1114" y2="522" stroke="#262b34" stroke-width="1.5"/>
+  <line x1="86" y1="522" x2="1114" y2="522" stroke="#2f3744" stroke-width="1.5"/>
   <text x="86" y="558" fill="#f7931a" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="21" font-weight="700">dvadesetjedan.com</text>
-  <text x="1114" y="558" text-anchor="end" fill="#9ca3af" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="20">Bitcoin-only zajednica</text>
+  <text x="1114" y="558" text-anchor="end" fill="#9ca3af" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="19">Bitcoin-only zajednica</text>
 </svg>

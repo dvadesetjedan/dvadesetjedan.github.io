@@ -9,6 +9,7 @@ import {
 
 import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
+import { SafeImage } from "@/components/SafeImage"
 import {
   CITY_MEETUP_ISSUE_URL,
   EVENTS_URL,
@@ -38,7 +39,7 @@ function sanitizeInitialCityParam(raw: string): string {
 export function StartMeetupPage() {
   usePageMeta(
     "Pokreni susret | DvadesetJedan",
-    "Pokreni Bitcoin-only susret u svom gradu: sastavi najavu za Telegram, preuzmi kalendar (.ics) i predloži susret za objavu.",
+    "Sastavi najavu za Telegram, preuzmi kalendar (.ics) i predloži susret za objavu.",
   )
 
   const urlCityParam = useSyncExternalStore(
@@ -271,13 +272,14 @@ export function StartMeetupPage() {
 
   return (
     <Layout>
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
         <BackLink href={EVENTS_URL}>Svi susreti</BackLink>
 
-        <section
-          className="rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-9 sm:py-10"
-          id="najava"
-        >
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_21rem] lg:items-start">
+          <section
+            className="rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-9 sm:py-10"
+            id="najava"
+          >
           <h1 className="safe-heading text-3xl font-semibold leading-[1.08] tracking-[-0.038em] text-foreground sm:text-4xl">
             {trimmedCity
               ? `Pokreni susret — ${trimmedCity}`
@@ -602,7 +604,63 @@ export function StartMeetupPage() {
               </div>
             )}
           </div>
-        </section>
+          </section>
+
+          <aside
+            aria-label="Fotografije s prijašnjih susreta"
+            className="space-y-3"
+          >
+            <figure className="relative overflow-hidden rounded-[1.35rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
+              <SafeImage
+                alt="Bitcoin druženje za stolom pod borovima, Rab 2022."
+                className="aspect-[16/10] w-full object-cover"
+                height={400}
+                loading="eager"
+                pictureClassName="block w-full"
+                sizes="(min-width: 1024px) 336px, 100vw"
+                src="/images/events/Rab meetup 2022.37.jpeg"
+                width={640}
+              />
+              <figcaption className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full border border-white/15 bg-black/70 px-3 py-1 text-[0.7rem] font-medium text-white/95 backdrop-blur">
+                Rab, 2022.
+              </figcaption>
+            </figure>
+
+            <div className="grid grid-cols-2 gap-3">
+              <figure className="relative overflow-hidden rounded-[1.1rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
+                <SafeImage
+                  alt="Bitcoin susret u Kraljevici, kolovoz 2024."
+                  className="aspect-[4/3] w-full object-cover"
+                  height={270}
+                  loading="lazy"
+                  pictureClassName="block w-full"
+                  sizes="(min-width: 1024px) 162px, 50vw"
+                  src="/images/events/kraljevica meetup august 2024.jpeg"
+                  width={360}
+                />
+                <figcaption className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-[0.65rem] font-medium text-white/95 backdrop-blur">
+                  Kraljevica, 2024.
+                </figcaption>
+              </figure>
+
+              <figure className="relative overflow-hidden rounded-[1.1rem] bg-[#0d0f12] shadow-[var(--shadow-border)]">
+                <SafeImage
+                  alt="Bitcoin meetup u Beogradu, 2024."
+                  className="aspect-[4/3] w-full object-cover object-[center_72%]"
+                  height={270}
+                  loading="lazy"
+                  pictureClassName="block w-full"
+                  sizes="(min-width: 1024px) 162px, 50vw"
+                  src="/images/events/belgrade bitcoin meetup 2024.jpeg"
+                  width={360}
+                />
+                <figcaption className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-[0.65rem] font-medium text-white/95 backdrop-blur">
+                  Beograd, 2024.
+                </figcaption>
+              </figure>
+            </div>
+          </aside>
+        </div>
       </main>
     </Layout>
   )

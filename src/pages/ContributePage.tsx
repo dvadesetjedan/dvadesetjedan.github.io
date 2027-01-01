@@ -59,9 +59,12 @@ export function ContributePage() {
               </ActionButton>
             </>
           }
-          compact
           intro="Članci, prijevodi, susreti, bilješke za podcast, ispravci grešaka i kod — sve nastaje kroz zajednicu."
           title="Doprinesi"
+          visual={{
+            src: "/images/pages/doprinesi.webp",
+            alt: "Radni stol s nalivperom, uvezanim stranicama i kamenim lukom",
+          }}
         />
 
         <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] sm:px-8">

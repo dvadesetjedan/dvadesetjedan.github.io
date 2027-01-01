@@ -23,6 +23,10 @@ export function ResourcesPage() {
           eyebrow="Resursi"
           title="Resursi"
           intro="Polazna mjesta za učenje o Bitcoinu i provjeru mreže."
+          visual={{
+            src: "/images/pages/resursi.webp",
+            alt: "Radna polica s knjigama, dalekozorom i nizom kamenih blokova",
+          }}
         />
 
         <div className="mt-10 space-y-10">

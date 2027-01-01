@@ -18,8 +18,13 @@ import { GalleryLightbox } from "@/components/GalleryLightbox"
 import { InfoTile } from "@/components/InfoTile"
 import { Layout } from "@/components/Layout"
 import { SafeImage } from "@/components/SafeImage"
-import { getEventGallery } from "@/data/eventGalleries"
 import {
+  getEventGallery,
+  type GalleryPhoto,
+} from "@/data/eventGalleries"
+import {
+  eventDefinitions,
+  eventSortTime,
   getEventStatus,
   isArchiveEvent,
   isScheduledEvent,
@@ -111,6 +116,36 @@ export function EventPage({ event }: { event: EventEntry }) {
   const youtubeThumb = getYoutubeThumbnail(event.videoUrl, "hero")
   const [failedThumbSrc, setFailedThumbSrc] = useState<string | null>(null)
   const [heroLightboxOpen, setHeroLightboxOpen] = useState(false)
+  const [cityStripLightboxIndex, setCityStripLightboxIndex] = useState<
+    number | null
+  >(null)
+  const pastCityPhotos: GalleryPhoto[] =
+    !event.coverImage && event.citySlug
+      ? (() => {
+          const pastInCity = eventDefinitions
+            .filter(
+              (entry) =>
+                entry.citySlug === event.citySlug &&
+                entry.slug !== event.slug &&
+                getEventStatus(entry) === "past",
+            )
+            .sort((left, right) => eventSortTime(right) - eventSortTime(left))
+          const picked: GalleryPhoto[] = []
+          const seen = new Set<string>()
+          for (const entry of pastInCity) {
+            const entryGallery = getEventGallery(entry.slug)
+            if (!entryGallery?.photos.length) continue
+            const candidate =
+              entryGallery.photos.find((photo) => photo.featured) ??
+              entryGallery.photos[0]
+            if (!candidate || seen.has(candidate.src)) continue
+            seen.add(candidate.src)
+            picked.push(candidate)
+            if (picked.length >= 3) break
+          }
+          return picked
+        })()
+      : []
   const useFallbackThumb =
     Boolean(youtubeThumb) && failedThumbSrc === youtubeThumb?.jpg
   const videoPosterSrc =
@@ -410,6 +445,36 @@ export function EventPage({ event }: { event: EventEntry }) {
                   Pogledaj na YouTubeu
                 </ActionButton>
               ) : null}
+
+              {pastCityPhotos.length > 0 ? (
+                <div className="mt-2 rounded-[1.25rem] bg-background/80 p-3.5 shadow-[var(--shadow-border)]">
+                  <p className="text-xs font-semibold text-foreground">
+                    S prijašnjih druženja ({event.city})
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                    {pastCityPhotos.map((photo, index) => (
+                      <button
+                        aria-label={`Otvori fotografiju: ${photo.caption}`}
+                        className="group block cursor-pointer overflow-hidden rounded-lg bg-[#0d0f12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        key={photo.src}
+                        onClick={() => setCityStripLightboxIndex(index)}
+                        type="button"
+                      >
+                        <SafeImage
+                          alt={photo.alt}
+                          className="aspect-square w-full object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
+                          height={160}
+                          loading="lazy"
+                          pictureClassName="block w-full"
+                          sizes="96px"
+                          src={photo.src}
+                          width={160}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </aside>
           </div>
         </article>
@@ -423,6 +488,14 @@ export function EventPage({ event }: { event: EventEntry }) {
             onChange={() => {}}
             onClose={() => setHeroLightboxOpen(false)}
             photos={gallery.photos}
+          />
+        ) : null}
+        {cityStripLightboxIndex !== null && pastCityPhotos.length ? (
+          <GalleryLightbox
+            activeIndex={cityStripLightboxIndex}
+            onChange={setCityStripLightboxIndex}
+            onClose={() => setCityStripLightboxIndex(null)}
+            photos={pastCityPhotos}
           />
         ) : null}
       </main>
