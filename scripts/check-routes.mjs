@@ -37,7 +37,7 @@ function listSourceFiles(directory) {
 for (const filePath of listSourceFiles(sourceRoot)) {
   const source = fs.readFileSync(filePath, "utf8")
 
-  if (filePath !== "src/lib/routes.ts" && source.includes("#/")) {
+  if (filePath.split(path.sep).join("/") !== "src/lib/routes.ts" && source.includes("#/")) {
     failures.push(`Canonical source must not use hash route in ${filePath}.`)
   }
 }

@@ -22,7 +22,7 @@ export const onboardingSteps: OnboardingStep[] = [
     title: "Zašto Bitcoin postoji?",
     shortText: "Nastao je kao odgovor na kontrolu i gubitak vrijednosti novca.",
     explanation:
-      "U današnjem sustavu središnje banke mogu stvoriti nove eure ili dolare po odluci odbora, a banke mogu blokirati ili usporiti prijenos novca. Bitcoin je nastao 2009. kao otvorena mreža u kojoj nitko ne može mijenjati pravila ponude ni zabraniti transakciju ako poštuje protokol. Svatko može provjeriti pravila na vlastitom računalu.",
+      "U današnjem sustavu središnje banke mogu stvoriti nove eure ili dolare po odluci odbora, a banke mogu blokirati ili usporiti prijenos novca. Bitcoin je nastao 2009. kao otvorena mreža u kojoj nitko ne može mijenjati pravila ponude ni zabraniti transakciju ako poštuje protokol. Valjana transakcija može čekati potvrdu; vrijeme potvrde ovisi o naknadi i opterećenju mreže. Svatko može provjeriti pravila na vlastitom računalu.",
     recommendedArticleSlugs: ["zasto-je-vazna-decentralizacija-bitcoina"],
     questionForCommunity: "Što ti je kod Bitcoina još uvijek najnejasnije?",
   },
@@ -46,10 +46,9 @@ export const onboardingSteps: OnboardingStep[] = [
     title: "Što je privatni ključ?",
     shortText: "Privatni ključ daje kontrolu nad sredstvima.",
     explanation:
-      "Bitcoin zapravo ne stoji 'u aplikaciji', nego u zajedničkoj knjizi transakcija. Privatni ključ je tajni broj koji dokazuje da upravo ti smiješ potrošiti određeni bitcoin. Tko ima ključ, ima punu kontrolu nad tim iznosom.",
+      "Bitcoin zapravo ne stoji 'u aplikaciji', nego u zajedničkoj knjizi transakcija. U novčaniku s jednim potpisom dovoljan je odgovarajući privatni ključ za trošenje bitcoina. Kod multisiga potrebno je više potpisa.",
     doNotDo: [
-      "Ne šalji privatni ključ nikome.",
-      "Ne upisuj privatni ključ u web stranice koje ne razumiješ.",
+      "Nikad ne upisuj privatni ključ na web stranicu niti ga šalji drugoj osobi.",
     ],
     questionForCommunity:
       "Kako najlakše razlikovati javnu adresu od privatnog ključa?",
@@ -57,14 +56,14 @@ export const onboardingSteps: OnboardingStep[] = [
   },
   {
     title: "Što je sigurnosna kopija (seed phrase)?",
-    shortText: "12 ili 24 riječi koje vraćaju pristup tvom novčaniku.",
+    shortText:
+      "Riječi za oporavak mogu obnoviti pristup novčaniku. Ovisno o postavkama, možda ćeš trebati i dodatne podatke.",
     explanation:
-      "Većina modernih novčanika pretvara privatni ključ u čitljiv popis od 12 ili 24 riječi. Ako izgubiš telefon ili hardverski uređaj, te riječi vraćaju cijeli novčanik. Zbog toga vrijede isto koliko i sav bitcoin na tom novčaniku.",
+      "U mnogim novčanicima uređaj iz 12 ili 24 riječi izvodi privatne ključeve. Za oporavak moraš znati i koje si postavke koristio. Ako koristiš dodatnu lozinku (passphrase), za oporavak ti trebaju i riječi i točna lozinka. Pogrešna lozinka može otvoriti drugi, prazan novčanik. Zbog toga te riječi vrijede isto koliko i sav bitcoin na tom novčaniku.",
     doNotDo: [
-      "Nikad ih ne fotografiraj.",
-      "Nikad ih ne upisuj u web stranice ni nepoznate aplikacije.",
-      "Nikad ih ne šalji porukom, e-poštom ni 'podršci'.",
-      "Nemoj ih držati u cloud bilješkama.",
+      "Riječi zapiši redom na papir ili metal. Ne fotografiraj ih, ne spremaj ih u oblak i ne šalji ih porukom.",
+      "Riječi za oporavak nikad ne upisuj na web stranicu. Za oporavak hardverskog novčanika unesi ih izravno na provjerenom uređaju koji to podržava.",
+      "Nikad ih ne šalji e-poštom ni 'podršci'.",
     ],
     questionForCommunity:
       "Koje su pouzdane offline metode za čuvanje sigurnosne kopije?",
@@ -74,10 +73,10 @@ export const onboardingSteps: OnboardingStep[] = [
     title: "Zašto ne držati sve na mjenjačnici?",
     shortText: "Račun na mjenjačnici je obećanje posrednika, ne tvoj ključ.",
     explanation:
-      "Dok je bitcoin na mjenjačnici, posrednik drži stvarne ključeve i može zamrznuti isplatu, biti hakiran ili propasti. Prelazak na vlastito skrbništvo daje punu kontrolu, ali i odgovornost — zato počni mirno i s malim iznosom.",
+      "Dok je bitcoin na mjenjačnici, posrednik drži stvarne ključeve i može zamrznuti isplatu, biti hakiran ili propasti. Prelazak na vlastito skrbništvo daje punu kontrolu, ali i odgovornost — zato počni mirno i s malim iznosom. Prije prvog povlačenja upoznaj i česte prevare u sljedećem koraku.",
     doNotDo: [
-      "Ne povlači velike iznose prije nego što isprobaš postupak s malim testom.",
-      "Ne preskači provjeru adrese znak po znak.",
+      "Prije povlačenja s mjenjačnice usporedi cijelu adresu za primitak s adresom koju prikazuje tvoj novčanik. Ako koristiš hardverski novčanik, provjeri je na njegovu zaslonu.",
+      "Prije potpisa provjeri cijelu adresu primatelja, iznos i naknadu. Prvo pošalji mali iznos i provjeri je li stigao.",
     ],
     questionForCommunity:
       "Kako sigurno vježbati prvo povlačenje s mjenjačnice?",
@@ -87,7 +86,7 @@ export const onboardingSteps: OnboardingStep[] = [
     title: "Kako prepoznati prevaru?",
     shortText: "Obećanja zarade, hitnost i privatne poruke su glavni alarmi.",
     explanation:
-      "Prevare gotovo nikad ne izgledaju sumnjivo na prvi pogled. Najčešće dolaze kao ljubazna privatna poruka na Telegramu, lažna tehnička podrška, 'povrat izgubljenog novca' ili poziv na hitnu akciju. U pravom Bitcoinu nitko te ne požuruje i nitko ne garantira prinos.",
+      "Prevare gotovo nikad ne izgledaju sumnjivo na prvi pogled. Najčešće dolaze kao ljubazna privatna poruka na Telegramu, lažna tehnička podrška, 'povrat izgubljenog novca' ili poziv na hitnu akciju. Podrška nikad ne treba tvoje riječi za oporavak, privatne ključeve ni dodatnu lozinku. Ne dopuštaj nepoznatim osobama udaljeni pristup uređaju.",
     doNotDo: [
       "Ne vjeruj garantiranim povratima i dupliranju bitcoina.",
       "Ne otvaraj linkove iz privatnih poruka bez provjere.",
@@ -104,7 +103,8 @@ export const onboardingSteps: OnboardingStep[] = [
       "Hardverski novčanik drži privatne ključeve odvojeno od interneta i potpisuje transakciju tek kad fizički potvrdiš iznos i adresu na malom zaslonu. Nije čarobni štapić: sigurnost i dalje ovisi o kupnji iz provjerenog izvora i sigurnosnoj kopiji. Za naprednije korisnike postoji i Bitcoin Core put na čistom Linuxu bez hardverskog novčanika.",
     doNotDo: [
       "Ne kupuj rabljene uređaje ni one od neprovjerenih preprodavača.",
-      "Ne koristi unaprijed zapisanu sigurnosnu kopiju iz kutije.",
+      "Novi novčanik postavi sam na provjerenom uređaju. Ne koristi unaprijed zadani PIN ni riječi koje si dobio u pakiranju.",
+      "Prije većeg prijenosa provjeri sigurnosnu kopiju ugrađenom provjerom uređaja ili na zasebnom pouzdanom uređaju. Ne briši jedini ispravan novčanik radi provjere.",
     ],
     questionForCommunity:
       "Što provjeriti prije kupnje hardverskog novčanika?",
@@ -114,7 +114,7 @@ export const onboardingSteps: OnboardingStep[] = [
     title: "Što je Lightning?",
     shortText: "Drugi sloj za brza i jeftina mala plaćanja.",
     explanation:
-      "Osnovna Bitcoin mreža je spora i namjerno robusna, kao konačno poravnanje. Lightning mreža radi povrh Bitcoina i omogućuje gotovo trenutna plaćanja kave ili malih iznosa uz minimalne naknade. Za veću dugoročnu štednju i dalje se koristi osnovni sloj.",
+      "Osnovna Bitcoin mreža je spora i namjerno robusna, kao konačno poravnanje. Lightning plaćanje može biti brzo i jeftino, ali naknade ovise o putanji plaćanja i dostupnoj likvidnosti; plaćanje može i ne uspjeti. Kod skrbničkog Lightning novčanika pružatelj usluge upravlja sredstvima, a kod vlastitog novčanika provjeri kako se oporavljaju sredstva iz kanala — same riječi za oporavak možda nisu dovoljne.",
     questionForCommunity:
       "Koja je razlika između Lightning novčanika kod posrednika i vlastitog?",
   },
@@ -142,7 +142,7 @@ export const onboardingSteps: OnboardingStep[] = [
     title: "Kako razmišljati o privatnosti?",
     shortText: "Javna knjiga pamti sve — navike čuvaju tvoj mir.",
     explanation:
-      "Sve Bitcoin transakcije javno su vidljive na lancu blokova. Privatnost se zato gradi svakodnevnim navikama: korištenjem nove adrese za svaku uplatu, izbjegavanjem dijeljenja stanja računa i razumijevanjem koje podatke mjenjačnice povezuju s tvojim identitetom.",
+      "Transakcije na osnovnom sloju Bitcoina javno su vidljive. Pojedinačna Lightning plaćanja ne zapisuju se izravno na lanac, ali nisu nužno anonimna. Privatnost se zato gradi svakodnevnim navikama: korištenjem nove adrese za svaku uplatu, izbjegavanjem dijeljenja stanja računa i razumijevanjem koje podatke mjenjačnice povezuju s tvojim identitetom.",
     doNotDo: [
       "Ne objavljuj javno koliko bitcoina imaš.",
       "Ne ponavljaj istu adresu za različite uplate kad ne moraš.",
@@ -187,6 +187,7 @@ export const onboardingSteps: OnboardingStep[] = [
     recommendedArticleSlugs: [
       "zasto-je-vazna-decentralizacija-bitcoina",
       "niko-ne-moze-zabraniti-bitcoin",
+      "bitcoin-privatnost-najbolje-prakse",
     ],
     questionForCommunity: "Koji ti je tekst najviše pomogao na početku?",
   },
@@ -208,9 +209,9 @@ export const onboardingSteps: OnboardingStep[] = [
   },
   {
     title: "Bitcoin i dugoročna štednja.",
-    shortText: "Visoka kratkoročna volatilnost traži miran vremenski horizont.",
+    shortText: "Cijena bitcoina može naglo porasti ili pasti.",
     explanation:
-      "Cijena bitcoina može snažno pasti ili porasti unutar nekoliko mjeseci. Zato se u praksi promatra na horizontu od nekoliko godina, a nikad kao novac za stanarinu ili hitne troškove sljedećeg mjeseca.",
+      "Cijena bitcoina može naglo porasti ili pasti. Buduće kretanje cijene nije poznato, pa se u praksi ne promatra kao novac za stanarinu ili hitne troškove sljedećeg mjeseca.",
     questionForCommunity:
       "Zašto se volatilnost smanjuje tek s duljim vremenskim horizontom?",
     safetyLevel: "important",
@@ -229,7 +230,7 @@ export const onboardingSteps: OnboardingStep[] = [
   },
   {
     title: "Kako doprinijeti zajednici.",
-    shortText: "Prijevod, bilješke za podcast, ispravak ili prva kava u gradu.",
+    shortText: "Prijevod, bilješke za podcast, ispravak ili susret u gradu.",
     explanation:
       "Zajednica ostaje živa kad svatko doda mali dio: možeš pomoći s prijevodom članka, sažetkom epizode, prijavom greške na stranici ili jednostavnim pozivom na kavu u svom gradu.",
     questionForCommunity: "Gdje trenutno najviše treba pomoći oko stranice ili podcasta?",

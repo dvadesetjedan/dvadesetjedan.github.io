@@ -31,8 +31,8 @@ export const safetySections: SafetySection[] = [
       "Prije nego prebaciš ušteđevinu, prođi cijeli krug s malim iznosom. Tako provjeravaš i sebe i postupak bez stresa.",
     points: [
       "Pošalji mali iznos na svoj novčanik i provjeri da je stigao.",
-      "Svaki put usporedi početak i kraj adrese — zlonamjerni programi znaju zamijeniti sadržaj međuspremnika.",
-      "Kod dugoročnog novčanika jednom provjeri i oporavak iz sigurnosne kopije dok je iznos još malen.",
+      "Prije svakog slanja ili povlačenja usporedi cijelu adresu znak po znak. Ako koristiš hardverski novčanik, provjeri adresu na njegovu zaslonu.",
+      "Prije većeg prijenosa provjeri sigurnosnu kopiju ugrađenom provjerom uređaja ili na zasebnom pouzdanom uređaju. Ne briši jedini ispravan novčanik radi provjere.",
     ],
   },
   {
@@ -51,7 +51,8 @@ export const safetySections: SafetySection[] = [
       "Početnici najčešće kreću od provjerenog hardverskog novčanika i papirnate ili metalne kopije od 12/24 riječi. Za tehnički naprednije postoji i drugi put.",
     points: [
       "Put A — hardverski novčanik: jednostavniji za svakodnevnu uporabu ako ga kupiš izravno od proizvođača i čuvaš sigurnosnu kopiju offline.",
-      "Put B — Bitcoin Core Self-Custody Tečaj: odvojeni pristup na običnom računalu s čistim Linuxom, GPG-šifriranim Bitcoin Core novčanikom i bez hardverskih novčanika ni BIP39 riječi.",
+      "Put B — Bitcoin Core Tečaj: odvojeni pristup na običnom računalu s čistim Linuxom, GPG-šifriranim Bitcoin Core novčanikom i bez hardverskih novčanika ni BIP39 riječi. Ako već koristiš hardverski novčanik i znaš ga sigurno obnoviti, zbog tečaja ne moraš premještati sredstva.",
+      "Kod multisiga sačuvaj podatke potrebne za obnovu novčanika, uključujući pravilo potpisivanja, javne ključeve i putanje izvođenja (deskriptor). Kopije ključeva čuvaj odvojeno, a deskriptor čuvaj privatno jer može otkriti adrese i stanje novčanika.",
       "Odaberi model koji zaista razumiješ, znaš održavati i možeš mirno obnoviti za pet godina.",
     ],
   },

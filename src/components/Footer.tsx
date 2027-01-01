@@ -3,11 +3,14 @@ import {
   ARTICLES_URL,
   BEGINNERS_URL,
   BITCOIN_CORE_COURSE_URL,
+  COMMUNITY_PAGE_URL,
   COMMUNITY_PROJECTS_URL,
   COMMUNITY_URL,
   EVENTS_URL,
+  FAQ_URL,
   GITHUB_URL,
   LIVESTREAM_URL,
+  RESOURCES_URL,
   SAFETY_URL,
   X_URL,
   YOUTUBE_URL,
@@ -47,6 +50,9 @@ function isActiveFooterLink(route: Route, href: string) {
     "/sigurnost/": "safety",
     "/bitcoin-core-tecaj/": "bitcoinCoreCourse",
     "/pocni-ovdje/": "beginners",
+    "/faq/": "faq",
+    "/resursi/": "resources",
+    "/zajednica/": "community",
   }
 
   return routeByHref[href] === route.type
@@ -66,20 +72,24 @@ const footerColumns: ReadonlyArray<{
     title: "Sadržaj",
     items: [
       { label: "DvadesetJedan Podcast", href: LIVESTREAM_URL },
-      { label: "Zajednica i susreti", href: EVENTS_URL },
+      { label: "Susreti", href: EVENTS_URL },
       { label: "Članci", href: ARTICLES_URL },
       { label: "Bitcoin za početnike", href: BEGINNERS_URL },
       { label: "Čuvanje bitcoina", href: SAFETY_URL },
       { label: "Bitcoin Core Tečaj", href: BITCOIN_CORE_COURSE_URL },
+      { label: "Resursi", href: RESOURCES_URL },
+      { label: "Česta pitanja", href: FAQ_URL },
     ],
   },
   {
     title: "Kanali i projekt",
     items: [
+      { label: "Zajednica", href: COMMUNITY_PAGE_URL },
       { label: "Telegram grupa", href: COMMUNITY_URL, external: true },
       { label: "YouTube", href: YOUTUBE_URL, external: true },
       { label: "X", href: X_URL, external: true },
       { label: "GitHub", href: GITHUB_URL, external: true },
+      { label: "RSS", href: "/rss.xml", external: true },
       { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL },
       { label: "O projektu", href: ABOUT_URL },
     ],
@@ -120,7 +130,7 @@ export function Footer() {
                     <li key={item.label}>
                       <a
                         aria-current={isActive ? "page" : undefined}
-                        className={`inline-flex min-h-9 w-fit items-center border-b transition-colors ${
+                        className={`inline-flex min-h-11 min-w-11 w-fit items-center border-b px-0.5 transition-colors ${
                           isActive
                             ? "border-primary font-medium text-foreground"
                             : "border-transparent hover:border-primary/50 hover:text-foreground"

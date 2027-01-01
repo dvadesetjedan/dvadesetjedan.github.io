@@ -65,16 +65,16 @@ export const involvementCards = [
     external: true,
   },
   {
-    title: "Prati livestream",
+    title: "Prati podcast",
     text: "Komentari Bitcoin vijesti, razgovori, pitanja uživo i regionalna perspektiva.",
-    buttonLabel: "Otvori livestream",
+    buttonLabel: "Otvori podcast",
     href: LIVESTREAM_URL,
     external: false,
   },
   {
-    title: "Dođi na događaj ili ga predloži",
-    text: "Lokalna druženja rastu iz online zajednice. Predloži okupljanje u svom gradu.",
-    buttonLabel: "Pogledaj događaje",
+    title: "Dođi na susret ili ga pokreni",
+    text: "Lokalna druženja rastu iz online zajednice. Pokreni susret u svom gradu.",
+    buttonLabel: "Pogledaj susrete",
     href: EVENTS_URL,
     external: false,
   },
@@ -397,7 +397,7 @@ export const principles = [
 export const contributionItems = [
   "Predloži ili napiši članak",
   "Prevedi kvalitetan Bitcoin tekst",
-  "Organiziraj događaj u svom gradu",
+  "Pokreni susret u svom gradu",
   "Predloži projekt iz zajednice",
   "Prijavi grešku na stranici",
   "Pomozi oko dizajna ili koda",
@@ -457,12 +457,12 @@ export const faqItems = [
   {
     question: "Gdje mogu pratiti sadržaj?",
     answer:
-      "Sadržaj možeš pratiti kroz Livestream stranicu, YouTube kanal, članke i Telegram grupu. Stranica služi kao središnje mjesto za arhivu i korisne poveznice.",
+      "Sadržaj možeš pratiti kroz Podcast stranicu, YouTube kanal, članke i Telegram grupu. Stranica služi kao središnje mjesto za arhivu i korisne poveznice.",
   },
   {
     question: "Kako se mogu uključiti?",
     answer:
-      "Najjednostavnije je pratiti emisije, dijeliti korisne sadržaje, predlagati teme, postavljati pitanja i uključiti se u otvoreni prostor zajednice kroz Telegram grupu.",
+      "Najjednostavnije je pratiti epizode, dijeliti korisne sadržaje, predlagati teme, postavljati pitanja i uključiti se u otvoreni prostor zajednice kroz Telegram grupu.",
   },
   {
     question: "Kako da počnem ako ne znam ništa o Bitcoinu?",
@@ -472,12 +472,12 @@ export const faqItems = [
   {
     question: "Koji je prvi tekst koji trebam pročitati?",
     answer:
-      "Najbolje je krenuti od početnog redoslijeda čitanja na stranici Članci ili Počni ovdje. Cilj nije proći što više tekstova, nego izgraditi jasnije razumijevanje korak po korak.",
+      "Najbolje je krenuti od početnog redoslijeda čitanja na stranici Članci ili Bitcoin za početnike. Cilj nije proći što više tekstova, nego izgraditi jasnije razumijevanje korak po korak.",
   },
   {
     question: "Kako da zaštitim seed phrase?",
     answer:
-      "Nikad ga ne fotografiraj, ne upisuj u nasumične web stranice, ne šalji privatnom porukom i ne drži ga samo u cloud bilješkama. Ako nisi siguran što radiš, pitaj javno u zajednici bez dijeljenja osjetljivih detalja.",
+      "Riječi za oporavak čuvaj izvan mreže, na papiru ili metalu. Nikad ih ne fotografiraj, ne spremaj u oblak, ne šalji drugima i ne upisuj na web stranice. Ako koristiš dodatnu lozinku, sačuvaj je odvojeno.",
   },
   {
     question: "Kako prepoznati scam?",
@@ -490,14 +490,14 @@ export const faqItems = [
       "DvadesetJedan je Bitcoin-only projekt. Fokus je na Bitcoinu kao jedinstvenom monetarnom i tehnološkom fenomenu, a ne na tokenima, tradingu ili širem crypto tržištu.",
   },
   {
-    question: "Kako mogu predložiti temu za livestream?",
+    question: "Kako mogu predložiti temu za podcast?",
     answer:
       "Najjednostavnije je javiti se u Telegram grupi i predložiti temu, pitanje ili gosta. Dobre teme su one koje pomažu ljudima razumjeti Bitcoin, novac, sigurnost, štednju i dugoročno razmišljanje.",
   },
   {
-    question: "Kako mogu organizirati događaj u svom gradu?",
+    question: "Kako mogu pokrenuti susret u svom gradu?",
     answer:
-      "Složi najavu na stranici Pokreni meetup ili se javi u Telegram grupi. Dvoje ljudi na kavi već je meetup.",
+      "Složi najavu na stranici Pokreni susret ili se javi u Telegram grupi. Dvoje ljudi na kavi već je meetup.",
   },
   {
     question: "Mogu li poslati prijevod ili članak?",
@@ -558,10 +558,10 @@ export const faqGroups = [
     ]),
   },
   {
-    title: "Događaji i livestream",
+    title: "Susreti i podcast",
     items: pickFaqItems([
-      "Kako mogu predložiti temu za livestream?",
-      "Kako mogu organizirati događaj u svom gradu?",
+      "Kako mogu predložiti temu za podcast?",
+      "Kako mogu pokrenuti susret u svom gradu?",
     ]),
   },
 ] as const

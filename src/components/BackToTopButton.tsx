@@ -1,16 +1,39 @@
 import { ArrowUp } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 export function BackToTopButton() {
   const [isVisible, setIsVisible] = useState(false)
+  const lastScrollYRef = useRef(0)
 
   useEffect(() => {
-    const onScroll = () => setIsVisible(window.scrollY > 640)
+    const onScroll = () => {
+      const y = window.scrollY
+      const isMobile = window.innerWidth < 768
+      const scrollingUp = y < lastScrollYRef.current - 6
+      const scrollingDown = y > lastScrollYRef.current + 6
 
+      if (y <= 640) {
+        setIsVisible(false)
+      } else if (!isMobile) {
+        setIsVisible(true)
+      } else if (scrollingUp) {
+        setIsVisible(true)
+      } else if (scrollingDown) {
+        setIsVisible(false)
+      }
+
+      lastScrollYRef.current = y
+    }
+
+    lastScrollYRef.current = window.scrollY
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
 
-    return () => window.removeEventListener("scroll", onScroll)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
   }, [])
 
   const scrollToTop = () => {

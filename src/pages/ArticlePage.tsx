@@ -11,6 +11,7 @@ import {
   getArticleCuration,
   isTranslatedArticle,
 } from "@/lib/content"
+import { withBasePath } from "@/lib/routes"
 import { prepareArticleContent, stripHtml, truncateText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
 
@@ -18,12 +19,12 @@ const languageLabels: Record<
   NonNullable<ArticleMeta["languageVariant"]>,
   string
 > = {
-  hr: "hrvatski",
-  "sr-latn": "srpski",
-  bs: "bosanski",
-  me: "crnogorski",
-  regional: "regionalni",
-  en: "engleski",
+  hr: "HR",
+  "sr-latn": "SR",
+  bs: "BS",
+  me: "ME",
+  regional: "HR",
+  en: "EN",
 }
 
 export function ArticlePage({
@@ -146,22 +147,6 @@ export function ArticlePage({
       }
     }
 
-    if (CSS.supports("scroll-target-group: auto")) {
-      const syncAriaCurrent = () => {
-        const currentLink = navEl.querySelector("a:target-current")
-        links.forEach((link) => {
-          link.setAttribute("aria-current", link === currentLink ? "true" : "false")
-        })
-      }
-
-      syncAriaCurrent()
-      document.addEventListener("scrollend", syncAriaCurrent)
-      return () => {
-        removeProgressFallback?.()
-        document.removeEventListener("scrollend", syncAriaCurrent)
-      }
-    }
-
     const headingElements = prepared.headings
       .map((heading) => bodyEl.querySelector<HTMLElement>(`#${heading.id}`))
       .filter((el): el is HTMLElement => Boolean(el))
@@ -229,7 +214,10 @@ export function ArticlePage({
               : undefined
           }
         >
-          <article className="min-w-0 rounded-none bg-transparent px-0 py-2 shadow-none sm:rounded-[1.75rem] sm:bg-card/85 sm:px-10 sm:py-12 sm:shadow-[var(--shadow-border)]">
+          <article
+            className="min-w-0 rounded-none bg-transparent px-0 py-2 shadow-none sm:rounded-[1.75rem] sm:bg-card/85 sm:px-10 sm:py-12 sm:shadow-[var(--shadow-border)]"
+            lang={article.languageVariant === "sr-latn" ? "sr-Latn" : undefined}
+          >
             <header className="article-print-header mx-auto max-w-[64ch] border-b border-border/75 pb-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -244,14 +232,16 @@ export function ArticlePage({
                     </span>
                   ) : null}
                   {languageLabel ? (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="inline-flex rounded-full bg-secondary px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.08em] text-foreground">
                       {languageLabel}
                     </span>
                   ) : null}
                 </div>
 
                 <button
-                  className="article-print-hide inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
+                  className={`article-print-hide inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)] ${
+                    hasToc ? "xl:hidden" : ""
+                  }`}
                   onClick={() => window.print()}
                   type="button"
                 >
@@ -297,7 +287,7 @@ export function ArticlePage({
                     fetchPriority="high"
                     height={720}
                     loading="eager"
-                    src={article.image}
+                    src={withBasePath(article.image)}
                     width={1280}
                   />
                 </figure>
@@ -393,7 +383,7 @@ export function ArticlePage({
                         alt={nextArticle.title}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                         loading="lazy"
-                        src={nextArticle.image}
+                        src={withBasePath(nextArticle.image)}
                       />
                     </div>
                   ) : null}

@@ -83,7 +83,7 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
                   </span>
                 </div>
 
-                <div className="mt-4 max-w-3xl space-y-3">
+                <div className="mt-4 space-y-3">
                   {slice.map((step, localIndex) => {
                     const stepNumber = group.start + localIndex + 1
 
@@ -100,15 +100,15 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
                             {step.title}
                           </span>
                         </summary>
-                        <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+                        <p className="mt-2.5 max-w-[68ch] text-sm leading-6 text-muted-foreground">
                           {step.shortText}
                         </p>
-                        <div className="mt-3.5 space-y-3.5 border-t border-border/70 pt-3.5">
+                        <div className="mt-3.5 max-w-[68ch] space-y-3.5 border-t border-border/70 pt-3.5">
                           <p className="text-sm leading-7 text-foreground">
                             {step.explanation}
                           </p>
                           {step.doNotDo?.length ? (
-                            <div className="rounded-[1rem] border-l-2 border-primary bg-secondary/75 px-4 py-3.5 shadow-[var(--shadow-border)]">
+                            <div className="callout-accent rounded-[1rem] bg-secondary/75 px-4 py-3.5 pl-5 shadow-[var(--shadow-border)]">
                               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong">
                                 Nemoj
                               </p>
@@ -180,11 +180,23 @@ export function BeginnersPage({ articles }: { articles: ArticleMeta[] }) {
                   href={articleHref(article.slug)}
                   key={article.slug}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
-                    #{index + 1}
-                    {article.readingTimeMinutes
-                      ? ` · ${article.readingTimeMinutes} min`
-                      : ""}
+                  <p className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
+                    <span>
+                      #{index + 1}
+                      {article.readingTimeMinutes
+                        ? ` · ${article.readingTimeMinutes} min`
+                        : ""}
+                    </span>
+                    {article.languageVariant === "hr" ||
+                    article.languageVariant === "sr-latn" ||
+                    article.languageVariant === "bs" ||
+                    article.languageVariant === "me" ? (
+                      <span className="inline-flex rounded-full bg-secondary px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.08em] text-foreground">
+                        {article.languageVariant === "sr-latn"
+                          ? "SR"
+                          : article.languageVariant.toUpperCase()}
+                      </span>
+                    ) : null}
                   </p>
                   <h3 className="mt-2 text-lg font-semibold tracking-[-0.03em] text-foreground group-hover:text-primary-strong">
                     {article.title}

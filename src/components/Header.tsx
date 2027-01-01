@@ -74,10 +74,7 @@ function isLearningRoute(route: Route) {
   return (
     route.type === "beginners" ||
     route.type === "safety" ||
-    route.type === "bitcoinCoreCourse" ||
-    route.type === "topics" ||
-    route.type === "resources" ||
-    route.type === "faq"
+    route.type === "bitcoinCoreCourse"
   )
 }
 
@@ -103,7 +100,7 @@ const learningMenuItems = [
     href: SAFETY_URL,
   },
   {
-    label: "Bitcoin Core Self-Custody Tečaj",
+    label: "Bitcoin Core Tečaj",
     description: "Napredni Linux i Bitcoin Core",
     href: BITCOIN_CORE_COURSE_URL,
   },
@@ -133,7 +130,7 @@ const drawerSections = [
     links: [
       { label: "Bitcoin za početnike", href: BEGINNERS_URL },
       { label: "Čuvanje bitcoina", href: SAFETY_URL },
-      { label: "Bitcoin Core Self-Custody Tečaj", href: BITCOIN_CORE_COURSE_URL },
+      { label: "Bitcoin Core Tečaj", href: BITCOIN_CORE_COURSE_URL },
     ],
   },
   {
@@ -197,6 +194,7 @@ export function Header() {
     if (!drawer || !scroller || drawer.open) return
 
     drawer.showModal()
+    setDrawerOpen(true)
 
     if (!CSS.supports("scroll-initial-target", "nearest")) {
       scroller.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior })
@@ -205,10 +203,14 @@ export function Header() {
       )
     }
 
+    if (!drawer.open) {
+      setDrawerOpen(false)
+      return
+    }
+
     const maxScroll = scroller.scrollWidth - scroller.clientWidth
     scroller.scrollTo({ left: maxScroll, behavior: "auto" })
     closeBtnRef.current?.focus({ preventScroll: true })
-    setDrawerOpen(true)
   }, [])
 
   const closeDrawer = useCallback(() => {
@@ -280,7 +282,7 @@ export function Header() {
       setDrawerOpen(false)
     }
 
-    const mediaQuery = window.matchMedia("(min-width: 768px)")
+    const mediaQuery = window.matchMedia("(min-width: 48rem)")
     const onMediaChange = (event: MediaQueryListEvent) => {
       if (event.matches && drawer.open) {
         drawer.close()
@@ -312,20 +314,20 @@ export function Header() {
   return (
     <>
       <header
-        className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl transition-shadow duration-150"
+        className="site-header sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl transition-shadow duration-150"
         ref={headerRef}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
+        <div className="header-row mx-auto max-w-7xl px-4 py-2.5 sm:px-8 sm:py-4">
           <a
             aria-label="DvadesetJedan početna"
-            className="inline-flex min-h-11 min-w-0 shrink-0 grow-0 items-center"
+            className="header-brand inline-flex min-h-11 items-center"
             href={withBasePath("/")}
           >
             {media.logoUrl ? (
               <>
                 <OptimizedImage
                   alt="DvadesetJedan"
-                  className="block h-auto w-auto max-h-6 max-w-[10rem] object-contain sm:max-h-8 sm:max-w-[13rem]"
+                  className="block h-auto w-auto object-contain"
                   decoding="async"
                   height={74}
                   pictureClassName="block dark:hidden"
@@ -334,7 +336,7 @@ export function Header() {
                 />
                 <OptimizedImage
                   alt="DvadesetJedan"
-                  className="block h-auto w-auto max-h-6 max-w-[10rem] object-contain sm:max-h-8 sm:max-w-[13rem]"
+                  className="block h-auto w-auto object-contain"
                   decoding="async"
                   height={74}
                   pictureClassName="hidden dark:block"
@@ -351,7 +353,7 @@ export function Header() {
 
           <nav
             aria-label={headerCopy.navigationLabel}
-            className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex lg:gap-8"
+            className="header-nav items-center gap-6 text-sm font-medium text-muted-foreground lg:gap-8"
           >
             <a
               aria-current={
@@ -449,12 +451,12 @@ export function Header() {
             </div>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="header-actions shrink-0">
             <button
               aria-label={
                 theme === "dark" ? headerCopy.light : headerCopy.dark
               }
-              className="relative inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+              className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
               onClick={toggleTheme}
               onMouseDown={(event) => event.preventDefault()}
               type="button"
@@ -483,20 +485,22 @@ export function Header() {
 
             <a
               aria-label={headerCopy.telegram}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-card py-2 pl-3 pr-3 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:gap-2 sm:pl-3.5 sm:pr-6"
+              className="header-telegram min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-card px-3 py-2 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
               href={communityHref()}
               rel="noopener noreferrer"
               target="_blank"
             >
               <TelegramIcon />
-              <span className="hidden sm:inline">{headerCopy.telegram}</span>
+              <span className="header-telegram-label whitespace-nowrap">
+                {headerCopy.telegram}
+              </span>
             </a>
 
             <button
               aria-controls="mobile-nav-drawer"
               aria-expanded={drawerOpen}
               aria-label={headerCopy.openMenu}
-              className="inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 md:hidden"
+              className="header-menu inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
               onClick={() => void openDrawer()}
               type="button"
             >

@@ -4,7 +4,7 @@ import { ActionButton } from "@/components/ActionButton"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
 import { safetySections } from "@/data/safety"
-import { BITCOIN_CORE_COURSE_URL } from "@/data/site"
+import { BEGINNERS_URL, BITCOIN_CORE_COURSE_URL } from "@/data/site"
 import { articleHref, communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
@@ -21,11 +21,11 @@ export function SafetyPage() {
           actions={
             <>
               <ActionButton
-                href={BITCOIN_CORE_COURSE_URL}
+                href={BEGINNERS_URL}
                 icon={<BookOpen className="size-4" />}
                 primary
               >
-                Bitcoin Core tečaj
+                Kreni od koraka 1
               </ActionButton>
               <ActionButton
                 href={articleHref("bitcoin-privatnost-najbolje-prakse")}
@@ -72,10 +72,11 @@ export function SafetyPage() {
             Spreman za naprednije samostalno skrbništvo?
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-            Bitcoin Core Self-Custody Tečaj objašnjava kako koristiti čisti
-            Linux, GPG i Bitcoin Core za dugoročno čuvanje bez hardverskih
-            novčanika i BIP39 riječi. Ako nisi siguran koji ti put odgovara,
-            pitaj u Telegramu.
+            Bitcoin Core Tečaj namijenjen je onima koji žele samostalno
+            održavati odvojeno računalo i šifrirane sigurnosne kopije novčanika
+            bez hardverskog uređaja i BIP39 riječi. Ako već koristiš hardverski
+            novčanik i znaš ga sigurno obnoviti, zbog tečaja ne moraš
+            premještati sredstva.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton
@@ -83,7 +84,7 @@ export function SafetyPage() {
               icon={<BookOpen className="size-4" />}
               primary
             >
-              Otvori Bitcoin Core tečaj
+              Otvori Bitcoin Core Tečaj
             </ActionButton>
             <ActionButton
               href={articleHref("bitcoin-privatnost-najbolje-prakse")}
