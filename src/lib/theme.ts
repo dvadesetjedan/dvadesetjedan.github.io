@@ -1,8 +1,8 @@
 export type ColorTheme = "light" | "dark"
 
 const THEME_STORAGE_KEY = "dvadesetjedan-theme"
-const LIGHT_THEME_COLOR = "#fbf6ef"
-const DARK_THEME_COLOR = "#19130f"
+const LIGHT_THEME_COLOR = "#f8f9fa"
+const DARK_THEME_COLOR = "#0d0f12"
 
 function getSystemTheme(): ColorTheme {
   if (

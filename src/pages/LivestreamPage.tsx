@@ -1,16 +1,41 @@
-import { ArrowUpRight, PlayCircle, Radio, Send } from "lucide-react"
-import { useState } from "react"
+import { ArrowUpRight, PlayCircle, RotateCcw, Search, Send } from "lucide-react"
+import { useMemo, useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
-import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
 import { SafeImage } from "@/components/SafeImage"
-import { YOUTUBE_URL } from "@/data/site"
 import { episodes, type EpisodeEntry } from "@/data/episodes"
+import { YOUTUBE_URL } from "@/data/site"
 import { communityHref, episodeHref, formatEpisodeDate } from "@/lib/content"
 import { getYoutubeThumbnail } from "@/lib/images"
+import { normalizeSearchText } from "@/lib/text"
 import { usePageMeta } from "@/lib/usePageMeta"
+
+const topicFilters: ReadonlyArray<{
+  label: string
+  keywords: readonly string[]
+}> = [
+  { label: "Sve", keywords: [] },
+  {
+    label: "Čuvanje bitcoina",
+    keywords: ["sigurn", "novčanik", "wallet", "ključ", "multisig", "backup", "custody", "seed", "24 riječi", "hardware", "hardverski", "core", "čuva"],
+  },
+  {
+    label: "Novac, dug i štednja",
+    keywords: ["novac", "štednj", "inflacij", "dug", "kredit", "fiat", "cijena", "zlato", "dolar", "standard"],
+  },
+  {
+    label: "Kako radi Bitcoin",
+    keywords: ["nod", "mining", "rudar", "blok", "lightning", "sloj", "entropij", "adrese", "potpis", "linux", "mrež"],
+  },
+  {
+    label: "Zajednica i susreti",
+    keywords: ["meetup", "beograd", "konferencij", "druženj", "zajednic", "rođendan", "gost"],
+  },
+]
+
+const PAGE_SIZE = 12
 
 function EpisodeCard({
   episode,
@@ -28,22 +53,20 @@ function EpisodeCard({
 
   return (
     <a
-      className={`group overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none ${
-        featured
-          ? "grid md:grid-cols-[1.15fr_1fr]"
-          : "flex h-full flex-col"
+      className={`group overflow-hidden rounded-[1.35rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none ${
+        featured ? "grid md:grid-cols-[1.15fr_1fr]" : "flex h-full flex-col"
       }`}
       href={episodeHref(episode.slug)}
     >
       <div
         className={`relative overflow-hidden bg-muted/50 ${
           featured
-            ? "aspect-video md:aspect-auto md:min-h-[19rem]"
+            ? "aspect-video md:aspect-auto md:min-h-[17rem]"
             : "aspect-video w-full"
         }`}
       >
         <SafeImage
-          alt={`Thumbnail epizode: ${episode.title}`}
+          alt={episode.title}
           className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
           fallbackClassName="h-full w-full object-cover"
           height={720}
@@ -59,46 +82,48 @@ function EpisodeCard({
           webpSrc={webpSrc}
           width={1280}
         />
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
-          <PlayCircle className="size-3.5 text-[#f7a53c]" />
-          {featured ? "Najnovija epizoda" : "Epizoda"}
-        </span>
+        {featured ? (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
+            <PlayCircle className="size-3.5 text-[#f7a53c]" />
+            Najnovija emisija
+          </span>
+        ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className={`flex flex-1 flex-col ${featured ? "p-5 sm:p-7" : "p-4 sm:p-5"}`}>
         {episode.publishedAt ? (
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground tabular-nums">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
             {formatEpisodeDate(episode.publishedAt)}
+            {!featured && episode.chapters?.length
+              ? ` · ${episode.chapters.length} poglavlja`
+              : ""}
           </p>
         ) : null}
         <h3
-          className={`safe-heading mt-2.5 font-semibold tracking-[-0.03em] text-foreground ${
-            featured ? "text-2xl sm:text-3xl" : "line-clamp-2 text-lg sm:text-xl"
+          className={`safe-heading mt-2 font-semibold tracking-[-0.03em] text-foreground group-hover:text-primary-strong ${
+            featured ? "text-xl sm:text-2xl lg:text-[1.75rem]" : "line-clamp-2 text-base sm:text-lg"
           }`}
         >
           {episode.title}
         </h3>
-        {episode.needsShownotes ? (
-          <span className="mt-3 inline-flex w-fit rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary-strong">
-            Sažetak treba dodati
-          </span>
+        {featured ? (
+          <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+            {episode.summary}
+          </p>
         ) : null}
-        <p
-          className={`mt-3 text-sm leading-7 text-muted-foreground ${
-            featured ? "" : "line-clamp-3"
-          }`}
-        >
-          {episode.summary}
-        </p>
-        <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-4 text-sm">
+        <div className="mt-auto flex items-center justify-between pt-4 text-xs sm:text-sm">
           <span className="text-xs text-muted-foreground">
-            {episode.chapters?.length
-              ? `${episode.chapters.length} poglavlja`
-              : "Video i bilješke"}
+            {featured
+              ? episode.chapters?.length
+                ? `${episode.chapters.length} poglavlja`
+                : "Video i bilješke"
+              : episode.needsShownotes
+                ? "Bilješke u pripremi"
+                : ""}
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-primary-strong">
-            Pogledaj
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          <span className="inline-flex items-center gap-1 font-semibold text-primary-strong">
+            Gledaj
+            <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </span>
         </div>
       </div>
@@ -108,17 +133,58 @@ function EpisodeCard({
 
 export function LivestreamPage() {
   usePageMeta(
-    "Livestream | DvadesetJedan",
-    "Bitcoin livestream DvadesetJedan zajednice: vijesti, komentari, razgovori, pitanja uživo i regionalna perspektiva.",
+    "DvadesetJedan Podcast | DvadesetJedan",
+    "Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo.",
   )
 
-  const [latestEpisode, ...archive] = episodes
+  const [selectedTopic, setSelectedTopic] = useState("Sve")
+  const [query, setQuery] = useState("")
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+
+  const [latestEpisode, ...allArchive] = episodes
+  const isFiltered = selectedTopic !== "Sve" || query.trim().length > 0
+
+  const filteredEpisodes = useMemo(() => {
+    const normalizedQuery = normalizeSearchText(query)
+    const activeFilter = topicFilters.find((f) => f.label === selectedTopic)
+    const pool = isFiltered ? episodes : allArchive
+
+    return pool.filter((episode) => {
+      const haystack = normalizeSearchText(
+        [
+          episode.title,
+          episode.summary,
+          ...(episode.chapters?.map((c) => c.title) ?? []),
+        ].join(" "),
+      )
+
+      if (activeFilter && activeFilter.keywords.length > 0) {
+        const matchesTopic = activeFilter.keywords.some((kw) =>
+          haystack.includes(normalizeSearchText(kw)),
+        )
+        if (!matchesTopic) return false
+      }
+
+      if (normalizedQuery && !haystack.includes(normalizedQuery)) {
+        return false
+      }
+
+      return true
+    })
+  }, [allArchive, isFiltered, query, selectedTopic])
+
+  const shownEpisodes = filteredEpisodes.slice(0, visibleCount)
+  const remaining = filteredEpisodes.length - shownEpisodes.length
+
+  const resetFilters = () => {
+    setSelectedTopic("Sve")
+    setQuery("")
+    setVisibleCount(PAGE_SIZE)
+  }
 
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <BackLink href="/">Početna</BackLink>
-
+      <main className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         <PageHero
           actions={
             <>
@@ -128,83 +194,127 @@ export function LivestreamPage() {
                 icon={<PlayCircle className="size-4" />}
                 primary
               >
-                Otvori YouTube kanal
+                YouTube kanal
               </ActionButton>
               <ActionButton
                 external
                 href={communityHref()}
                 icon={<Send className="size-4" />}
               >
-                Postavi pitanje u Telegram grupi
+                Pitaj u Telegramu
               </ActionButton>
             </>
           }
-          aside={
-            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Signal uživo
-              </p>
-              <div className="mt-4 grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-2xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
-                    {episodes.length}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    dokumentiranih emisija
-                  </p>
-                </div>
-                <div>
-                  <p className="inline-flex items-center gap-1.5 text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                    <Radio className="size-4 text-primary-strong" />
-                    Nedjelja
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    uobičajeni termin
-                  </p>
-                </div>
-              </div>
-              {latestEpisode?.publishedAt ? (
-                <p className="mt-4 border-t border-border/60 pt-3.5 text-xs text-muted-foreground tabular-nums">
-                  Zadnja epizoda: {formatEpisodeDate(latestEpisode.publishedAt)}
-                </p>
-              ) : null}
-            </div>
-          }
-          eyebrow="Livestream"
-          intro="DvadesetJedan okuplja zajednicu kroz Bitcoin livestream: vijesti, komentare, razgovore, pitanja uživo i regionalnu perspektivu."
-          title="Livestream"
+          compact
+          intro={`Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo · ${episodes.length} emisija.`}
+          title="DvadesetJedan Podcast"
         />
 
-        {latestEpisode ? (
-          <section className="mt-10">
-            <h2 className="mb-5 text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
-              Najnovija epizoda
-            </h2>
+        {latestEpisode && !isFiltered ? (
+          <section className="mt-6">
             <EpisodeCard episode={latestEpisode} featured />
           </section>
         ) : null}
 
-        <section className="mt-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-              Arhiva epizoda
+        <section className="mt-8">
+          <div className="flex flex-col gap-3 rounded-[1.25rem] bg-card px-4 py-4 shadow-[var(--shadow-border)] sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              aria-label="Filter tema"
+              className="flex flex-wrap gap-1.5"
+              role="group"
+            >
+              {topicFilters.map((filter) => {
+                const active = selectedTopic === filter.label
+                return (
+                  <button
+                    aria-pressed={active}
+                    className={`inline-flex min-h-9 cursor-pointer items-center rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
+                        : "bg-background/80 text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
+                    }`}
+                    key={filter.label}
+                    onClick={() => {
+                      setSelectedTopic(filter.label)
+                      setVisibleCount(PAGE_SIZE)
+                    }}
+                    type="button"
+                  >
+                    {filter.label}
+                  </button>
+                )
+              })}
+              {isFiltered ? (
+                <button
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] hover:text-primary-strong"
+                  onClick={resetFilters}
+                  type="button"
+                >
+                  <RotateCcw className="size-3" />
+                  Poništi
+                </button>
+              ) : null}
+            </div>
+
+            <div className="relative w-full lg:max-w-xs">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                aria-label="Pretraži epizode"
+                className="min-h-10 w-full rounded-full border border-input bg-background py-1.5 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setVisibleCount(PAGE_SIZE)
+                }}
+                placeholder="Traži po naslovu ili poglavlju…"
+                type="search"
+                value={query}
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+              {isFiltered ? "Rezultati pretrage" : "Ranije emisije"}
             </h2>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {archive.length} ranijih emisija
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {filteredEpisodes.length}{" "}
+              {filteredEpisodes.length === 1 ? "emisija" : "emisija"}
             </p>
           </div>
-          {archive.length ? (
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {archive.map((episode) => (
-                <EpisodeCard episode={episode} key={episode.slug} />
-              ))}
-            </div>
+
+          {shownEpisodes.length ? (
+            <>
+              <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {shownEpisodes.map((episode) => (
+                  <EpisodeCard episode={episode} key={episode.slug} />
+                ))}
+              </div>
+
+              {remaining > 0 ? (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-card px-6 py-2.5 text-sm font-semibold text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
+                    onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                    type="button"
+                  >
+                    Prikaži još ({remaining})
+                  </button>
+                </div>
+              ) : null}
+            </>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] bg-card px-6 py-8 shadow-[var(--shadow-border)]">
-              <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
-                Trenutno nema dodatnih epizoda u arhivi. Sve prijenose možeš
-                pratiti na YouTube kanalu DvadesetJedan.
+            <div className="mt-6 rounded-[1.35rem] bg-card px-6 py-10 text-center shadow-[var(--shadow-border)]">
+              <p className="text-base font-semibold text-foreground">
+                Nema emisija za ovaj upit.
               </p>
+              <button
+                className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)]"
+                onClick={resetFilters}
+                type="button"
+              >
+                <RotateCcw className="size-3.5" />
+                Prikaži sve epizode
+              </button>
             </div>
           )}
         </section>

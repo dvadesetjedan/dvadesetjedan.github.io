@@ -11,9 +11,9 @@ import { OptimizedImage } from "@/components/OptimizedImage"
 import {
   CITIES_URL,
   CITY_MEETUP_ISSUE_URL,
+  MEETUPS_TELEGRAM_URL,
   START_MEETUP_URL,
 } from "@/data/site"
-import { communityHref } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 const starterChecklist = [
@@ -52,6 +52,7 @@ export function CityPage({
     .sort((left, right) => eventSortTime(right) - eventSortTime(left))
 
   const telegramDraft = `Pozdrav ekipa! Ima li nekoga u gradu ${city.name} za prvu Bitcoin-only kavu? Predlažem jednostavno javno mjesto, bez obveza i bez crypto hypea.`
+  const startMeetupPrefillUrl = `${START_MEETUP_URL}?grad=${encodeURIComponent(city.name)}#najava`
   const githubPrefillUrl = `${CITY_MEETUP_ISSUE_URL}&title=${encodeURIComponent(`[${city.name}]: Prva Bitcoin kava`)}&city=${encodeURIComponent(city.name)}`
   const isSloveniaCity = city.slug === "ljubljana" || city.slug === "maribor"
 
@@ -223,11 +224,18 @@ export function CityPage({
 
             <div className="flex flex-wrap gap-3">
               <ActionButton
-                href={START_MEETUP_URL}
+                href={startMeetupPrefillUrl}
                 icon={<Coffee className="size-4" />}
                 primary
               >
-                Vodič: Pokreni meetup
+                Dogovori prvu kavu
+              </ActionButton>
+              <ActionButton
+                external
+                href={MEETUPS_TELEGRAM_URL}
+                icon={<Send className="size-4" />}
+              >
+                Telegram za susrete
               </ActionButton>
               <ActionButton
                 external
@@ -235,13 +243,6 @@ export function CityPage({
                 icon={<ArrowUpRight className="size-4" />}
               >
                 Predloži {city.name} na GitHubu
-              </ActionButton>
-              <ActionButton
-                external
-                href={communityHref()}
-                icon={<Send className="size-4" />}
-              >
-                Javi se u Telegram
               </ActionButton>
               {city.meetupUrl ? (
                 <ActionButton

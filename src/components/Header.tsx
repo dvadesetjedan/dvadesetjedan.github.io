@@ -5,7 +5,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react"
+import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from "lucide-react"
 
 import { TelegramIcon } from "@/components/Icons"
 import { OptimizedImage } from "@/components/OptimizedImage"
@@ -26,7 +26,6 @@ import {
   START_MEETUP_URL,
   TOPICS_URL,
   media,
-  navigation,
 } from "@/data/site"
 import { communityHref } from "@/lib/content"
 import { useCurrentRoute } from "@/lib/routeContext"
@@ -79,8 +78,47 @@ function isActiveNavigationItem(route: Route, href: string) {
   return routeByHref[href] === route.type
 }
 
+function isLearningRoute(route: Route) {
+  return (
+    route.type === "beginners" ||
+    route.type === "safety" ||
+    route.type === "bitcoinCoreCourse" ||
+    route.type === "topics" ||
+    route.type === "resources" ||
+    route.type === "faq"
+  )
+}
+
+function isEventsRoute(route: Route) {
+  return (
+    route.type === "events" ||
+    route.type === "event" ||
+    route.type === "cities" ||
+    route.type === "city" ||
+    route.type === "startMeetup"
+  )
+}
+
+const learningMenuItems = [
+  {
+    label: "Bitcoin za početnike",
+    description: "21 kratki korak od nule",
+    href: BEGINNERS_URL,
+  },
+  {
+    label: "Čuvanje bitcoina",
+    description: "Novčanici, ključevi i backup",
+    href: SAFETY_URL,
+  },
+  {
+    label: "Bitcoin Core Self-Custody Tečaj",
+    description: "Napredni Linux i Bitcoin Core",
+    href: BITCOIN_CORE_COURSE_URL,
+  },
+] as const
+
 const headerCopy = {
-  telegram: "Uđi u Telegram",
+  telegram: "Telegram grupa",
   telegramLong: "Uđi u Telegram grupu",
   light: "Prebaci na svijetli način",
   dark: "Prebaci na tamni način",
@@ -91,33 +129,33 @@ const headerCopy = {
 
 const drawerSections = [
   {
-    title: "Kreni i uči",
+    title: "Učenje",
     links: [
-      { label: "Počni ovdje", href: BEGINNERS_URL },
+      { label: "Bitcoin za početnike", href: BEGINNERS_URL },
+      { label: "Čuvanje bitcoina", href: SAFETY_URL },
       { label: "Članci", href: ARTICLES_URL },
-      { label: "Sigurnost", href: SAFETY_URL },
-      { label: "Bitcoin Core tečaj", href: BITCOIN_CORE_COURSE_URL },
-      { label: "Teme", href: TOPICS_URL },
+      { label: "Bitcoin Core Self-Custody Tečaj", href: BITCOIN_CORE_COURSE_URL },
       { label: "Resursi", href: RESOURCES_URL },
       { label: "FAQ", href: FAQ_URL },
     ],
   },
   {
-    title: "Uživo i mreža",
+    title: "Podcast i susreti",
     links: [
-      { label: "Livestream", href: LIVESTREAM_URL },
-      { label: "Događaji", href: EVENTS_URL },
+      { label: "DvadesetJedan Podcast", href: LIVESTREAM_URL },
+      { label: "Zajednica i susreti", href: EVENTS_URL },
       { label: "Gradovi", href: CITIES_URL },
       { label: "Pokreni meetup", href: START_MEETUP_URL },
     ],
   },
   {
-    title: "Zajednica",
+    title: "Projekt",
     links: [
       { label: "O projektu", href: ABOUT_URL },
       { label: "Zajednica", href: COMMUNITY_PAGE_URL },
       { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL },
       { label: "Doprinesi", href: CONTRIBUTE_URL },
+      { label: "Teme", href: TOPICS_URL },
     ],
   },
 ] as const
@@ -144,6 +182,29 @@ export function Header() {
     getServerThemeSnapshot,
   )
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [learnOpen, setLearnOpen] = useState(false)
+  const learnMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!learnOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        learnMenuRef.current &&
+        !learnMenuRef.current.contains(event.target as Node)
+      ) {
+        setLearnOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLearnOpen(false)
+    }
+    document.addEventListener("mousedown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
+    }
+  }, [learnOpen])
 
   const openDrawer = useCallback(async () => {
     const drawer = drawerRef.current
@@ -234,7 +295,7 @@ export function Header() {
       setDrawerOpen(false)
     }
 
-    const mediaQuery = window.matchMedia("(min-width: 1160px)")
+    const mediaQuery = window.matchMedia("(min-width: 768px)")
     const onMediaChange = (event: MediaQueryListEvent) => {
       if (event.matches && drawer.open) {
         drawer.close()
@@ -305,32 +366,102 @@ export function Header() {
 
           <nav
             aria-label={headerCopy.navigationLabel}
-            className="hidden items-center gap-3.5 text-sm text-muted-foreground min-[1160px]:flex xl:gap-5"
+            className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex lg:gap-8"
           >
-            {navigation.map((item) => {
-              const isActive = isActiveNavigationItem(route, item.href)
+            <a
+              aria-current={
+                isActiveNavigationItem(route, LIVESTREAM_URL)
+                  ? "page"
+                  : undefined
+              }
+              className={`inline-flex min-h-11 items-center whitespace-nowrap border-b-2 transition-colors ${
+                isActiveNavigationItem(route, LIVESTREAM_URL)
+                  ? "border-primary text-foreground"
+                  : "border-transparent hover:text-foreground"
+              }`}
+              href={LIVESTREAM_URL}
+            >
+              Podcast
+            </a>
 
-              return (
-                <a
-                  key={item.label}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center whitespace-nowrap border-b transition-colors ${
-                    isActive
-                      ? "border-primary text-foreground"
-                      : "border-transparent hover:text-foreground"
+            <a
+              aria-current={isEventsRoute(route) ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap border-b-2 transition-colors ${
+                isEventsRoute(route)
+                  ? "border-primary text-foreground"
+                  : "border-transparent hover:text-foreground"
+              }`}
+              href={EVENTS_URL}
+            >
+              Susreti
+            </a>
+
+            <a
+              aria-current={
+                isActiveNavigationItem(route, ARTICLES_URL) ? "page" : undefined
+              }
+              className={`inline-flex min-h-11 items-center whitespace-nowrap border-b-2 transition-colors ${
+                isActiveNavigationItem(route, ARTICLES_URL)
+                  ? "border-primary text-foreground"
+                  : "border-transparent hover:text-foreground"
+              }`}
+              href={ARTICLES_URL}
+            >
+              Članci
+            </a>
+
+            <div className="relative" ref={learnMenuRef}>
+              <button
+                aria-expanded={learnOpen}
+                aria-haspopup="menu"
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 transition-colors ${
+                  isLearningRoute(route) || learnOpen
+                    ? "border-primary text-foreground"
+                    : "border-transparent hover:text-foreground"
+                }`}
+                onClick={() => setLearnOpen((open) => !open)}
+                type="button"
+              >
+                <span>Učenje</span>
+                <ChevronDown
+                  className={`size-3.5 transition-transform duration-150 ${
+                    learnOpen ? "rotate-180" : ""
                   }`}
-                  href={item.href}
-                  rel={
-                    item.href.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  target={item.href.startsWith("http") ? "_blank" : undefined}
+                />
+              </button>
+
+              {learnOpen ? (
+                <div
+                  className="absolute left-1/2 top-full z-50 mt-2 w-72 -translate-x-1/2 rounded-[1.25rem] bg-popover p-2 shadow-[var(--shadow-border-hover)]"
+                  role="menu"
                 >
-                  {item.label}
-                </a>
-              )
-            })}
+                  {learningMenuItems.map((item) => {
+                    const isActive = isActiveNavigationItem(route, item.href)
+                    return (
+                      <a
+                        aria-current={isActive ? "page" : undefined}
+                        className={`block rounded-xl px-3.5 py-2.5 transition-colors ${
+                          isActive
+                            ? "bg-primary/14 text-foreground"
+                            : "text-foreground hover:bg-secondary/70"
+                        }`}
+                        href={item.href}
+                        key={item.href}
+                        onClick={() => setLearnOpen(false)}
+                        role="menuitem"
+                      >
+                        <span className="block text-sm font-semibold">
+                          {item.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          {item.description}
+                        </span>
+                      </a>
+                    )
+                  })}
+                </div>
+              ) : null}
+            </div>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -380,7 +511,7 @@ export function Header() {
               aria-controls="mobile-nav-drawer"
               aria-expanded={drawerOpen}
               aria-label={headerCopy.openMenu}
-              className="inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 min-[1160px]:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 md:hidden"
               onClick={() => void openDrawer()}
               type="button"
             >

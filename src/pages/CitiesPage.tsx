@@ -56,12 +56,11 @@ export function CitiesPage({
               <span>Gradovi</span>
             </p>
             <h1 className="safe-heading mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl lg:text-[3.5rem]">
-              Lokalni Bitcoin signal počinje malim susretima.
+              Susreti počinju malim druženjima.
             </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              Ovdje su gradovi povezani s javno najavljenim DvadesetJedan
-              događajima. Nema izmišljenih voditelja ni privatnih kontakata: za
-              koordinaciju koristi zajednicu i službene najave.
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+              Gradovi s prošlim i nadolazećim susretima u regiji. Za dogovor
+              nove kave javi se u Telegram.
             </p>
           </div>
 

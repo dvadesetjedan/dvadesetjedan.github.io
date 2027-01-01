@@ -29,15 +29,10 @@ export const BITCOIN_CORE_URL = "https://bitcoincore.org/"
 export const MEMPOOL_URL = "https://mempool.space/"
 
 export const navigation = [
-  { label: "O projektu", href: ABOUT_URL },
-  { label: "Počni ovdje", href: BEGINNERS_URL },
-  { label: "Tečaj", href: BITCOIN_CORE_COURSE_URL },
+  { label: "Podcast", href: LIVESTREAM_URL },
+  { label: "Susreti", href: EVENTS_URL },
   { label: "Članci", href: ARTICLES_URL },
-  { label: "Livestream", href: LIVESTREAM_URL },
-  { label: "Događaji", href: EVENTS_URL },
-  { label: "Gradovi", href: CITIES_URL },
-  { label: "Zajednica", href: COMMUNITY_PAGE_URL },
-  { label: "Doprinesi", href: CONTRIBUTE_URL },
+  { label: "Učenje", href: BEGINNERS_URL },
 ] as const
 
 export const media = {

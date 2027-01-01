@@ -245,7 +245,7 @@ for (const ssgRoute of [
 }
 
 for (const [routeFile, ogFile] of [
-  ["clanci/selo-i-mocnik/index.html", "og/clanci-selo-i-mocnik.png"],
+  ["clanci/index.html", "og/clanci.png"],
   ["gradovi/kraljevica/index.html", "og/gradovi-kraljevica.png"],
   ["pokreni-meetup/index.html", "og/pokreni-meetup.png"],
   ["iz-zajednice/bitchamler/index.html", "og/iz-zajednice-bitchamler.png"],
@@ -257,6 +257,22 @@ for (const [routeFile, ogFile] of [
     if (!html.includes(`https://dvadesetjedan.com/${ogFile}`)) {
       failures.push(`Ruta ${routeFile} ne referencira ${ogFile}.`)
     }
+  }
+}
+
+if (exists("clanci/selo-i-mocnik/index.html")) {
+  const articleHtml = fs.readFileSync(
+    path.join(distDir, "clanci/selo-i-mocnik/index.html"),
+    "utf8",
+  )
+  if (
+    !articleHtml.includes(
+      "https://dvadesetjedan.com/images/articles/selo-i-mocnik.jpg",
+    )
+  ) {
+    failures.push(
+      "Ruta clanci/selo-i-mocnik/index.html ne referencira naslovnu ilustraciju.",
+    )
   }
 }
 

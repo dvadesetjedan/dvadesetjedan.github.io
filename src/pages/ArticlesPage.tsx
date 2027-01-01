@@ -1,315 +1,249 @@
 import { useMemo, useState } from "react"
-import { ArrowUpRight, BookOpen, Clock3, RotateCcw, Search, Send } from "lucide-react"
+import { ArrowUpRight, BookOpen, Clock, Coffee, Moon, Sun } from "lucide-react"
 
 import type { ArticleMeta } from "@/data/articlesIndex"
-import {
-  BEGINNERS_URL,
-  articleCategories,
-  readingOrder,
-} from "@/data/site"
-import {
-  articleHref,
-  communityHref,
-  getArticleCuration,
-  sortArticles,
-} from "@/lib/content"
-import { normalizeSearchText, stripHtml } from "@/lib/text"
+import { BEGINNERS_URL, readingOrder } from "@/data/site"
+import { articleHref, sortArticles } from "@/lib/content"
 import { ActionButton } from "@/components/ActionButton"
 import { ArticleCard } from "@/components/ArticleCard"
-import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
 import { usePageMeta } from "@/lib/usePageMeta"
 
-const macroFilters: ReadonlyArray<{
-  label: string
-  topics: readonly string[]
+type ShelfId = "all" | "coffee" | "evening" | "weekend"
+
+const SHELVES: ReadonlyArray<{
+  id: Exclude<ShelfId, "all">
+  title: string
+  rangeLabel: string
+  subtitle: string
+  min: number
+  max: number
 }> = [
-  { label: "Svi", topics: [] },
-  { label: "Osnove", topics: ["Osnove", "Učenje", "Perspektiva"] },
-  { label: "Sloboda i mreža", topics: ["Svojstva", "Sloboda"] },
-  { label: "Privatnost", topics: ["Privatnost"] },
-  { label: "Vrijeme i kultura", topics: ["Vrijeme", "Kultura"] },
-  { label: "Društvo i regija", topics: ["Društvo", "Regionalni kontekst"] },
+  {
+    id: "coffee",
+    title: "Uz kavu",
+    rangeLabel: "1–8 min",
+    subtitle: "Kratki, jasni tekstovi za brz ulazak u bitne Bitcoin ideje.",
+    min: 0,
+    max: 10,
+  },
+  {
+    id: "evening",
+    title: "Za jednu večer",
+    rangeLabel: "13–27 min",
+    subtitle: "Eseji o otpornosti mreže, vremenu i dugoročnom pogledu.",
+    min: 11,
+    max: 30,
+  },
+  {
+    id: "weekend",
+    title: "Za vikend",
+    rangeLabel: "35–56 min",
+    subtitle:
+      "Duboki tekstovi i reportaže — vrijedni sporog čitanja ili PDF ispisa.",
+    min: 31,
+    max: 999,
+  },
 ]
+
+function shelfIcon(id: Exclude<ShelfId, "all">) {
+  if (id === "coffee") return <Coffee className="size-4 text-primary-strong" />
+  if (id === "evening") return <Moon className="size-4 text-primary-strong" />
+  return <Sun className="size-4 text-primary-strong" />
+}
 
 export function ArticlesPage({ articles }: { articles: ArticleMeta[] }) {
   usePageMeta(
     "Članci | DvadesetJedan",
-    "Pisani Bitcoin signal DvadesetJedan zajednice: početni redoslijed čitanja, tematski putokazi i arhiva tekstova.",
+    "Odabrani eseji i prijevodi o Bitcoinu na našim jezicima, posloženi prema vremenu čitanja.",
   )
 
-  const [selectedFilter, setSelectedFilter] = useState<string>("Svi")
-  const [query, setQuery] = useState("")
+  const [activeShelf, setActiveShelf] = useState<ShelfId>("all")
 
   const orderedArticles = useMemo(() => sortArticles(articles), [articles])
-  const totalReadingMinutes = useMemo(
-    () =>
-      orderedArticles.reduce(
-        (sum, article) => sum + (article.readingTimeMinutes ?? 0),
-        0,
-      ),
-    [orderedArticles],
-  )
-  const firstRecommended = orderedArticles[0]
 
-  const filteredArticles = useMemo(() => {
-    const normalizedQuery = normalizeSearchText(query)
-    const activeGroup = macroFilters.find(
-      (entry) => entry.label === selectedFilter,
-    )
+  const readingOrderMap = useMemo(() => {
+    const map = new Map<string, number>()
+    readingOrder.forEach((item, index) => map.set(item.slug, index + 1))
+    return map
+  }, [])
 
-    return orderedArticles.filter((article) => {
-      const curation = getArticleCuration(article.slug)
+  const firstRecommended =
+    orderedArticles.find(
+      (entry) => entry.slug === "zasto-je-vazna-decentralizacija-bitcoina",
+    ) ?? orderedArticles[0]
 
-      if (activeGroup && activeGroup.topics.length > 0) {
-        const matchesTopic =
-          (curation && activeGroup.topics.includes(curation.topic)) ||
-          article.tags.some((tag) => activeGroup.topics.includes(tag))
-
-        if (!matchesTopic) return false
-      }
-
-      if (!normalizedQuery) return true
-
-      const searchable = normalizeSearchText(
-        [
-          article.title,
-          curation?.topic ?? "",
-          curation?.blurb ?? "",
-          article.tags.join(" "),
-          article.categories.join(" "),
-          stripHtml(article.excerpt),
-        ].join(" "),
-      )
-
-      return searchable.includes(normalizedQuery)
+  const groupedShelves = useMemo(() => {
+    return SHELVES.map((shelf) => {
+      const items = orderedArticles
+        .filter((article) => {
+          const mins = article.readingTimeMinutes ?? 5
+          return mins >= shelf.min && mins <= shelf.max
+        })
+        .sort(
+          (a, b) =>
+            (a.readingTimeMinutes ?? 0) - (b.readingTimeMinutes ?? 0),
+        )
+      return { ...shelf, items }
     })
-  }, [orderedArticles, query, selectedFilter])
+  }, [orderedArticles])
 
-  const isFiltered = selectedFilter !== "Svi" || query.trim().length > 0
-
-  const resetFilters = () => {
-    setSelectedFilter("Svi")
-    setQuery("")
-  }
+  const visibleShelves =
+    activeShelf === "all"
+      ? groupedShelves
+      : groupedShelves.filter((shelf) => shelf.id === activeShelf)
 
   return (
     <Layout>
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <BackLink href="/">Početna</BackLink>
-
+      <main className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         <PageHero
-          aside={
-            <div className="rounded-[1.25rem] bg-background/85 p-5 shadow-[var(--shadow-border)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Pisani signal u brojkama
-              </p>
-              <div className="mt-4 grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-2xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
-                    {orderedArticles.length}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    odabranih tekstova
-                  </p>
-                </div>
-                <div>
-                  <p className="inline-flex items-center gap-1.5 text-2xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
-                    <Clock3 className="size-4 text-primary-strong" />~
-                    {Math.max(1, Math.round(totalReadingMinutes / 60))} h
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                    ukupno {totalReadingMinutes} min
-                  </p>
-                </div>
-              </div>
-              {firstRecommended ? (
-                <a
-                  className="mt-5 flex items-center justify-between gap-2 border-t border-border/60 pt-3.5 text-xs font-semibold text-primary-strong hover:text-foreground"
+          actions={
+            firstRecommended ? (
+              <>
+                <ActionButton
                   href={articleHref(firstRecommended.slug)}
+                  icon={<BookOpen className="size-4" />}
+                  primary
                 >
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <BookOpen className="size-3.5 shrink-0" />
-                    <span className="truncate">
-                      Počni: {firstRecommended.title}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="size-3.5 shrink-0" />
-                </a>
-              ) : null}
-            </div>
+                  Počni od: Decentralizacija ({firstRecommended.readingTimeMinutes}{" "}
+                  min)
+                </ActionButton>
+                <ActionButton
+                  href={BEGINNERS_URL}
+                  icon={<ArrowUpRight className="size-4" />}
+                >
+                  Bitcoin za početnike
+                </ActionButton>
+              </>
+            ) : undefined
           }
-          eyebrow="Članci"
-          intro="Pisani dio projekta raste postupno. Ovdje su početni redoslijed čitanja, tematski putokazi i arhiva tekstova koji čine jezgru DvadesetJedan sadržaja."
-          title="Pisani signal za dublje razumijevanje Bitcoina."
+          compact
+          intro="Odabrani eseji i prijevodi o Bitcoinu na našim jezicima — biraj prema vremenu koje imaš."
+          title="Članci"
         />
 
-        <section className="mt-8 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)]">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
-                Pretraži i filtriraj članke
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                Prikazano {filteredArticles.length} od {orderedArticles.length}{" "}
-                članaka
-              </p>
-            </div>
-
-            <div className="relative w-full md:max-w-xs">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                aria-label="Pretraži članke"
-                className="min-h-11 w-full rounded-full border border-input bg-background py-2 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Traži po naslovu ili temi…"
-                type="search"
-                value={query}
-              />
-            </div>
-          </div>
-
+        {/* Quiet time-based shelf filter + collapsible reading order */}
+        <section className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div
-            aria-label="Filteri tema"
-            className="mt-5 flex flex-wrap gap-2"
+            aria-label="Odaberi prema vremenu čitanja"
+            className="flex flex-wrap gap-1.5"
             role="group"
           >
-            {macroFilters.map((filter) => {
-              const active = selectedFilter === filter.label
-
+            <button
+              aria-pressed={activeShelf === "all"}
+              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                activeShelf === "all"
+                  ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
+                  : "bg-card text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
+              }`}
+              onClick={() => setActiveShelf("all")}
+              type="button"
+            >
+              Svi eseji ({orderedArticles.length})
+            </button>
+            {groupedShelves.map((shelf) => {
+              const active = activeShelf === shelf.id
               return (
                 <button
                   aria-pressed={active}
-                  className={`inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
                     active
                       ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
-                      : "bg-background/80 text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground hover:shadow-[var(--shadow-border-hover)]"
+                      : "bg-card text-muted-foreground shadow-[var(--shadow-border)] hover:text-foreground"
                   }`}
-                  key={filter.label}
-                  onClick={() => setSelectedFilter(filter.label)}
+                  key={shelf.id}
+                  onClick={() => setActiveShelf(shelf.id)}
                   type="button"
                 >
-                  {filter.label}
+                  <span>{shelf.title}</span>
+                  <span className="opacity-75 tabular-nums">
+                    {shelf.rangeLabel}
+                  </span>
                 </button>
               )
             })}
-
-            {isFiltered ? (
-              <button
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-background/80 px-4 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]"
-                onClick={resetFilters}
-                type="button"
-              >
-                <RotateCcw className="size-3.5" />
-                Poništi filtere
-              </button>
-            ) : null}
           </div>
+
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Clock className="size-3.5 text-primary-strong" />
+            Svaki članak možeš spremiti kao PDF za čitanje offline.
+          </p>
         </section>
 
-        <section className="mt-8 grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <div className="rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] lg:self-start">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
-              Ako si nov u Bitcoinu
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-foreground">
-              Čitaj ovim redom
-            </h2>
-            <ol className="mt-5 space-y-3 text-sm leading-7 text-muted-foreground">
-              {readingOrder.map((item, index) => {
-                const article = articles.find(
-                  (entry) => entry.slug === item.slug,
-                )
+        {/* Compact expandable beginner reading order */}
+        <details className="mt-5 rounded-[1.25rem] bg-card px-5 py-3.5 shadow-[var(--shadow-border)]">
+          <summary className="disclosure-summary cursor-pointer text-sm font-semibold text-foreground">
+            Odakle krenuti? Preporučeni redoslijed čitanja (5 tekstova)
+          </summary>
+          <ol className="mt-3 grid gap-2.5 border-t border-border/60 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+            {readingOrder.map((item, index) => {
+              const article = articles.find((entry) => entry.slug === item.slug)
+              if (!article) return null
+              return (
+                <li key={item.slug}>
+                  <a
+                    className="group flex h-full flex-col rounded-[1rem] bg-background/70 p-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background"
+                    href={articleHref(article.slug)}
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary/14 font-semibold text-primary-strong tabular-nums">
+                        {index + 1}
+                      </span>
+                      {article.readingTimeMinutes ? (
+                        <span className="text-muted-foreground tabular-nums">
+                          {article.readingTimeMinutes} min
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-2.5 text-sm font-semibold leading-snug text-foreground group-hover:text-primary-strong">
+                      {article.title}
+                    </p>
+                  </a>
+                </li>
+              )
+            })}
+          </ol>
+        </details>
 
-                return (
-                  <li className="flex gap-3" key={item.slug}>
-                    <span className="mt-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary-strong tabular-nums">
-                      {index + 1}
-                    </span>
-                    {article ? (
-                      <div>
-                        <a
-                          className="inline-flex min-h-10 items-center font-medium text-foreground hover:text-primary-strong"
-                          href={articleHref(article.slug)}
-                        >
-                          {item.label}
-                        </a>
-                        <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                          {item.description}
-                        </p>
-                      </div>
-                    ) : null}
-                  </li>
-                )
-              })}
-            </ol>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <ActionButton
-                href={BEGINNERS_URL}
-                icon={<ArrowUpRight className="size-4" />}
-                primary
-              >
-                Početni put
-              </ActionButton>
-              <ActionButton
-                external
-                href={communityHref()}
-                icon={<Send className="size-4" />}
-              >
-                Pitaj u Telegramu
-              </ActionButton>
-            </div>
-          </div>
+        {/* Reading-time shelves */}
+        <div className="mt-10 space-y-14">
+          {visibleShelves.map((shelf) => (
+            <section key={shelf.id}>
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border/60 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  {shelfIcon(shelf.id)}
+                  <h2 className="text-2xl font-semibold tracking-[-0.035em] text-foreground">
+                    {shelf.title}
+                  </h2>
+                  <span className="rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary-strong tabular-nums">
+                    {shelf.rangeLabel}
+                  </span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {shelf.subtitle}
+                </p>
+              </div>
 
-          <div>
-            {filteredArticles.length ? (
-              <div className="grid gap-5 md:grid-cols-2">
-                {filteredArticles.map((article) => (
-                  <ArticleCard article={article} key={article.slug} />
+              <div
+                className={`mt-5 grid gap-5 ${
+                  shelf.id === "evening"
+                    ? "md:grid-cols-2"
+                    : "md:grid-cols-2 lg:grid-cols-3"
+                }`}
+              >
+                {shelf.items.map((article) => (
+                  <ArticleCard
+                    article={article}
+                    featured={shelf.id === "evening"}
+                    key={article.slug}
+                    orderNumber={readingOrderMap.get(article.slug)}
+                  />
                 ))}
               </div>
-            ) : (
-              <div className="rounded-[1.5rem] bg-card px-6 py-10 text-center shadow-[var(--shadow-border)]">
-                <p className="text-lg font-semibold text-foreground">
-                  Nema članaka koji odgovaraju ovom filteru.
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Pokušaj s drugom ključnom riječi ili poništi aktivne filtere.
-                </p>
-                <button
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-fg)] shadow-[var(--cta-shadow)]"
-                  onClick={resetFilters}
-                  type="button"
-                >
-                  <RotateCcw className="size-4" />
-                  Poništi filtere
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {articleCategories.map((category) => (
-              <div
-                className="rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] sm:px-6 sm:py-6"
-                key={category.title}
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
-                  {category.label}
-                </p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground">
-                  {category.title}
-                </h2>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  {category.text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+            </section>
+          ))}
+        </div>
       </main>
     </Layout>
   )

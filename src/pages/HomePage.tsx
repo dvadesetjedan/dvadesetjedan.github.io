@@ -1,36 +1,41 @@
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  CalendarDays,
+  Check,
   Coffee,
   Compass,
+  MapPin,
   MapPinned,
+  PlayCircle,
   Radio,
   ShieldCheck,
 } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { HomepageCommunityProof } from "@/components/HomepageCommunityProof"
-import { OptimizedImage } from "@/components/OptimizedImage"
 import { Layout } from "@/components/Layout"
+import { OptimizedImage } from "@/components/OptimizedImage"
 import { SafeImage } from "@/components/SafeImage"
-import { Section } from "@/components/Section"
-import { TelegramIcon } from "@/components/Icons"
 import { TwentyOneWorldNetwork } from "@/components/TwentyOneWorldNetwork"
 import { articleMetas } from "@/data/articlesIndex"
 import { cities } from "@/data/cities"
-import { latestEpisode } from "@/data/latestEpisode"
+import { episodes } from "@/data/episodes"
 import {
   eventSortTime,
+  events,
   getEventStatus,
   isScheduledEvent,
-  events,
   type EventEntry,
 } from "@/data/events"
+import { latestEpisode } from "@/data/latestEpisode"
 import {
   ARTICLES_URL,
   BEGINNERS_URL,
+  BITCOIN_CORE_COURSE_URL,
+  EVENTS_URL,
   LIVESTREAM_URL,
   SAFETY_URL,
   START_MEETUP_URL,
@@ -38,7 +43,6 @@ import {
 } from "@/data/site"
 import {
   articleHref,
-  communityHref,
   episodeHref,
   eventHref,
   formatEpisodeDate,
@@ -54,82 +58,47 @@ function eventCityName(event: EventEntry) {
     : event.city
 }
 
-function LiveCard({
-  eyebrow,
-  title,
-  meta,
-  href,
-  cta,
-  icon,
-  imageSrc,
-  webpSrc,
-  fallbackImageSrc,
-  fallbackWebpSrc,
-  imageAlt,
+function RecentEpisodeThumb({
+  episode,
 }: {
-  eyebrow: string
-  title: string
-  meta: string
-  href: string
-  cta: string
-  icon: ReactNode
-  imageSrc: string
-  webpSrc?: string
-  fallbackImageSrc?: string
-  fallbackWebpSrc?: string
-  imageAlt: string
+  episode: (typeof episodes)[number]
 }) {
-  const [failedPrimarySrc, setFailedPrimarySrc] = useState<string | null>(null)
-  const useFallbackImage =
-    Boolean(fallbackImageSrc) && failedPrimarySrc === imageSrc
-  const resolvedImageSrc =
-    useFallbackImage && fallbackImageSrc ? fallbackImageSrc : imageSrc
-  const resolvedWebpSrc = useFallbackImage ? fallbackWebpSrc : webpSrc
+  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const [failedPrimary, setFailedPrimary] = useState(false)
+  const src = failedPrimary
+    ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
+    : (thumbs?.jpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
+  const webp = failedPrimary ? thumbs?.fallbackWebp : thumbs?.webp
 
   return (
     <a
-      className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
-      href={href}
+      className="group flex flex-col overflow-hidden rounded-[1.15rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+      href={episodeHref(episode.slug)}
     >
       <div className="relative aspect-video w-full overflow-hidden bg-muted/50">
         <SafeImage
-          key={resolvedImageSrc ?? "fallback"}
-          alt={imageAlt}
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          alt={episode.title}
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
           fallbackClassName="h-full w-full object-cover"
-          height={720}
+          height={360}
           loading="lazy"
-          onError={() => {
-            if (!useFallbackImage && fallbackImageSrc) {
-              setFailedPrimarySrc(imageSrc)
-            }
-          }}
+          onError={() => setFailedPrimary(true)}
           pictureClassName="block h-full w-full"
-          sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 95vw"
-          src={resolvedImageSrc}
-          webpSrc={resolvedWebpSrc}
-          width={1280}
+          sizes="(min-width: 1024px) 240px, 33vw"
+          src={src}
+          webpSrc={webp}
+          width={640}
         />
       </div>
-      <div className="flex flex-1 flex-col px-5 py-5 sm:px-6 sm:py-6">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary-strong">
-            {icon}
-          </span>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
-            {eyebrow}
-          </span>
-        </div>
-        <span className="mt-3.5 line-clamp-2 block text-balance text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
-          {title}
-        </span>
-        <span className="mt-2 block text-sm leading-6 text-muted-foreground tabular-nums">
-          {meta}
-        </span>
-        <span className="mt-auto inline-flex items-center justify-between gap-2 border-t border-border/50 pt-4 text-sm font-medium text-primary-strong">
-          <span>{cta}</span>
-          <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" />
-        </span>
+      <div className="p-3">
+        {episode.publishedAt ? (
+          <p className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
+            {formatEpisodeDate(episode.publishedAt)}
+          </p>
+        ) : null}
+        <p className="mt-1 line-clamp-2 text-xs font-semibold leading-5 text-foreground group-hover:text-primary-strong sm:text-sm">
+          {episode.title}
+        </p>
       </div>
     </a>
   )
@@ -137,17 +106,28 @@ function LiveCard({
 
 export function HomePage() {
   usePageMeta(
-    "DvadesetJedan | Bitcoin signal i druženja uživo",
-    "Bitcoin signal, otvorena zajednica i druženja uživo za ljude koji govore našim jezicima.",
+    "DvadesetJedan | Bitcoin zajednica, podcast i susreti",
+    "DvadesetJedan Podcast nedjeljom uživo, druženja u regiji i otvorena Bitcoin zajednica.",
   )
 
+  const [failedHeroThumb, setFailedHeroThumb] = useState(false)
   const now = new Date()
-  const latestEpisodeThumbs = getYoutubeThumbnail(latestEpisode?.youtubeUrl)
+  const featuredEpisode =
+    episodes.find((ep) => ep.slug === latestEpisode?.slug) ?? episodes[0]
+  const latestEpisodeThumbs = getYoutubeThumbnail(featuredEpisode?.youtubeUrl)
+  const recentEpisodes = episodes
+    .filter((ep) => ep.slug !== featuredEpisode?.slug)
+    .slice(0, 3)
+
   const upcomingEvents = events
     .filter(isScheduledEvent)
     .filter((event) => getEventStatus(event, now) === "upcoming")
     .sort((left, right) => eventSortTime(left) - eventSortTime(right))
   const nextEvent = upcomingEvents[0]
+  const featuredArticle =
+    articleMetas.find((article) => article.slug === "bitcoin-je-vrijeme") ??
+    articleMetas[0]
+
   const canonicalSlugs = [
     "niko-ne-moze-zabraniti-bitcoin",
     "btc-scenarij-uspjeha",
@@ -159,41 +139,27 @@ export function HomePage() {
       Boolean(article),
     )
 
-  const entryPaths = [
-    {
-      title: "Tek upoznaješ Bitcoin?",
-      text: "21 korak bez žurbe i osnove sigurnosti prije prve kupnje.",
-      href: BEGINNERS_URL,
-      cta: "Kreni od koraka 1",
-      icon: <Compass className="size-4" />,
-    },
-    {
-      title: "Pratiš tjedni signal?",
-      text: "Nedjeljni livestreamovi i odabrani prijevodi bez tržišne buke.",
-      href: "#signal",
-      cta: "Pogledaj signal",
-      icon: <Radio className="size-4" />,
-    },
-    {
-      title: "Tražiš ljude uživo?",
-      text: "Karta gradova, sljedeća druženja ili vodič za prvu kavu.",
-      href: "#druzenja",
-      cta: "Pronađi grad",
-      icon: <MapPinned className="size-4" />,
-    },
-  ] as const
+  const heroEpisodeSrc = failedHeroThumb
+    ? (latestEpisodeThumbs?.fallbackJpg ??
+      "/images/livestream/dvadesetjedan-signal-uzivo.png")
+    : (latestEpisodeThumbs?.jpg ??
+      "/images/livestream/dvadesetjedan-signal-uzivo.png")
+  const heroEpisodeWebp = failedHeroThumb
+    ? latestEpisodeThumbs?.fallbackWebp
+    : latestEpisodeThumbs?.webp
 
   return (
     <Layout>
       <main>
-        <section className="relative isolate flex min-h-[calc(100svh-8.25rem)] overflow-hidden bg-[#fbf6ef] dark:bg-background min-[1160px]:min-h-[calc(100svh-4.75rem)]">
+        {/* Compact Atmospheric Hero */}
+        <section className="relative isolate overflow-hidden bg-background">
           <OptimizedImage
             alt={
               nextEvent
-                ? `Ljudi za stolovima u ${nextEvent.venue}, lokaciji sljedećeg DvadesetJedan druženja`
-                : "DvadesetJedan Bitcoin signal"
+                ? `Druženje u ${nextEvent.venue}`
+                : "DvadesetJedan Bitcoin druženje"
             }
-            className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-[filter] duration-200 dark:brightness-[0.72] dark:saturate-[0.85] motion-reduce:transition-none sm:object-[64%_center] lg:object-right"
+            className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-[filter] duration-200 dark:brightness-[0.68] dark:saturate-[0.85] motion-reduce:transition-none sm:object-[64%_center] lg:object-right"
             decoding="async"
             fetchPriority="high"
             height={1080}
@@ -208,304 +174,467 @@ export function HomePage() {
             className="hero-light-fade absolute inset-0"
           />
 
-          <div className="relative mx-auto flex min-h-[calc(100svh-8.25rem)] w-full max-w-7xl flex-col justify-center px-5 py-10 sm:px-8 sm:py-14 min-[1160px]:min-h-[calc(100svh-4.75rem)]">
-            <div className="hero-copy w-full max-w-3xl lg:max-w-[43rem]">
-              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#6d5b4a] dark:text-[#d7bea5]">
+          <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pb-12 sm:pt-14 lg:pb-14 lg:pt-16">
+            <div className="hero-copy max-w-2xl">
+              <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 <span className="size-2 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.13)]" />
-                Bitcoin-only / na našim jezicima
+                Bitcoin-only · na našim jezicima
               </p>
-              <h1 className="safe-heading mt-7 max-w-4xl text-balance text-4xl font-semibold leading-[1.01] tracking-[-0.042em] text-[#1e1811] dark:text-[#fff4e6] sm:text-6xl lg:text-[4.65rem]">
-                Bitcoin signal. Lokalna zajednica. Stvarna druženja.
+              <h1 className="safe-heading mt-5 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.042em] text-foreground sm:text-5xl lg:text-[4rem]">
+                Bitcoin zajednica na našim jezicima.
               </h1>
-              <p className="mt-7 max-w-2xl text-pretty text-base leading-8 text-[#5f4d3c] dark:text-[#d3bfa8] sm:text-xl">
-                Kontinuirani Bitcoin-only signal za ljude koji govore našim
-                jezicima. Prati livestream, uđi u otvorenu zajednicu i upoznaj
-                bitcoinere uživo.
+              <p className="mt-4 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+                DvadesetJedan Podcast nedjeljom uživo, lokalni susreti i
+                otvorena Telegram grupa.
               </p>
 
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <ActionButton
                   className="w-full sm:w-fit"
-                  external
-                  href={communityHref()}
-                  icon={<TelegramIcon />}
+                  href={BEGINNERS_URL}
+                  icon={<Compass className="size-4" />}
                   primary
                 >
-                  Uđi u Telegram grupu
+                  Bitcoin za početnike
                 </ActionButton>
                 <a
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#fffaf4]/88 px-5 py-3 text-sm font-medium text-[#1e1811] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_rgba(52,35,14,0.08)] backdrop-blur-sm transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[#fffaf4] hover:shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_10px_28px_rgba(52,35,14,0.11)] active:scale-[0.96] dark:bg-[#241b15]/88 dark:text-[#fff4e6] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_8px_24px_rgba(0,0,0,0.22)] dark:hover:bg-[#2d2119] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_10px_28px_rgba(0,0,0,0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-fit"
-                  href="#druzenja"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-card/90 px-5 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] backdrop-blur-sm transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-card hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none sm:w-fit"
+                  href={LIVESTREAM_URL}
                 >
-                  <MapPinned className="size-4" />
-                  Pronađi druženje
+                  <PlayCircle className="size-4" />
+                  DvadesetJedan Podcast
+                </a>
+                <a
+                  className="inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary"
+                  href={START_MEETUP_URL}
+                >
+                  Pokreni kavu u svom gradu
+                  <ArrowRight className="size-4" />
                 </a>
               </div>
-
-              <a
-                className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-[#5f4d3c] underline decoration-black/20 underline-offset-4 transition-colors duration-150 ease-out hover:text-[#1e1811] hover:decoration-primary dark:text-[#d3bfa8] dark:decoration-white/25 dark:hover:text-[#fff4e6]"
-                href={START_MEETUP_URL}
-              >
-                Već ideš na kavu? Pokreni druženje.
-                <ArrowRight className="size-4" />
-              </a>
             </div>
+          </div>
+        </section>
 
+        {/* Live Pulse Strip — Meetup, Podcast, Featured Essay */}
+        <section
+          aria-label="Aktivno sada"
+          className="border-y border-border/70 bg-card/70"
+        >
+          <div className="mx-auto grid max-w-7xl gap-3 px-5 py-4 sm:px-8 md:grid-cols-3">
             {nextEvent ? (
               <a
-                className="group mt-10 flex w-full items-center justify-between gap-4 rounded-[1.25rem] bg-[#fffaf4]/88 px-5 py-4 text-[#1e1811] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_14px_34px_rgba(52,35,14,0.12)] backdrop-blur-md transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[#fffaf4] hover:shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_18px_40px_rgba(52,35,14,0.16)] active:scale-[0.96] dark:bg-[#241b15]/88 dark:text-[#fff4e6] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_16px_38px_rgba(0,0,0,0.34)] dark:hover:bg-[#2d2119] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_18px_42px_rgba(0,0,0,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:max-w-md lg:absolute lg:bottom-7 lg:right-8 lg:mt-0 lg:w-auto lg:min-w-[19rem] lg:max-w-[23rem]"
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-[1.15rem] bg-background/85 px-4 py-3.5 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
                 href={eventHref(nextEvent.slug)}
               >
                 <div className="min-w-0">
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-primary-strong">
-                    Sljedeće druženje
+                  <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-strong tabular-nums">
+                    <CalendarDays className="size-3" />
+                    Sljedeći susret · {eventCityName(nextEvent)}
                   </p>
-                  <p className="mt-1 text-lg font-semibold tracking-[-0.03em]">
-                    {eventCityName(nextEvent)}
-                  </p>
-                  <p className="mt-0.5 text-pretty text-xs leading-5 text-[#6d5b4a] dark:text-[#c9b197] tabular-nums">
+                  <p className="mt-1 truncate text-sm font-semibold text-foreground tabular-nums">
                     {formatEventDate(nextEvent)} · {nextEvent.venue}
                   </p>
                 </div>
-                <ArrowRight className="size-4 shrink-0 text-primary-strong transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong" />
+              </a>
+            ) : (
+              <a
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-[1.15rem] bg-background/85 px-4 py-3.5 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                href={START_MEETUP_URL}
+              >
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                    <Coffee className="size-3" />
+                    Druženja uživo
+                  </p>
+                  <p className="mt-1 truncate text-sm font-semibold text-foreground">
+                    Pokreni Bitcoin kavu u svom gradu
+                  </p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong" />
+              </a>
+            )}
+
+            {latestEpisode ? (
+              <a
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-[1.15rem] bg-background/85 px-4 py-3.5 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                href={episodeHref(latestEpisode.slug)}
+              >
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                    <Radio className="size-3" />
+                    Podcast
+                    {latestEpisode.publishedAt
+                      ? ` · ${formatEpisodeDate(latestEpisode.publishedAt)}`
+                      : ""}
+                  </p>
+                  <p className="mt-1 truncate text-sm font-semibold text-foreground">
+                    {latestEpisode.title}
+                  </p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong" />
+              </a>
+            ) : null}
+
+            {featuredArticle ? (
+              <a
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-[1.15rem] bg-background/85 px-4 py-3.5 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                href={articleHref(featuredArticle.slug)}
+              >
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                    <BookOpen className="size-3" />
+                    Članci
+                    {featuredArticle.readingTimeMinutes
+                      ? ` · ${featuredArticle.readingTimeMinutes} min`
+                      : ""}
+                  </p>
+                  <p className="mt-1 truncate text-sm font-semibold text-foreground">
+                    {featuredArticle.title}
+                  </p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong" />
               </a>
             ) : null}
           </div>
         </section>
 
-        <section
-          aria-label="Odakle krećeš?"
-          className="border-b border-border/70 bg-card/65"
-        >
-          <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-              Odakle krećeš?
-            </p>
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
-              {entryPaths.map((path) => (
-                <a
-                  className="group flex flex-col justify-between rounded-[1.5rem] bg-card px-5 py-5 shadow-[var(--shadow-border)] transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
-                  href={path.href}
-                  key={path.title}
-                >
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/14 text-primary-strong">
-                        {path.icon}
-                      </span>
-                      <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground">
-                        {path.title}
-                      </h2>
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                      {path.text}
-                    </p>
-                  </div>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary-strong">
-                    {path.cta}
-                    <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" />
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
+        {/* Latest Livestream + Upcoming Meetup (single source, no photo duplication) */}
         <section
           aria-labelledby="sada-heading"
-          className="mx-auto max-w-7xl scroll-mt-28 px-5 py-8 sm:px-8 sm:py-10"
+          className="mx-auto max-w-7xl scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12"
           id="signal"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
-                Uživo sada
-              </p>
-              <h2
-                className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-4xl"
-                id="sada-heading"
-              >
-                Što se događa u DvadesetJedan
-              </h2>
-            </div>
+            <h2
+              className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl"
+              id="sada-heading"
+            >
+              DvadesetJedan Podcast i sljedeći susret
+            </h2>
             <a
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
               href={LIVESTREAM_URL}
             >
-              Svi livestreamovi
+              Sve epizode ({episodes.length})
               <ArrowRight className="size-4" />
             </a>
           </div>
 
-          <div className="mt-6 grid gap-5 lg:grid-cols-2">
-            {latestEpisode ? (
-              <LiveCard
-                cta="Poslušaj epizodu"
-                eyebrow="Najnoviji signal"
-                fallbackImageSrc={
-                  latestEpisodeThumbs?.fallbackJpg ??
-                  "/images/livestream/dvadesetjedan-signal-uzivo.png"
-                }
-                fallbackWebpSrc={latestEpisodeThumbs?.fallbackWebp}
-                href={episodeHref(latestEpisode.slug)}
-                icon={<Radio className="size-4" />}
-                imageAlt={`Thumbnail epizode: ${latestEpisode.title}`}
-                imageSrc={
-                  latestEpisodeThumbs?.jpg ??
-                  "/images/livestream/dvadesetjedan-signal-uzivo.png"
-                }
-                webpSrc={latestEpisodeThumbs?.webp}
-                meta={
-                  latestEpisode.publishedAt
-                    ? formatEpisodeDate(latestEpisode.publishedAt)
-                    : "Najnovija epizoda"
-                }
-                title={latestEpisode.title}
-              />
-            ) : (
-              <LiveCard
-                cta="Otvori signal"
-                eyebrow="Bitcoin signal"
-                href={LIVESTREAM_URL}
-                icon={<Radio className="size-4" />}
-                imageAlt="DvadesetJedan Bitcoin signal uživo"
-                imageSrc="/images/livestream/dvadesetjedan-signal-uzivo.png"
-                meta="Redovni Bitcoin-only razgovori"
-                title="Signal ne prestaje."
-              />
-            )}
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            {/* Left: Latest episode + 3 recent */}
+            <div className="space-y-4 lg:col-span-7">
+              {latestEpisode ? (
+                <a
+                  className="group block overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                  href={episodeHref(latestEpisode.slug)}
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-muted/50">
+                    <SafeImage
+                      alt={latestEpisode.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
+                      fallbackClassName="h-full w-full object-cover"
+                      height={720}
+                      loading="eager"
+                      onError={() => setFailedHeroThumb(true)}
+                      pictureClassName="block h-full w-full"
+                      sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 95vw"
+                      src={heroEpisodeSrc}
+                      webpSrc={heroEpisodeWebp}
+                      width={1280}
+                    />
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                      <PlayCircle className="size-3.5 text-[#f7a53c]" />
+                      Nedjeljom uživo
+                    </span>
+                  </div>
+                  <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6">
+                    <div className="min-w-0">
+                      {featuredEpisode?.publishedAt ? (
+                        <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
+                          {formatEpisodeDate(featuredEpisode.publishedAt)}
+                          {featuredEpisode.chapters?.length
+                            ? ` · ${featuredEpisode.chapters.length} poglavlja`
+                            : ""}
+                        </p>
+                      ) : null}
+                      <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+                        {featuredEpisode?.title ?? latestEpisode.title}
+                      </h3>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary-strong">
+                      Gledaj
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </a>
+              ) : null}
 
-            {nextEvent ? (
-              <LiveCard
-                cta="Pogledaj detalje"
-                eyebrow="Sljedeće druženje"
-                fallbackImageSrc={media.heroUrl}
-                href={eventHref(nextEvent.slug)}
-                icon={<Coffee className="size-4" />}
-                imageAlt={`${nextEvent.venue} — lokacija druženja ${nextEvent.title}`}
-                imageSrc={nextEvent.coverImage}
-                meta={`${formatEventDate(nextEvent)} · ${nextEvent.venue}`}
-                title={nextEvent.title}
-              />
-            ) : (
-              <LiveCard
-                cta="Pokreni druženje"
-                eyebrow="Tvoj grad"
-                href={START_MEETUP_URL}
-                icon={<Coffee className="size-4" />}
-                imageAlt="DvadesetJedan druženje uživo"
-                imageSrc={media.heroUrl}
-                meta="Predloži grad, datum i jednostavno javno mjesto."
-                title="Trenutno nema potvrđenog druženja."
-              />
-            )}
+              {recentEpisodes.length ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {recentEpisodes.map((episode) => (
+                    <RecentEpisodeThumb episode={episode} key={episode.slug} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Right: Arrival-focused Meetup Invitation Card */}
+            <div className="flex flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] lg:col-span-5">
+              {nextEvent ? (
+                <>
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40">
+                    <SafeImage
+                      alt="Bitcoin meetup u Beogradu — ekipa za stolom"
+                      className="h-full w-full object-cover object-[center_65%]"
+                      height={540}
+                      loading="lazy"
+                      pictureClassName="block h-full w-full"
+                      sizes="(min-width: 1024px) 480px, 95vw"
+                      src="/images/events/belgrade bitcoin meetup 2024.jpeg"
+                      width={960}
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">
+                        Svake treće srijede · Slobodno dođi sam
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
+                          {formatEventDate(nextEvent)}
+                        </p>
+                        <a
+                          className="text-xs font-semibold text-muted-foreground hover:text-primary-strong"
+                          href={EVENTS_URL}
+                        >
+                          Svi susreti →
+                        </a>
+                      </div>
+
+                      <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+                        {nextEvent.title}
+                      </h3>
+
+                      <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-primary-strong" />
+                        <span>
+                          {eventCityName(nextEvent)} · {nextEvent.venue}
+                        </span>
+                      </p>
+
+                      <ul className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm text-foreground/90">
+                        <li className="flex items-start gap-2">
+                          <Check className="mt-1 size-3.5 shrink-0 text-primary-strong" />
+                          <span>Ulaz besplatan, svatko plaća svoje piće</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <Check className="mt-1 size-3.5 shrink-0 text-primary-strong" />
+                          <span>Ne moraš imati bitcoin niti išta znati unaprijed</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <Check className="mt-1 size-3.5 shrink-0 text-primary-strong" />
+                          <span>Srpski i engleski · broj stola u Telegramu</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="mt-5 space-y-3 border-t border-border/60 pt-4">
+                      <div className="flex flex-wrap gap-2">
+                        <ActionButton
+                          href={eventHref(nextEvent.slug)}
+                          icon={<ArrowRight className="size-4" />}
+                          primary
+                        >
+                          Detalji susreta
+                        </ActionButton>
+                        <a
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-2 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
+                          download="dvadesetjedan-svi-dogadaji.ics"
+                          href="/calendars/dvadesetjedan-svi-dogadaji.ics"
+                        >
+                          <CalendarDays className="size-3.5" />
+                          .ics
+                        </a>
+                        {nextEvent.mapUrl ? (
+                          <a
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-2 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
+                            href={nextEvent.mapUrl}
+                            rel="noopener noreferrer"
+                            target="_blank"
+                          >
+                            <MapPinned className="size-3.5" />
+                            Mapa
+                          </a>
+                        ) : null}
+                      </div>
+
+                      <a
+                        className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-strong"
+                        href={START_MEETUP_URL}
+                      >
+                        <Coffee className="size-3.5 text-primary-strong" />
+                        Nema susreta u tvom gradu? Pokreni kavu →
+                      </a>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="flex h-full flex-col justify-between p-6 sm:p-7">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                      Druženja uživo
+                    </p>
+                    <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground">
+                      Trenutno nema najavljenog susreta.
+                    </h3>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                      Najave prvo idu u Telegram grupu. Možeš i sam pokrenuti
+                      prvu Bitcoin kavu u svom gradu.
+                    </p>
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <ActionButton
+                      href={START_MEETUP_URL}
+                      icon={<Coffee className="size-4" />}
+                      primary
+                    >
+                      Pokreni meetup
+                    </ActionButton>
+                    <ActionButton
+                      href={EVENTS_URL}
+                      icon={<CalendarDays className="size-4" />}
+                    >
+                      Arhiva
+                    </ActionButton>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
-        <HomepageCommunityProof upcomingEvents={upcomingEvents} />
+        {/* Merged Community Photos + Regional Map + City Index */}
+        <HomepageCommunityProof />
 
+        {/* Learning Ladder: Beginners + Core Articles + Advanced Course */}
         <section
-          aria-labelledby="pisani-signal-heading"
-          className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20"
+          aria-labelledby="ucenje-heading"
+          className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16"
         >
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="flex flex-col justify-between rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+            <div className="flex flex-col justify-between rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)] sm:px-8">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
-                  Počni bez žurbe
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                  Učenje
                 </p>
                 <h2
-                  className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-4xl"
-                  id="pisani-signal-heading"
+                  className="mt-2.5 text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl"
+                  id="ucenje-heading"
                 >
-                  21 korak i sigurnost prije kupnje.
+                  Bitcoin za početnike i čuvanje bitcoina
                 </h2>
-                <p className="mt-4 text-base leading-8 text-muted-foreground">
-                  Ako tek istražuješ Bitcoin, najvažnije je razumjeti što je
-                  novac, po čemu se Bitcoin razlikuje od altcoina i kako čuvati
-                  vlastite ključeve bez žurbe.
+                <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+                  Kako novac radi, zašto postoji Bitcoin i kako sam čuvati svoj
+                  bitcoin prije prve kupnje.
                 </p>
-                <ul className="mt-6 space-y-3 text-sm leading-6 text-foreground">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
-                    <span>Što je Bitcoin i zašto je ponuda ograničena na 21 milijun</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
-                    <span>Zašto samostalno skrbništvo i seed phrase dolaze prije iznosa</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
-                    <span>Kako prepoznati najčešće početničke zamke i phishing</span>
-                  </li>
-                </ul>
+
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <ActionButton
+                    href={BEGINNERS_URL}
+                    icon={<Compass className="size-4" />}
+                    primary
+                  >
+                    Bitcoin za početnike (21 korak)
+                  </ActionButton>
+                  <ActionButton
+                    href={SAFETY_URL}
+                    icon={<ShieldCheck className="size-4" />}
+                  >
+                    Čuvanje bitcoina
+                  </ActionButton>
+                </div>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ActionButton
-                  href={BEGINNERS_URL}
-                  icon={<Compass className="size-4" />}
-                  primary
-                >
-                  Počni ovdje (21 korak)
-                </ActionButton>
-                <ActionButton
-                  href={SAFETY_URL}
-                  icon={<ShieldCheck className="size-4" />}
-                >
-                  Vodič za sigurnost
-                </ActionButton>
-              </div>
+              <a
+                className="group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
+                href={BITCOIN_CORE_COURSE_URL}
+              >
+                <div className="min-w-0">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-primary-strong">
+                    Za naprednije · Linux i Bitcoin Core
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-foreground">
+                    Bitcoin Core Self-Custody Tečaj
+                  </p>
+                </div>
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary-strong" />
+              </a>
             </div>
 
-            <div className="rounded-[1.75rem] bg-card px-6 py-8 shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
+            <div className="rounded-[1.5rem] bg-card px-6 py-7 shadow-[var(--shadow-border)] sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
-                    Pisani signal
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                    Članci
                   </p>
-                  <h3 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+                  <h3 className="mt-1.5 text-2xl font-semibold tracking-[-0.04em] text-foreground">
                     3 temeljna teksta
                   </h3>
                 </div>
                 <a
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
                   href={ARTICLES_URL}
                 >
-                  Svi članci
+                  Svi članci ({articleMetas.length})
                   <ArrowUpRight className="size-4" />
                 </a>
               </div>
 
-              <div className="mt-6 space-y-3">
+              <div className="mt-5 space-y-2.5">
                 {canonicalArticles.map((article) => {
                   const curation = getArticleCuration(article.slug)
+                  const hasCover =
+                    Boolean(article.image) &&
+                    !article.image.endsWith("/social-preview.svg")
 
                   return (
                     <a
-                      className="group block rounded-[1.125rem] bg-background/75 px-5 py-4 shadow-[var(--shadow-border)] transition-[translate,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] active:scale-[0.98] motion-reduce:transition-none"
+                      className="group flex items-center gap-3.5 rounded-[1.125rem] bg-background/75 p-2.5 pr-4 shadow-[var(--shadow-border)] transition-[translate,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
                       href={articleHref(article.slug)}
                       key={article.slug}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                        <span className="font-semibold uppercase tracking-[0.18em] text-primary-strong">
-                          {curation?.topic ?? "Članak"}
-                        </span>
-                        {article.readingTimeMinutes ? (
-                          <span className="tabular-nums">
-                            {article.readingTimeMinutes} min čitanja
-                          </span>
-                        ) : null}
-                      </div>
-                      <h4 className="mt-2 flex items-center justify-between gap-3 text-lg font-semibold tracking-[-0.03em] text-foreground">
-                        <span>{article.title}</span>
-                        <BookOpen className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary-strong" />
-                      </h4>
-                      {curation ? (
-                        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-                          {curation.blurb}
-                        </p>
+                      {hasCover ? (
+                        <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-[0.75rem] bg-[#0d0f12]">
+                          <img
+                            alt={article.title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"
+                            loading="lazy"
+                            src={article.image}
+                          />
+                        </div>
                       ) : null}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-[0.7rem] text-muted-foreground">
+                          <span className="font-semibold uppercase tracking-[0.16em] text-primary-strong">
+                            {curation?.topic ?? "Članak"}
+                          </span>
+                          {article.readingTimeMinutes ? (
+                            <span className="tabular-nums">
+                              · {article.readingTimeMinutes} min
+                            </span>
+                          ) : null}
+                        </div>
+                        <h4 className="mt-0.5 truncate text-base font-semibold tracking-[-0.025em] text-foreground group-hover:text-primary-strong">
+                          {article.title}
+                        </h4>
+                      </div>
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong motion-reduce:transition-none" />
                     </a>
                   )
                 })}
@@ -514,12 +643,10 @@ export function HomePage() {
           </div>
         </section>
 
-        <Section
-          title="Jedan lokalni čvor. Dio veće mreže."
-          intro="DvadesetJedan je lokalna 21 zajednica za ljude koji govore našim jezicima. Slični Bitcoin-only čvorovi postoje drugdje — pa i na putovanju možeš pronaći lokalne bitcoinere."
-        >
+        {/* Compact TwentyOne.World banner */}
+        <section className="mx-auto max-w-7xl px-5 pb-8 sm:px-8">
           <TwentyOneWorldNetwork href={media.twentyOneUrl} />
-        </Section>
+        </section>
       </main>
     </Layout>
   )

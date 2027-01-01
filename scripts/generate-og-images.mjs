@@ -77,29 +77,29 @@ function buildOgSvg({ eyebrow, title, subtitle }) {
     <radialGradient id="og-glow" cx="82%" cy="18%" r="70%">
       <stop offset="0%" stop-color="#f7931a" stop-opacity="0.28"/>
       <stop offset="55%" stop-color="#f7931a" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#14100d" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0d0f12" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="og-border" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f7931a" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#fff8ee" stop-opacity="0.08"/>
+      <stop offset="0%" stop-color="#f7931a" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f3f4f6" stop-opacity="0.08"/>
     </linearGradient>
   </defs>
 
-  <rect width="1200" height="630" fill="#14100d"/>
+  <rect width="1200" height="630" fill="#0d0f12"/>
   <rect width="1200" height="630" fill="url(#og-glow)"/>
-  <rect x="36" y="36" width="1128" height="558" rx="34" fill="#1b1510" fill-opacity="0.72" stroke="url(#og-border)" stroke-width="2"/>
+  <rect x="36" y="36" width="1128" height="558" rx="34" fill="#15181d" fill-opacity="0.82" stroke="url(#og-border)" stroke-width="2"/>
 
   <g transform="translate(86, 94)">
     <circle cx="10" cy="10" r="8" fill="#f7931a"/>
-    <text x="32" y="17" fill="#fff8ee" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="3.5">DVADESETJEDAN</text>
+    <text x="32" y="17" fill="#f3f4f6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="3.5">DVADESETJEDAN</text>
   </g>
 
   <g transform="translate(86, 138)">
     <rect width="${badgeWidth}" height="38" rx="19" fill="#f7931a" fill-opacity="0.16" stroke="#f7931a" stroke-opacity="0.45" stroke-width="1.5"/>
-    <text x="${badgeWidth / 2}" y="24" text-anchor="middle" fill="#f7a53c" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2">${badgeText}</text>
+    <text x="${badgeWidth / 2}" y="24" text-anchor="middle" fill="#ff9f2e" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2">${badgeText}</text>
   </g>
 
-  <text x="86" y="${titleStartY}" fill="#fff8ee" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="${titleFontSize}" font-weight="700" letter-spacing="-1">
+  <text x="86" y="${titleStartY}" fill="#f3f4f6" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="${titleFontSize}" font-weight="700" letter-spacing="-1">
     ${titleLines
       .map(
         (line, index) =>
@@ -110,7 +110,7 @@ function buildOgSvg({ eyebrow, title, subtitle }) {
 
   ${
     subtitleLines.length
-      ? `<text x="86" y="${subtitleStartY}" fill="#c9b197" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="400">
+      ? `<text x="86" y="${subtitleStartY}" fill="#9ca3af" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="400">
     ${subtitleLines
       .map(
         (line, index) =>
@@ -121,9 +121,9 @@ function buildOgSvg({ eyebrow, title, subtitle }) {
       : ""
   }
 
-  <line x1="86" y1="522" x2="1114" y2="522" stroke="#fff8ee" stroke-opacity="0.12" stroke-width="1.5"/>
-  <text x="86" y="558" fill="#f7a53c" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="21" font-weight="700">dvadesetjedan.com</text>
-  <text x="1114" y="558" text-anchor="end" fill="#a99986" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="20">Bitcoin-only zajednica</text>
+  <line x1="86" y1="522" x2="1114" y2="522" stroke="#f3f4f6" stroke-opacity="0.12" stroke-width="1.5"/>
+  <text x="86" y="558" fill="#ff9f2e" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="21" font-weight="700">dvadesetjedan.com</text>
+  <text x="1114" y="558" text-anchor="end" fill="#9ca3af" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="20">Bitcoin-only zajednica</text>
 </svg>`
 }
 

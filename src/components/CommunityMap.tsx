@@ -30,6 +30,17 @@ const mapCities: Record<string, MapPoint> = {
   podgorica: { x: 370.8, y: 316.3 },
 }
 
+const restingLabelOffsets: Record<string, { dx: number; dy: number; anchor?: "start" | "middle" | "end" }> = {
+  ljubljana: { dx: -10, dy: -10, anchor: "end" },
+  maribor: { dx: 10, dy: -10, anchor: "start" },
+  zagreb: { dx: 12, dy: -8, anchor: "start" },
+  rab: { dx: -12, dy: 6, anchor: "end" },
+  split: { dx: -12, dy: 14, anchor: "end" },
+  sarajevo: { dx: -10, dy: -10, anchor: "end" },
+  beograd: { dx: 16, dy: -8, anchor: "start" },
+  nis: { dx: 12, dy: 4, anchor: "start" },
+  podgorica: { dx: 12, dy: 6, anchor: "start" },
+}
 function isRegionalFocusCountry(code: string) {
   return regionalMapCountries.find((country) => country.code === code)?.focus
 }
@@ -119,7 +130,7 @@ export function CommunityMap({
   return (
     <figure
       className={cn(
-        "relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#14100d] text-[#fff8ef] shadow-soft",
+        "relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#111318] text-[#f3f4f6] shadow-soft",
         className,
       )}
     >
@@ -155,8 +166,8 @@ export function CommunityMap({
       <svg
         aria-labelledby="community-map-title community-map-description"
         className={cn(
-          "aspect-[1.25] h-full w-full",
-          compact ? "min-h-[18rem]" : "min-h-[21rem]",
+          "aspect-[1.45] w-full",
+          compact ? "max-h-[22rem] min-h-[16rem]" : "max-h-[27rem] min-h-[19rem]",
         )}
         role="img"
         viewBox={viewBox}
@@ -187,7 +198,7 @@ export function CommunityMap({
           </filter>
         </defs>
 
-        <rect height="500" width="620" fill="#100c09" x="0" y="0" />
+        <rect height="500" width="620" fill="#0b0d11" x="0" y="0" />
         <circle cx="305" cy="230" fill="url(#community-region-glow)" r="235" />
 
         <g strokeLinejoin="round" strokeWidth="1.25">
@@ -196,10 +207,10 @@ export function CommunityMap({
             return (
               <path
                 d={country.d}
-                fill={isFocus ? "#1a1510" : "#0e0c0a"}
+                fill={isFocus ? "#161a21" : "#0d1015"}
                 fillOpacity={1}
                 key={country.code}
-                stroke={isFocus ? "#f7931a" : "#2d2620"}
+                stroke={isFocus ? "#f7931a" : "#262b34"}
                 strokeOpacity={isFocus ? 0.34 : 0.85}
                 vectorEffect="non-scaling-stroke"
               />
@@ -283,6 +294,39 @@ export function CommunityMap({
                   vectorEffect="non-scaling-stroke"
                 />
               </a>
+            )
+          })}
+        </g>
+
+        <g className="pointer-events-none select-none">
+          {cities.map((city) => {
+            const point = mapCities[city.slug]
+            if (!point) return null
+            const offset = restingLabelOffsets[city.slug]
+            const isSelected = activeSlug === city.slug
+            const showLabel = Boolean(offset) || isSelected || zoom >= 1.25
+            if (!showLabel) return null
+            const dx = offset?.dx ?? 10
+            const dy = offset?.dy ?? -8
+            const anchor = offset?.anchor ?? "start"
+
+            return (
+              <text
+                fill={isSelected ? "#ffd35f" : "#e5e7eb"}
+                fillOpacity={isSelected ? 1 : 0.84}
+                fontSize={isSelected ? 11.5 / Math.sqrt(zoom) : 10 / Math.sqrt(zoom)}
+                fontWeight={isSelected ? 700 : 500}
+                key={`label-${city.slug}`}
+                paintOrder="stroke"
+                stroke="#0b0d11"
+                strokeLinejoin="round"
+                strokeWidth={3 / Math.sqrt(zoom)}
+                textAnchor={anchor}
+                x={point.x + dx / Math.sqrt(zoom)}
+                y={point.y + dy / Math.sqrt(zoom)}
+              >
+                {city.name}
+              </text>
             )
           })}
         </g>

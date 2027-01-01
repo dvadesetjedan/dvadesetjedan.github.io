@@ -42,9 +42,6 @@ export const cities: CityEntry[] = [
       "bitcoin-only-meetup-belgrade-2026-06-17",
       "revolution-rocks-belgrade-2026",
     ],
-    notes: [
-      "Ne objavljuj privatne kontakte ni lokacijske detalje koji nisu već javni u najavi događaja.",
-    ],
   },
   {
     slug: "split",
@@ -52,8 +49,8 @@ export const cities: CityEntry[] = [
     country: "Hrvatska",
     region: "Dalmacija",
     summary:
-      "Split je vezan uz javno najavljeni Villa BTC 2026 događaj. Stranica služi kao ulaz u postojeće događaje i regionalnu zajednicu, bez izmišljanja lokalnih voditelja.",
-    status: "active",
+      "Split je dio arhive regionalnih Bitcoin susreta (Villa BTC 2026). Buduće najave objavljuju se u Telegramu.",
+    status: "archive",
     image: {
       src: "/images/cities/split.jpg",
       alt: "Splitska Riva i Marjan",

@@ -6,6 +6,7 @@ import sharp from "sharp"
 const TARGET_DIRS = [
   "images/events",
   "images/cities",
+  "images/articles",
   "events",
   "images/livestream",
 ]

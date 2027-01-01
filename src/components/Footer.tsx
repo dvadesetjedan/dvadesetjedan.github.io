@@ -136,8 +136,8 @@ export function Footer() {
             </h2>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-            Bitcoin signal, otvorena zajednica i druženja uživo za ljude koji
-            govore našim jezicima.
+            Bitcoin zajednica, nedjeljni livestreamovi i druženja uživo na
+            našim jezicima.
           </p>
           <p className="mt-4 max-w-sm text-xs leading-6 text-muted-foreground/90">
             Sadržaj je obrazovne naravi i ne predstavlja financijsko, porezno ni

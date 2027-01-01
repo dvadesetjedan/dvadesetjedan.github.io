@@ -37,7 +37,6 @@ import {
 } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
-import { BackLink } from "@/components/BackLink"
 import { Layout } from "@/components/Layout"
 import { OptimizedImage } from "@/components/OptimizedImage"
 import {
@@ -1363,12 +1362,12 @@ export function BitcoinCoreCoursePage() {
               />
             </div>
           ) : (
-            <div className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#1b140f] px-5 py-7 text-[#fbf6ef] shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
+            <div className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#0d0f12] px-5 py-7 text-[#f3f4f6] shadow-[var(--shadow-border)] sm:px-8 sm:py-9">
               {lesson.visualImage ? (
                 <OptimizedImage
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-38 saturate-[0.88]"
+                  className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-35 saturate-[0.88]"
                   decoding="async"
                   height={756}
                   loading="lazy"
@@ -1382,34 +1381,34 @@ export function BitcoinCoreCoursePage() {
                 className="pointer-events-none absolute inset-0 -z-10"
                 style={{
                   background:
-                    "linear-gradient(105deg, rgba(23, 17, 13, 0.96) 0%, rgba(27, 20, 15, 0.89) 55%, rgba(27, 20, 15, 0.72) 100%), radial-gradient(circle at 14% 20%, rgba(247, 147, 26, 0.22), transparent 46%)",
+                    "linear-gradient(105deg, rgba(13, 15, 18, 0.96) 0%, rgba(21, 24, 29, 0.89) 55%, rgba(21, 24, 29, 0.72) 100%), radial-gradient(circle at 14% 20%, rgba(247, 147, 26, 0.2), transparent 46%)",
                 }}
               />
 
               <div className="relative z-10 flex flex-col justify-between gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-xs font-semibold text-[#ffd7a6] backdrop-blur-xs">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#ffd9a9] backdrop-blur-xs">
                     <PlayCircle className="size-4 shrink-0 text-[#f7931a]" />
                     <span>
                       {lesson.videoPlaceholderBadge ??
                         `Video lekcija (${lesson.duration}) · DvadesetJedan`}
                     </span>
                   </span>
-                  <span className="rounded-full bg-black/35 px-3 py-1 font-mono text-xs font-semibold text-[#fbf6ef] backdrop-blur-xs tabular-nums">
+                  <span className="rounded-full bg-black/40 px-3 py-1 font-mono text-xs font-semibold text-[#f3f4f6] backdrop-blur-xs tabular-nums">
                     {videoDone ? "✓ Pogledano · " : ""}
                     {lesson.id} · {lesson.duration}
                   </span>
                 </div>
 
                 <div className="max-w-3xl">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f7a53c]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9f2e]">
                     DvadesetJedan YouTube kanal · Bitcoin Core Tečaj
                   </p>
-                  <h4 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[#fffaf4] sm:text-2xl">
+                  <h4 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white sm:text-2xl">
                     {lesson.title}
                   </h4>
                   {lesson.videoPlaceholderHighlights?.length ? (
-                    <ul className="mt-3.5 space-y-2 text-xs leading-6 text-[#efe0ce] sm:text-sm">
+                    <ul className="mt-3.5 space-y-2 text-xs leading-6 text-[#d1d5db] sm:text-sm">
                       {lesson.videoPlaceholderHighlights.map((highlight) => (
                         <li className="flex items-start gap-2.5" key={highlight}>
                           <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#f7931a]" />
@@ -2114,7 +2113,7 @@ export function BitcoinCoreCoursePage() {
     <Layout>
       <main className="pb-20">
         {/* Full-Bleed Illustrated Hero Banner + Multi-Track Study Progress Dashboard */}
-        <section className="relative isolate overflow-hidden border-b border-border/65 bg-[#fbf6ef] dark:bg-background">
+        <section className="relative isolate overflow-hidden border-b border-border/65 bg-background">
           <OptimizedImage
             alt="Generički crni prijenosnik uz USB stick i šalicu kave na drvenom radnom stolu"
             className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] dark:brightness-[0.58] dark:saturate-[0.85] sm:object-right"
@@ -2132,10 +2131,8 @@ export function BitcoinCoreCoursePage() {
             className="hero-light-fade pointer-events-none absolute inset-0 -z-10"
           />
 
-          <div className="mx-auto max-w-7xl px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
-            <BackLink href="/">Početna</BackLink>
-
-            <div className="mt-6 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+          <div className="mx-auto max-w-7xl px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-12">
+            <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
               <div className="hero-copy min-w-0 lg:col-span-7">
                 <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary-strong">
                   <span className="size-2 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.16)]" />
@@ -2345,122 +2342,121 @@ export function BitcoinCoreCoursePage() {
                   {notesCount > 0 ? ` · ${notesCount} s bilješkom` : ""}
                 </p>
 
-                {/* 4 Independent Progress Dimensions */}
-                <dl className="mt-3.5 grid grid-cols-2 gap-2 text-xs">
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                {/* Collapsible Detailed Metrics + Backup/Export Tools */}
+                <details className="mt-3.5 rounded-xl bg-background/70 px-3.5 py-2.5 shadow-[var(--shadow-border)]">
+                  <summary className="disclosure-summary cursor-pointer list-none text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                    Detalji napretka i izvoz (.md / JSON)
+                  </summary>
+
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <PlayCircle
                           aria-hidden="true"
                           className="size-3 shrink-0 text-primary-strong"
                         />
                         <span>Videi i PDF</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {watchedVideosCount}/{totalLessons} ·{" "}
                         {reviewedSlidesCount}/{totalLessons}
                       </dd>
                     </div>
-                  </div>
 
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <ListChecks
                           aria-hidden="true"
                           className="size-3 shrink-0 text-chart-2"
                         />
                         <span>Koraci i labovi</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {completedActionsCount}/{totalActions} ·{" "}
                         {completedLabsCount}/{totalLabs}
                       </dd>
                     </div>
-                  </div>
 
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <HelpCircle
                           aria-hidden="true"
                           className="size-3 shrink-0 text-primary-strong"
                         />
                         <span>Kvizovi i pogl.</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {passedQuizCount}/{totalQuizzes} ·{" "}
                         {completedChaptersCount}/{totalChapters}
                       </dd>
                     </div>
-                  </div>
 
-                  <div className="min-w-0 rounded-xl bg-background/85 px-3 py-2.5 shadow-[var(--shadow-border)]">
-                    <div className="flex flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                      <dt className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+                    <div className="min-w-0 rounded-lg bg-card px-2.5 py-2 shadow-[var(--shadow-border)]">
+                      <dt className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <Scale
                           aria-hidden="true"
                           className="size-3 shrink-0 text-chart-2"
                         />
                         <span>Oprema i zad.</span>
                       </dt>
-                      <dd className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                      <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {completedEquipmentCount}/{totalEquipment} ·{" "}
                         {completedMissionStepsCount}/{totalMissionSteps}
                       </dd>
                     </div>
-                  </div>
-                </dl>
+                  </dl>
 
-                <div className="mt-3.5 flex flex-wrap gap-2">
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={handleExportStudyJournalMarkdown}
-                    title="Preuzmi čitljivi Markdown izvještaj sa svim kvačicama i tvojim bilješkama"
-                    type="button"
-                  >
-                    <FileDown className="size-3.5" />
-                    <span>Dnevnik (.md)</span>
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={handleExportProgress}
-                    type="button"
-                  >
-                    <Download className="size-3.5" />
-                    <span>JSON</span>
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
-                    onClick={() => fileInputRef.current?.click()}
-                    type="button"
-                  >
-                    <Upload className="size-3.5" />
-                    <span>Uvezi</span>
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-[var(--shadow-border)] transition-colors hover:text-destructive"
-                    onClick={() => setProgress(DEFAULT_PROGRESS)}
-                    type="button"
-                  >
-                    <RotateCcw className="size-3.5" />
-                    <span>Reset</span>
-                  </button>
-                  <input
-                    accept="application/json"
-                    className="hidden"
-                    onChange={handleImportProgress}
-                    ref={fileInputRef}
-                    type="file"
-                  />
-                </div>
-                {importError ? (
-                  <p className="mt-2 text-xs text-destructive">{importError}</p>
-                ) : null}
-                <p className="mt-2.5 text-[11px] leading-5 text-muted-foreground">
-                  100% privatno: sve kvačice, oznake za ponavljanje i bilješke
-                  ostaju lokalno u tvom pregledniku.
-                </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
+                      onClick={handleExportStudyJournalMarkdown}
+                      title="Preuzmi čitljivi Markdown izvještaj sa svim kvačicama i tvojim bilješkama"
+                      type="button"
+                    >
+                      <FileDown className="size-3.5" />
+                      <span>Dnevnik (.md)</span>
+                    </button>
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
+                      onClick={handleExportProgress}
+                      type="button"
+                    >
+                      <Download className="size-3.5" />
+                      <span>JSON</span>
+                    </button>
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong"
+                      onClick={() => fileInputRef.current?.click()}
+                      type="button"
+                    >
+                      <Upload className="size-3.5" />
+                      <span>Uvezi</span>
+                    </button>
+                    <button
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-[var(--shadow-border)] transition-colors hover:text-destructive"
+                      onClick={() => setProgress(DEFAULT_PROGRESS)}
+                      type="button"
+                    >
+                      <RotateCcw className="size-3.5" />
+                      <span>Reset</span>
+                    </button>
+                    <input
+                      accept="application/json"
+                      className="hidden"
+                      onChange={handleImportProgress}
+                      ref={fileInputRef}
+                      type="file"
+                    />
+                  </div>
+                  {importError ? (
+                    <p className="mt-2 text-xs text-destructive">
+                      {importError}
+                    </p>
+                  ) : null}
+                  <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+                    Sve kvačice i bilješke ostaju lokalno u tvom pregledniku.
+                  </p>
+                </details>
               </aside>
             </div>
           </div>
