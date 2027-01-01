@@ -24,14 +24,12 @@ import { EventPage } from "@/pages/EventPage"
 import { EventsPage } from "@/pages/EventsPage"
 import { FaqPage } from "@/pages/FaqPage"
 import { HomePage } from "@/pages/HomePage"
-import { InternalConceptPage } from "@/pages/InternalConceptPage"
 import { LivestreamEpisodePage } from "@/pages/LivestreamEpisodePage"
 import { LivestreamPage } from "@/pages/LivestreamPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ResourcesPage } from "@/pages/ResourcesPage"
 import { SafetyPage } from "@/pages/SafetyPage"
 import { StartMeetupPage } from "@/pages/StartMeetupPage"
-import { TopicsPage } from "@/pages/TopicsPage"
 
 export function renderRoute(pathname: string): string {
   const route = parseRouteFromPath(pathname)
@@ -43,9 +41,6 @@ export function renderRoute(pathname: string): string {
       break
     case "about":
       page = <AboutPage />
-      break
-    case "topics":
-      page = <TopicsPage />
       break
     case "faq":
       page = <FaqPage />
@@ -133,9 +128,6 @@ export function renderRoute(pathname: string): string {
     }
     case "startMeetup":
       page = <StartMeetupPage />
-      break
-    case "internalConcept":
-      page = <InternalConceptPage />
       break
     case "notFound":
     default:

@@ -36,12 +36,6 @@ const AboutPage = lazy(() =>
   })),
 )
 
-const TopicsPage = lazy(() =>
-  import("@/pages/TopicsPage").then((module) => ({
-    default: module.TopicsPage,
-  })),
-)
-
 const FaqPage = lazy(() =>
   import("@/pages/FaqPage").then((module) => ({
     default: module.FaqPage,
@@ -147,12 +141,6 @@ const CityPage = lazy(() =>
 const StartMeetupPage = lazy(() =>
   import("@/pages/StartMeetupPage").then((module) => ({
     default: module.StartMeetupPage,
-  })),
-)
-
-const InternalConceptPage = lazy(() =>
-  import("@/pages/InternalConceptPage").then((module) => ({
-    default: module.InternalConceptPage,
   })),
 )
 
@@ -464,11 +452,6 @@ function App({
       page = <Page />
       break
     }
-    case "topics": {
-      const Page = ResolvedPage ?? TopicsPage
-      page = <Page />
-      break
-    }
     case "faq": {
       const Page = ResolvedPage ?? FaqPage
       page = <Page />
@@ -575,11 +558,6 @@ function App({
     }
     case "startMeetup": {
       const Page = ResolvedPage ?? StartMeetupPage
-      page = <Page />
-      break
-    }
-    case "internalConcept": {
-      const Page = ResolvedPage ?? InternalConceptPage
       page = <Page />
       break
     }

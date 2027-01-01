@@ -1,7 +1,6 @@
 export type Route =
   | { type: "home" }
   | { type: "about" }
-  | { type: "topics" }
   | { type: "faq" }
   | { type: "resources" }
   | { type: "safety" }
@@ -20,12 +19,12 @@ export type Route =
   | { type: "cities" }
   | { type: "city"; slug: string }
   | { type: "startMeetup" }
-  | { type: "internalConcept" }
   | { type: "notFound"; path: string }
 
 const routeAliases = new Map([
   ["/pocetnici/", "/pocni-ovdje/"],
   ["/eventi/", "/dogadaji/"],
+  ["/teme/", "/clanci/"],
 ])
 
 export const BASE_PREFIX = (() => {
@@ -80,7 +79,6 @@ export function parseRouteFromPath(pathname: string): Route {
 
   if (cleanPath === "/") return { type: "home" }
   if (cleanPath === "/o-projektu/") return { type: "about" }
-  if (cleanPath === "/teme/") return { type: "topics" }
   if (cleanPath === "/faq/") return { type: "faq" }
   if (cleanPath === "/resursi/") return { type: "resources" }
   if (cleanPath === "/sigurnost/") return { type: "safety" }
@@ -124,7 +122,6 @@ export function parseRouteFromPath(pathname: string): Route {
   }
   if (cleanPath === "/gradovi/") return { type: "cities" }
   if (cleanPath === "/pokreni-meetup/") return { type: "startMeetup" }
-  if (cleanPath === "/interni-koncept-21/") return { type: "internalConcept" }
   if (cleanPath.startsWith("/gradovi/")) {
     const slug = cleanPath.replace(/^\/gradovi\//, "").replace(/\/$/, "")
 

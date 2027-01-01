@@ -11,10 +11,7 @@ const TARGET_DIRS = [
   "images/livestream",
 ]
 
-const TARGET_FILES = [
-  "images/bitcoin-kao-novac-beograd-2026-hero.png",
-  "images/sava-centar-lighting.jpg",
-]
+const TARGET_FILES = ["images/sava-centar-lighting.jpg"]
 
 const EXCLUDED_BASENAMES = new Set([
   "social-preview.png",

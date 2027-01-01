@@ -244,7 +244,6 @@ const knownRoutes = new Set([
   "/",
   "/o-projektu/",
   "/pocni-ovdje/",
-  "/teme/",
   "/faq/",
   "/resursi/",
   "/sigurnost/",

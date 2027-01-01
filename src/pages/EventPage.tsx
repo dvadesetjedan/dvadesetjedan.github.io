@@ -70,7 +70,13 @@ function renderDescriptionParagraph(paragraph: string) {
 }
 
 export function EventPage({ event }: { event: EventEntry }) {
-  usePageMeta(`${event.title} | DvadesetJedan`, truncateText(event.summary))
+  usePageMeta(`${event.title} | DvadesetJedan`, truncateText(event.summary), {
+    image: event.coverImage ?? `/og/dogadaji-${event.slug}.png`,
+    ogDescription:
+      isScheduledEvent(event) && event.recurrence
+        ? `${event.city} · ${event.venue} · Treće srede u mesecu, 19:00`
+        : undefined,
+  })
 
   const gallery = getEventGallery(event.slug)
   const status = getEventStatus(event)

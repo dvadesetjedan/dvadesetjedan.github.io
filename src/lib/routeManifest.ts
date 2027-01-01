@@ -4,9 +4,9 @@ import { organizationJsonLd, websiteJsonLd } from "@/lib/seo"
 export const coreRouteManifest: SeoMetadata[] = [
   {
     path: "/",
-    title: "DvadesetJedan | Bitcoin Zajednica",
+    title: "DvadesetJedan | Bitcoin zajednica, podcast i susreti",
     description:
-      "DvadesetJedan Podcast nedjeljom uživo, susreti u regiji i otvorena Bitcoin zajednica na našim jezicima.",
+      "DvadesetJedan Podcast nedjeljom uživo, druženja u regiji i otvorena Bitcoin zajednica.",
     routeType: "home",
     jsonLd: [organizationJsonLd(), websiteJsonLd()],
   },
@@ -22,13 +22,6 @@ export const coreRouteManifest: SeoMetadata[] = [
     title: "Bitcoin za početnike | DvadesetJedan",
     description:
       "21 kratki korak od nule: kako novac radi, zašto postoji Bitcoin i kako ga čuvati.",
-    routeType: "page",
-  },
-  {
-    path: "/teme/",
-    title: "Teme | DvadesetJedan",
-    description:
-      "Teme kroz koje DvadesetJedan obrađuje Bitcoin: novac, sigurnost, štednja, zajednica i dugoročno razmišljanje.",
     routeType: "page",
   },
   {

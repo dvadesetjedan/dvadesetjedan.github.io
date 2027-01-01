@@ -2,9 +2,9 @@ export const siteConfig = {
   siteName: "DvadesetJedan",
   siteUrl: "https://dvadesetjedan.com",
   githubPagesUrl: "https://dvadesetjedan.github.io",
-  defaultTitle: "DvadesetJedan | Bitcoin signal i druženja uživo",
+  defaultTitle: "DvadesetJedan | Bitcoin zajednica, podcast i susreti",
   defaultDescription:
-    "Bitcoin signal, otvorena zajednica i druženja uživo za ljude koji govore našim jezicima.",
+    "DvadesetJedan Podcast nedjeljom uživo, druženja u regiji i otvorena Bitcoin zajednica.",
   defaultOgImage: "/social-preview.png",
   locale: "hr_HR",
   languagePolicy:

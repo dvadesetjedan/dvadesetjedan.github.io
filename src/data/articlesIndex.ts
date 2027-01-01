@@ -3,6 +3,7 @@ export type ArticleMeta = {
   title: string
   date: string
   excerpt: string
+  shareDescription?: string
   categories: string[]
   tags: string[]
   image: string
@@ -33,6 +34,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:54:50",
     excerpt:
       "<p>Bitcoineri, od programera Bitcoin Core-a preko dugogodišnjih entuzijasta Bitcoina do nedavnih pronalazača /r/Bitcoina, vole razgovarati o tome kako je decentralizacija Bitcoina njegova ultimativna značajka. Doduše, rijetko vidite da netko objašnjava zašto je decentralizacija važna. Zasigurno je to zanimljiva…</p>\n",
+    shareDescription:
+      "Matt Corallo objašnjava zašto je decentralizacija temelj koji štiti Bitcoinova pravila od cenzure i tihih promjena.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Prijevod"],
     image: "/images/articles/zasto-je-vazna-decentralizacija-bitcoina.jpg",
@@ -49,6 +52,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:54:09",
     excerpt:
       "<p>Prateći Bitcoinovo putovanje u El Salvadoru, od nove nade u malom selu do novog zakona sve autoritarnije vlade. I. BRZ KAO MUNJA Stajao sam u malom kafiću nedaleko od neasfaltirane ulice, u srednjoameričkom selu bez semafora, sat vremena…</p>\n",
+    shareDescription:
+      "Reportaža Alexa Gladsteina iz El Salvadora o nastanku Bitcoin Beacha i napetosti između lokalne inicijative i države.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Prijevod"],
     image: "/images/articles/selo-i-mocnik.jpg",
@@ -69,6 +74,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:53:29",
     excerpt:
       "<p>Ideja da država može nekako zabraniti bitcoin je jedna od poslednjih faza tuge, tačno pred prihvatanje realnosti. Posledica ove rečenice je priznanje da bitcoin “funkcioniše”. U stvari, ona predstavlja činjenicu da bitcoin funkcioniše toliko dobro da on preti…</p>\n",
+    shareDescription:
+      "Parker Lewis objašnjava zašto zabrana Bitcoina u praksi nailazi na ekonomska i tehnička ograničenja.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Prijevod"],
     image: "/images/articles/niko-ne-moze-zabraniti-bitcoin.jpg",
@@ -86,6 +93,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:52:36",
     excerpt:
       "<p>U novinama i na televiziji, Bitcoin je često prezentiran kao zlatni novčić sa “B” simbolom na licu. Zbog toga, mnogo ljudi koji ne znaju što je Bitcoin misle da tako zapravo i izgleda. No u stvarnosti, Bitcoin je…</p>\n",
+    shareDescription:
+      "Kratka bilješka o tome što Bitcoin doista jest i zašto se razumijevanje gradi strpljivo, korak po korak.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Bitcoin", "Prijevod"],
     image: "/images/articles/never-stop-learning.jpg",
@@ -100,6 +109,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:51:22",
     excerpt:
       "<p>Ovo je kratko razmišljanje bazirano na nekim jučerašnjim konverzacijama, a predugo za Tweet.</p>\n",
+    shareDescription:
+      "Kratka bilješka iz perspektive zemalja koje su iskusile visoku inflaciju i gubitak kupovne moći.",
     categories: ["Bitcoin"],
     tags: ["Prijevod"],
     image: "/images/articles/latin-american-bitcoin-perspective.jpg",
@@ -107,9 +118,7 @@ export const articleMetas: ArticleMeta[] = [
       "https://dvadesetjedan.com/latin-american-bitcoin-perspective/",
     languageVariant: "hr",
     readingTimeMinutes: 1,
-    recommendedNextSlugs: [
-      "borba-protiv-monetarnog-kolonijalizma-pomocu-otvorenog-koda",
-    ],
+    recommendedNextSlugs: ["zasto-je-vazna-decentralizacija-bitcoina"],
   },
   {
     slug: "btc-scenarij-uspjeha",
@@ -117,6 +126,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:37:29",
     excerpt:
       "<p>Sa zadnjim cijenama koje je bitcoin dosegao 2017., optimističan scenarij za ulagače se možda čini toliko očitim da ga nije potrebno niti spominjati. Alternativno, možda se nekome čini glupo ulagati u digitalnu vrijednost koja ne počiva na nijednom…</p>\n",
+    shareDescription:
+      "Esej Vijaya Boyapatija o svojstvima novca i dugoročnim fazama monetizacije Bitcoina.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Prijevod"],
     image: "/images/articles/btc-scenarij-uspjeha.jpg",
@@ -134,6 +145,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:32:53",
     excerpt:
       "<p>Francuska još uvijek koristi monetarni kolonijalizam za iskorištavanje 15 afričkih nacija. Može li Bitcoin biti izlaz? U jesen 1993. obitelj Fodéa Diopa štedjela je za njegovu budućnost. Briljantan 18-godišnjak koji živi u Senegalu, Fodé je imao pred sobom…</p>\n",
+    shareDescription:
+      "Reportaža Alexa Gladsteina o CFA franku u 15 afričkih država i ulozi Bitcoina u monetarnoj neovisnosti.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Prijevod"],
     image:
@@ -153,8 +166,10 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:30:27",
     excerpt:
       "<p>Postoji sveto carstvo privatnosti za svakog čoveka gde on bira i pravi odluke – carstvo stvoreno na bazičnim pravima i slobode koje zakon, generalno, ne sme narušavati. Džefri Fišer, Arhiepiskop Canterberija (1959) Pre ne toliko dugo, uobičajen režim…</p>\n",
-    categories: ["Bitcoin"],
-    tags: ["Bitcoin", "Privatnost"],
+    shareDescription:
+      "Praktične navike Gigija i Matta Odella za zaštitu privatnosti, adresa i podataka pri korištenju Bitcoina.",
+    categories: ["Bitcoin", "Prijevodi"],
+    tags: ["Bitcoin", "Privatnost", "Prijevod"],
     image: "/images/articles/bitcoin-privatnost-najbolje-prakse.jpg",
     originalUrl:
       "https://dergigi.com/2021/03/14/bitcoin-privacy-best-practices/",
@@ -170,6 +185,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:26:32",
     excerpt:
       "<p>Jedan svjetleći sat na nebu Proglasio da vrijeme nije ni krivo ni ispravno. Robert Frost, Upoznat s noći (1928.) Vrijeme je za nas još uvijek velika misterija. To nije ništa više od koncepta; ne znamo da li uopće postoji…</p>\n",
+    shareDescription:
+      "Gigi objašnjava kako Bitcoin mjeri vrijeme bez centralnog sata i zašto to omogućuje pouzdanu evidenciju.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Bitcoin"],
     image: "/images/articles/bitcoin-je-vrijeme.jpg",
@@ -186,6 +203,8 @@ export const articleMetas: ArticleMeta[] = [
     date: "2025-07-29 12:20:29",
     excerpt:
       "<p>Kad bi janjadi iznenada izrasla krila, lavovi bi umrli od gladi Suvereni pojedinac (The Sovereign Individual) Svitanje informacijskog doba uvodi megapolitički preokret koji prijeti potkopavanjem moći nacionalne države. Glavne prijelomne točke u megapolitici obično su bile popraćene tehnološkim…</p>\n",
+    shareDescription:
+      "Esej o tome kako digitalni novac mijenja odnos pojedinca, vlasništva i državne kontrole.",
     categories: ["Bitcoin", "Prijevodi"],
     tags: ["Bitcoin", "Prijevod"],
     image: "/images/articles/bitcoin-daje-ti-krila.jpg",

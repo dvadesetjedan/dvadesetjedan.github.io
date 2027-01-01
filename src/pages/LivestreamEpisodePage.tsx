@@ -104,7 +104,17 @@ export function LivestreamEpisodePage({
 }
 
 function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
-  usePageMeta(`${episode.title} | DvadesetJedan`, episode.summary)
+  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const episodeTitleMatch = episode.title.match(
+    /^(.*?)\s*\|\s*DvadesetJedan\s+Uživo\s*(#\d+)\s*$/i,
+  )
+  usePageMeta(`${episode.title} | DvadesetJedan`, episode.summary, {
+    ogTitle: episodeTitleMatch
+      ? `${episodeTitleMatch[1].trim()} · Podcast ${episodeTitleMatch[2]}`
+      : episode.title,
+    image: thumbs?.fallbackJpg,
+    ogType: "video.other",
+  })
 
   const [isPlaying, setIsPlaying] = useState(false)
   const [startSeconds, setStartSeconds] = useState(0)
@@ -123,7 +133,6 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
     setIsPlaying(true)
     playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
   }
-  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
   const posterSrc = failedPrimaryThumb
     ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
     : (thumbs?.jpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")

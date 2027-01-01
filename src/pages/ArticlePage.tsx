@@ -36,7 +36,13 @@ export function ArticlePage({
 }) {
   usePageMeta(
     `${article.title} | DvadesetJedan`,
-    truncateText(stripHtml(article.excerpt)),
+    article.shareDescription ?? truncateText(stripHtml(article.excerpt)),
+    {
+      image: article.image,
+      ogDescription:
+        article.shareDescription ?? truncateText(stripHtml(article.excerpt)),
+      ogType: "article",
+    },
   )
 
   const progressRef = useRef<HTMLDivElement>(null)

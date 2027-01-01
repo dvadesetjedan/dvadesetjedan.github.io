@@ -41,8 +41,8 @@ const organizationReference = {
 const coreRoutes = [
   [
     "/",
-    "DvadesetJedan | Bitcoin Zajednica",
-    "DvadesetJedan Podcast nedjeljom uživo, susreti u regiji i otvorena Bitcoin zajednica na našim jezicima.",
+    "DvadesetJedan | Bitcoin zajednica, podcast i susreti",
+    "DvadesetJedan Podcast nedjeljom uživo, druženja u regiji i otvorena Bitcoin zajednica.",
   ],
   [
     "/o-projektu/",
@@ -53,11 +53,6 @@ const coreRoutes = [
     "/pocni-ovdje/",
     "Bitcoin za početnike | DvadesetJedan",
     "21 kratki korak od nule: kako novac radi, zašto postoji Bitcoin i kako ga čuvati.",
-  ],
-  [
-    "/teme/",
-    "Teme | DvadesetJedan",
-    "Teme kroz koje DvadesetJedan obrađuje Bitcoin: novac, sigurnost, štednja, zajednica i dugoročno razmišljanje.",
   ],
   [
     "/faq/",
@@ -76,8 +71,8 @@ const coreRoutes = [
   ],
   [
     "/bitcoin-core-tecaj/",
-    "Bitcoin Core Self-Custody Tečaj | DvadesetJedan",
-    "Besplatni interaktivni tečaj samostalnog skrbništva nad Bitcoinom: generički hardver, Linux, Bitcoin Core, KeePassXC, GPG i PSBT na DvadesetJedan.",
+    "Bitcoin Core Tečaj | DvadesetJedan",
+    "Besplatni interaktivni tečaj samostalnog skrbništva nad Bitcoinom: generički hardver, Linux, Bitcoin Core i GPG.",
   ],
   [
     "/clanci/",
@@ -88,6 +83,7 @@ const coreRoutes = [
     "/livestream/",
     "DvadesetJedan Podcast | DvadesetJedan",
     "Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo.",
+    "DvadesetJedan Podcast",
   ],
   [
     "/dogadaji/",
@@ -101,8 +97,8 @@ const coreRoutes = [
   ],
   [
     "/pokreni-meetup/",
-    "Pokreni meetup | DvadesetJedan",
-    "Pokreni Bitcoin-only meetup u svom gradu: sastavi najavu za Telegram, preuzmi .ics kalendar i objavi susret na stranici.",
+    "Pokreni susret | DvadesetJedan",
+    "Pokreni Bitcoin-only susret u svom gradu: sastavi najavu za Telegram, preuzmi kalendar (.ics) i predloži susret za objavu.",
   ],
   [
     "/zajednica/",
@@ -200,8 +196,42 @@ function resolveImage(image) {
   if (!image || /\/social-preview\.svg(?:[?#]|$)/i.test(image)) {
     return defaultImage
   }
-  if (image.startsWith("http")) return image
-  return `${siteUrl}${image.startsWith("/") ? image : `/${image}`}`
+  if (/^https?:\/\//i.test(image)) return image
+  const normalized = image.startsWith("/") ? image : `/${image}`
+  try {
+    return new URL(encodeURI(decodeURI(normalized)), siteUrl).href
+  } catch {
+    return new URL(encodeURI(normalized), siteUrl).href
+  }
+}
+
+const COUNTRY_ISO_CODES = {
+  Hrvatska: "HR",
+  Srbija: "RS",
+  "Bosna i Hercegovina": "BA",
+  "Crna Gora": "ME",
+  Slovenija: "SI",
+  Češka: "CZ",
+  Švicarska: "CH",
+  Bugarska: "BG",
+  Poljska: "PL",
+}
+
+const BREADCRUMB_LABELS = {
+  clanci: "Članci",
+  dogadaji: "Susreti",
+  livestream: "Podcast",
+  gradovi: "Gradovi",
+  "iz-zajednice": "Iz zajednice",
+  "pocni-ovdje": "Bitcoin za početnike",
+  sigurnost: "Čuvanje bitcoina",
+  "bitcoin-core-tecaj": "Bitcoin Core Tečaj",
+  "pokreni-meetup": "Pokreni susret",
+  zajednica: "Zajednica",
+  doprinesi: "Doprinesi",
+  "o-projektu": "O projektu",
+  resursi: "Resursi",
+  faq: "Česta pitanja",
 }
 
 function imageMimeType(image) {
@@ -348,6 +378,7 @@ function loadArticles() {
       const title = readString(objectSource, "title")
       const date = readString(objectSource, "date")
       const excerpt = htmlToText(readString(objectSource, "excerpt"))
+      const shareDescription = readString(objectSource, "shareDescription")
       const image = readString(objectSource, "image")
       const originalUrl = readString(objectSource, "originalUrl")
       const author = readString(objectSource, "author")
@@ -364,7 +395,8 @@ function loadArticles() {
         ? {
             path: `/clanci/${slug}/`,
             title: `${title} | DvadesetJedan`,
-            description: truncate(excerpt || title),
+            description: shareDescription || truncate(excerpt || title),
+            ogDescription: shareDescription || truncate(excerpt || title),
             type: "article",
             date: publishedAt,
             lastmod: publishedAt?.slice(0, 10),
@@ -421,11 +453,17 @@ function loadEvents() {
         }
       }
 
+      const ogDescription = event.recurrence
+        ? `${city} · ${venue} · Treće srede u mesecu, 19:00`
+        : [city, venue, event.displayDate || (startDate ? `${Number(startDate.slice(8, 10))}. ${Number(startDate.slice(5, 7))}. ${startDate.slice(0, 4)}.` : "")].filter(Boolean).join(" · ") ||
+          truncate(summary || title)
+
       return slug && title
         ? {
             path: `/dogadaji/${slug}/`,
             title: `${title} | DvadesetJedan`,
             description: truncate(summary || title),
+            ogDescription,
             type: "event",
             date: startDate,
             image,
@@ -454,7 +492,7 @@ function loadEvents() {
                   "@type": "PostalAddress",
                   streetAddress: address,
                   addressLocality: city,
-                  addressCountry: country,
+                  addressCountry: COUNTRY_ISO_CODES[country] ?? country,
                 },
               },
               organizer:
@@ -502,22 +540,35 @@ function loadEpisodes() {
         time: match[1],
         title: match[2],
       }))
-      const clips = chapters.map((chapter) => {
+      const clips = chapters.map((chapter, index) => {
         const startOffset = timeToSeconds(chapter.time)
-        const target = new URL(youtubeUrl)
-        target.searchParams.set("t", `${startOffset}s`)
+        const nextChapter = chapters[index + 1]
+        const endOffset = nextChapter
+          ? timeToSeconds(nextChapter.time)
+          : undefined
         return {
           "@type": "Clip",
           name: chapter.title,
           startOffset,
-          url: target.href,
+          ...(endOffset !== undefined && endOffset > startOffset
+            ? { endOffset }
+            : {}),
+          url: `${canonical}?t=${startOffset}`,
         }
       })
+
+      const episodeTitleMatch = title.match(
+        /^(.*?)\s*\|\s*DvadesetJedan\s+Uživo\s*(#\d+)\s*$/i,
+      )
+      const ogTitle = episodeTitleMatch
+        ? `${episodeTitleMatch[1].trim()} · Podcast ${episodeTitleMatch[2]}`
+        : title
 
       return slug && title
         ? {
             path: `/livestream/${slug}/`,
             title: `${title} | DvadesetJedan`,
+            ogTitle,
             description: truncate(summary || title),
             type: "livestreamEpisode",
             date: uploadDate,
@@ -711,7 +762,7 @@ function routeJsonLd(route) {
         {
           "@type": "ListItem",
           position: 2,
-          name: parts[0],
+          name: BREADCRUMB_LABELS[parts[0]] ?? parts[0],
           item: `${siteUrl}/${parts[0]}/`,
         },
         ...(parts[1]
@@ -790,7 +841,11 @@ function extractResourceHints(appHtml) {
     /<picture\b[^>]*>(?:(?!<\/picture>)[\s\S])*?\bfetchpriority=(["'])high\1(?:(?!<\/picture>)[\s\S])*?<\/picture>/i,
   )
 
-  if (lcpPictureMatch) {
+  const hasExistingImagePreload = /<link\b[^>]*rel=["']preload["'][^>]*as=["']image["']/i.test(
+    appHtml,
+  )
+
+  if (!hasExistingImagePreload && lcpPictureMatch) {
     const sourceTag = lcpPictureMatch[0].match(
       /<source\b[^>]*\btype=(["'])image\/webp\1[^>]*>/i,
     )?.[0]
@@ -812,7 +867,7 @@ function extractResourceHints(appHtml) {
         }
       }
     }
-  } else {
+  } else if (!hasExistingImagePreload) {
     const lcpImgTag = appHtml.match(
       /<img\b[^>]*\bfetchpriority=(["'])high\1[^>]*>/i,
     )?.[0]
@@ -927,10 +982,10 @@ function renderNoscript(route) {
         <p>${escapeHtml(route.description)}</p>
         <nav aria-label="Glavna navigacija">
           <a href="/">Naslovnica</a>
-          <a href="/pocni-ovdje/">Počni ovdje</a>
+          <a href="/pocni-ovdje/">Bitcoin za početnike</a>
           <a href="/clanci/">Članci</a>
-          <a href="/livestream/">Livestream</a>
-          <a href="/dogadaji/">Događaji</a>
+          <a href="/livestream/">Podcast</a>
+          <a href="/dogadaji/">Susreti</a>
           <a href="/zajednica/">Zajednica</a>
         </nav>
       </main>
@@ -971,8 +1026,16 @@ function writeRoute(template, route, renderRoute) {
   fs.writeFileSync(filePath, html)
 }
 
-function renderLegacyRedirect(redirect) {
+function renderLegacyRedirect(redirect, targetRoute) {
   const canonical = `${siteUrl}${redirect.to}`
+  const title = targetRoute?.title ?? "Preusmjeravanje | DvadesetJedan"
+  const ogTitle = targetRoute?.ogTitle ?? title
+  const description =
+    targetRoute?.ogDescription ??
+    targetRoute?.description ??
+    redirect.reason ??
+    "Stranica je premještena."
+  const image = resolveImage(targetRoute?.image)
   const reason = redirect.reason ? `<p>${escapeHtml(redirect.reason)}</p>` : ""
 
   return `<!doctype html>
@@ -980,11 +1043,23 @@ function renderLegacyRedirect(redirect) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Preusmjeravanje | DvadesetJedan</title>
-    <meta name="robots" content="noindex" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${canonical}" />
+    <meta property="og:title" content="${escapeHtml(ogTitle)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:site_name" content="DvadesetJedan" />
+    <meta property="og:locale" content="hr_HR" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:type" content="${imageMimeType(image)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(ogTitle)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${image}" />
     <meta http-equiv="refresh" content="0; url=${redirect.to}" />
-    <script>window.location.replace(${JSON.stringify(redirect.to)})</script>
+    <script>window.location.replace(${JSON.stringify(redirect.to)} + window.location.search + window.location.hash)</script>
   </head>
   <body>
     <main>
@@ -997,10 +1072,13 @@ function renderLegacyRedirect(redirect) {
 `
 }
 
-function writeLegacyRedirect(redirect) {
+function writeLegacyRedirect(redirect, routesByPath) {
   const filePath = path.join(distDir, redirect.from, "index.html")
   fs.mkdirSync(path.dirname(filePath), { recursive: true })
-  fs.writeFileSync(filePath, renderLegacyRedirect(redirect))
+  fs.writeFileSync(
+    filePath,
+    renderLegacyRedirect(redirect, routesByPath.get(redirect.to)),
+  )
 }
 
 function writeSitemap(routes) {
@@ -1048,7 +1126,7 @@ function writeFeeds(routes) {
   <channel>
     <title>DvadesetJedan</title>
     <link>${siteUrl}/</link>
-    <description>Regionalni Bitcoin-only signal.</description>
+    <description>Bitcoin podcast, članci i susreti na našim jezicima.</description>
     ${rssItems}
   </channel>
 </rss>
@@ -1102,21 +1180,16 @@ const routes = [
 const legacyRedirects = loadLegacyRedirects()
 const ogCount = await generateOgImages(distDir, routes)
 
-const unlistedRoutes = [
-  {
-    path: "/interni-koncept-21/",
-    title: "Interni koncept 2.0 | DvadesetJedan",
-    description:
-      "Interni interaktivni prototip DvadesetJedan 2.0 za raspravu zajednice.",
-    type: "page",
-    noindex: true,
-    nofollow: true,
-  },
-]
+for (const route of routes) {
+  if (route.type === "event" && route.jsonLd && route.image) {
+    route.jsonLd.image = resolveImage(route.image)
+  }
+}
+
+const routesByPath = new Map(routes.map((route) => [route.path, route]))
 
 for (const route of routes) writeRoute(template, route, renderRoute)
-for (const route of unlistedRoutes) writeRoute(template, route, renderRoute)
-for (const redirect of legacyRedirects) writeLegacyRedirect(redirect)
+for (const redirect of legacyRedirects) writeLegacyRedirect(redirect, routesByPath)
 
 fs.writeFileSync(
   path.join(distDir, "404.html"),

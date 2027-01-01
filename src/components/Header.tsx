@@ -56,7 +56,6 @@ function isActiveNavigationItem(route: Route, href: string) {
 
   const routeByHref: Record<string, Route["type"]> = {
     "/o-projektu/": "about",
-    "/teme/": "topics",
     "/faq/": "faq",
     "/resursi/": "resources",
     "/sigurnost/": "safety",

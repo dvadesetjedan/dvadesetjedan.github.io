@@ -7,7 +7,6 @@ export const TELEGRAM_ANNOUNCEMENTS_URL =
 export const MEETUPS_TELEGRAM_URL = siteConfig.socials.meetupsTelegram
 export const X_URL = siteConfig.socials.x
 export const ABOUT_URL = "/o-projektu/"
-export const TOPICS_URL = "/teme/"
 export const FAQ_URL = "/faq/"
 export const RESOURCES_URL = "/resursi/"
 export const ARTICLES_URL = "/clanci/"
@@ -408,21 +407,20 @@ export const footerLinks = [
   { label: "Telegram", href: COMMUNITY_URL, external: true },
   { label: "Počni ovdje", href: BEGINNERS_URL, external: false },
   { label: "Članci", href: ARTICLES_URL, external: false },
-  { label: "Teme", href: TOPICS_URL, external: false },
   { label: "Resursi", href: RESOURCES_URL, external: false },
-  { label: "Livestream", href: LIVESTREAM_URL, external: false },
+  { label: "Podcast", href: LIVESTREAM_URL, external: false },
   { label: "YouTube kanal", href: YOUTUBE_URL, external: true },
   { label: "X (Twitter)", href: X_URL, external: true },
-  { label: "Događaji", href: EVENTS_URL, external: false },
+  { label: "Susreti", href: EVENTS_URL, external: false },
   { label: "Gradovi", href: CITIES_URL, external: false },
-  { label: "Pokreni meetup", href: START_MEETUP_URL, external: false },
+  { label: "Pokreni susret", href: START_MEETUP_URL, external: false },
   { label: "Zajednica", href: COMMUNITY_PAGE_URL, external: false },
   { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL, external: false },
   { label: "Doprinesi", href: CONTRIBUTE_URL, external: false },
   { label: "FAQ", href: FAQ_URL, external: false },
   { label: "Sigurnost", href: SAFETY_URL, external: false },
   {
-    label: "Bitcoin Core tečaj",
+    label: "Bitcoin Core Tečaj",
     href: BITCOIN_CORE_COURSE_URL,
     external: false,
   },

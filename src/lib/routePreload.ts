@@ -47,11 +47,6 @@ async function loadUncachedRoute(route: Route): Promise<PreloadedRoute> {
       componentCache.set(route.type, m.AboutPage)
       return { PageComponent: m.AboutPage }
     }
-    case "topics": {
-      const m = await import("@/pages/TopicsPage")
-      componentCache.set(route.type, m.TopicsPage)
-      return { PageComponent: m.TopicsPage }
-    }
     case "faq": {
       const m = await import("@/pages/FaqPage")
       componentCache.set(route.type, m.FaqPage)
@@ -145,11 +140,6 @@ async function loadUncachedRoute(route: Route): Promise<PreloadedRoute> {
       const m = await import("@/pages/StartMeetupPage")
       componentCache.set(route.type, m.StartMeetupPage)
       return { PageComponent: m.StartMeetupPage }
-    }
-    case "internalConcept": {
-      const m = await import("@/pages/InternalConceptPage")
-      componentCache.set(route.type, m.InternalConceptPage)
-      return { PageComponent: m.InternalConceptPage }
     }
     default:
       return {}

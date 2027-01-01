@@ -8,7 +8,6 @@ const validInternalPrefixes = [
   "/",
   "/o-projektu/",
   "/pocni-ovdje/",
-  "/teme/",
   "/faq/",
   "/resursi/",
   "/sigurnost/",

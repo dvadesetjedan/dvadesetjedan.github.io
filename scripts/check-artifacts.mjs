@@ -298,21 +298,62 @@ if (exists("livestream/dvadesetjedan-livestream-2026-12-06/index.html")) {
   }
 }
 
-if (!exists("interni-koncept-21/index.html")) {
-  failures.push("Nedostaje neindeksirana ruta dist/interni-koncept-21/index.html.")
+if (exists("interni-koncept-21/index.html")) {
+  failures.push(
+    "Uklonjena ruta dist/interni-koncept-21/index.html ne smije postojati u javnom buildu.",
+  )
+}
+
+if (!exists("teme/index.html")) {
+  failures.push("Nedostaje redirect dist/teme/index.html -> /clanci/.")
 } else {
-  const internalHtml = fs.readFileSync(
-    path.join(distDir, "interni-koncept-21/index.html"),
+  const temeHtml = fs.readFileSync(path.join(distDir, "teme/index.html"), "utf8")
+  if (!temeHtml.includes("url=/clanci/")) {
+    failures.push("dist/teme/index.html ne preusmjerava na /clanci/.")
+  }
+}
+
+// Validate every canonical HTML file's og:image URL is encoded and resolves cleanly on disk.
+for (const htmlFile of walkFiles(distDir).filter((file) =>
+  file.endsWith(".html"),
+)) {
+  const relHtml = path.relative(distDir, htmlFile).split(path.sep).join("/")
+  const html = fs.readFileSync(htmlFile, "utf8")
+  const ogMatch = html.match(
+    /<meta\s+property="og:image"\s+content="([^"]+)"/i,
+  )
+  if (!ogMatch) continue
+  const ogUrl = ogMatch[1]
+  if (/\s/.test(ogUrl)) {
+    failures.push(`og:image sadrži nekodirani razmak u dist/${relHtml}: ${ogUrl}`)
+    continue
+  }
+  if (ogUrl.startsWith("https://dvadesetjedan.com/")) {
+    const pathname = decodeURIComponent(new URL(ogUrl).pathname).replace(
+      /^\/+/,
+      "",
+    )
+    if (!exists(pathname)) {
+      failures.push(
+        `og:image ne postoji u dist/ za ${relHtml}: ${pathname}`,
+      )
+    }
+  }
+}
+
+if (exists("dogadaji/bitcoin-only-meetup-belgrade/index.html")) {
+  const bgHtml = fs.readFileSync(
+    path.join(distDir, "dogadaji/bitcoin-only-meetup-belgrade/index.html"),
     "utf8",
   )
-  if (!internalHtml.includes('content="noindex, nofollow, noarchive"')) {
+  if (bgHtml.includes("https://dvadesetjedan.com/social-preview.png")) {
     failures.push(
-      "dist/interni-koncept-21/index.html mora imati noindex, nofollow, noarchive.",
+      "Beogradski susret ne smije padati natrag na zadani social-preview.png.",
     )
   }
-  if (!internalHtml.includes("<main") || !internalHtml.includes("<h1")) {
+  if (!bgHtml.includes("/og/dogadaji-bitcoin-only-meetup-belgrade.png")) {
     failures.push(
-      "SSG sadržaj nije pre-renderiran u dist/interni-koncept-21/index.html.",
+      "Beogradski susret mora imati vlastitu OG karticu.",
     )
   }
 }
