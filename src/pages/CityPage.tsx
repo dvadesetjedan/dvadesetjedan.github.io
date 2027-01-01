@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react"
-import { ArrowUpRight, Check, Coffee, Copy, MapPinned, Send } from "lucide-react"
+import { ArrowUpRight, MapPinned, Send } from "lucide-react"
 
 import type { CityEntry } from "@/data/cities"
 import { eventSortTime, getEventStatus, type EventEntry } from "@/data/events"
@@ -12,18 +11,8 @@ import {
   CITIES_URL,
   CITY_MEETUP_ISSUE_URL,
   MEETUPS_TELEGRAM_URL,
-  START_MEETUP_URL,
 } from "@/data/site"
 import { usePageMeta } from "@/lib/usePageMeta"
-
-const starterChecklist = [
-  "Odaberi jednostavno javno mjesto",
-  "Predloži datum",
-  "Zadrži Bitcoin-only fokus",
-  "Početnici su dobrodošli",
-  "Ne traži privatne podatke",
-  "Javi se u zajednicu",
-] as const
 
 export function CityPage({
   city,
@@ -34,14 +23,6 @@ export function CityPage({
 }) {
   usePageMeta(`${city.name} | DvadesetJedan gradovi`, city.summary)
 
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2000)
-    return () => window.clearTimeout(timer)
-  }, [copied])
-
   const cityEvents = events.filter((event) => event.citySlug === city.slug)
   const now = new Date()
   const upcomingEvents = cityEvents
@@ -51,19 +32,8 @@ export function CityPage({
     .filter((event) => getEventStatus(event, now) === "past")
     .sort((left, right) => eventSortTime(right) - eventSortTime(left))
 
-  const telegramDraft = `Pozdrav ekipa! Ima li nekoga u gradu ${city.name} za prvu Bitcoin-only kavu? Predlažem jednostavno javno mjesto, bez obveza i bez crypto hypea.`
-  const startMeetupPrefillUrl = `${START_MEETUP_URL}?grad=${encodeURIComponent(city.name)}#najava`
-  const githubPrefillUrl = `${CITY_MEETUP_ISSUE_URL}&title=${encodeURIComponent(`[${city.name}]: Prva Bitcoin kava`)}&city=${encodeURIComponent(city.name)}`
+  const githubPrefillUrl = `${CITY_MEETUP_ISSUE_URL}&title=${encodeURIComponent(`[${city.name}]: Bitcoin kava`)}&city=${encodeURIComponent(city.name)}`
   const isSloveniaCity = city.slug === "ljubljana" || city.slug === "maribor"
-
-  const copyDraft = async () => {
-    try {
-      await navigator.clipboard.writeText(telegramDraft)
-      setCopied(true)
-    } catch {
-      setCopied(false)
-    }
-  }
 
   return (
     <Layout>
@@ -181,68 +151,24 @@ export function CityPage({
           </div>
 
           <aside className="space-y-4 rounded-[1.5rem] bg-card px-6 py-6 shadow-[var(--shadow-border)] lg:self-start">
-            <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
+            <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
               {city.status === "emerging"
-                ? `Pokreni prvu Bitcoin kavu u gradu ${city.name}`
-                : "Kako pokrenuti lokalni susret"}
+                ? `Bitcoin kava u gradu ${city.name}`
+                : "Dogovori kavu ili susret"}
             </h2>
-            <p className="text-sm leading-7 text-muted-foreground">
-              Počni malim druženjem, bez pritiska i bez hypea. Dvoje ljudi na
-              kavi već je dovoljan početak.
+            <p className="text-sm leading-6 text-muted-foreground">
+              Dvoje ljudi na kavi već je meetup. Javi se u Telegram temi za
+              susrete i pitaj ima li nekoga u gradu {city.name}.
             </p>
-            {city.status === "emerging" ? (
-              <ul className="space-y-2 text-sm leading-7 text-foreground">
-                {starterChecklist.map((item) => (
-                  <li className="flex gap-3" key={item}>
-                    <span className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
 
-            <div className="rounded-[1.125rem] bg-background/80 p-4 shadow-[var(--shadow-border)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Gotova poruka za Telegram
-              </p>
-              <p className="mt-2 text-xs leading-6 text-foreground">
-                {telegramDraft}
-              </p>
-              <button
-                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full border border-border/80 bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40"
-                onClick={() => void copyDraft()}
-                type="button"
-              >
-                {copied ? (
-                  <Check className="size-3.5 text-primary-strong" />
-                ) : (
-                  <Copy className="size-3.5" />
-                )}
-                <span>{copied ? "Kopirano" : "Kopiraj poruku za Telegram"}</span>
-              </button>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <ActionButton
-                href={startMeetupPrefillUrl}
-                icon={<Coffee className="size-4" />}
-                primary
-              >
-                Dogovori prvu kavu
-              </ActionButton>
+            <div className="flex flex-wrap gap-2.5 pt-1">
               <ActionButton
                 external
                 href={MEETUPS_TELEGRAM_URL}
                 icon={<Send className="size-4" />}
+                primary
               >
                 Telegram za susrete
-              </ActionButton>
-              <ActionButton
-                external
-                href={githubPrefillUrl}
-                icon={<ArrowUpRight className="size-4" />}
-              >
-                Predloži {city.name} na GitHubu
               </ActionButton>
               {city.meetupUrl ? (
                 <ActionButton
@@ -254,6 +180,19 @@ export function CityPage({
                 </ActionButton>
               ) : null}
             </div>
+
+            <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
+              Imaš stalni termin?{" "}
+              <a
+                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:text-primary-strong"
+                href={githubPrefillUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Dodaj ga preko GitHuba
+              </a>
+              .
+            </p>
           </aside>
         </section>
       </main>

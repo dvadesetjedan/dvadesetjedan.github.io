@@ -176,7 +176,7 @@ export function ContributePage() {
                 icon={<Coffee className="size-4" />}
                 primary
               >
-                Otvori Meetup Starter Kit
+                Pokreni druženje
               </ActionButton>
               <ActionButton
                 external

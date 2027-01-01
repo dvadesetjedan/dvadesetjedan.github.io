@@ -14,17 +14,9 @@ import {
   ARTICLES_URL,
   BEGINNERS_URL,
   BITCOIN_CORE_COURSE_URL,
-  CITIES_URL,
-  COMMUNITY_PAGE_URL,
-  COMMUNITY_PROJECTS_URL,
-  CONTRIBUTE_URL,
   EVENTS_URL,
-  FAQ_URL,
   LIVESTREAM_URL,
-  RESOURCES_URL,
   SAFETY_URL,
-  START_MEETUP_URL,
-  TOPICS_URL,
   media,
 } from "@/data/site"
 import { communityHref } from "@/lib/content"
@@ -129,34 +121,24 @@ const headerCopy = {
 
 const drawerSections = [
   {
+    title: "Glavno",
+    links: [
+      { label: "DvadesetJedan Podcast", href: LIVESTREAM_URL },
+      { label: "Zajednica i susreti", href: EVENTS_URL },
+      { label: "Članci", href: ARTICLES_URL },
+    ],
+  },
+  {
     title: "Učenje",
     links: [
       { label: "Bitcoin za početnike", href: BEGINNERS_URL },
       { label: "Čuvanje bitcoina", href: SAFETY_URL },
-      { label: "Članci", href: ARTICLES_URL },
       { label: "Bitcoin Core Self-Custody Tečaj", href: BITCOIN_CORE_COURSE_URL },
-      { label: "Resursi", href: RESOURCES_URL },
-      { label: "FAQ", href: FAQ_URL },
-    ],
-  },
-  {
-    title: "Podcast i susreti",
-    links: [
-      { label: "DvadesetJedan Podcast", href: LIVESTREAM_URL },
-      { label: "Zajednica i susreti", href: EVENTS_URL },
-      { label: "Gradovi", href: CITIES_URL },
-      { label: "Pokreni meetup", href: START_MEETUP_URL },
     ],
   },
   {
     title: "Projekt",
-    links: [
-      { label: "O projektu", href: ABOUT_URL },
-      { label: "Zajednica", href: COMMUNITY_PAGE_URL },
-      { label: "Iz zajednice", href: COMMUNITY_PROJECTS_URL },
-      { label: "Doprinesi", href: CONTRIBUTE_URL },
-      { label: "Teme", href: TOPICS_URL },
-    ],
+    links: [{ label: "O projektu", href: ABOUT_URL }],
   },
 ] as const
 

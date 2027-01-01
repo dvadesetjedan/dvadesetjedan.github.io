@@ -206,9 +206,9 @@ export function HomePage() {
                 </a>
                 <a
                   className="inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary"
-                  href={START_MEETUP_URL}
+                  href={EVENTS_URL}
                 >
-                  Pokreni kavu u svom gradu
+                  Susreti uživo
                   <ArrowRight className="size-4" />
                 </a>
               </div>
