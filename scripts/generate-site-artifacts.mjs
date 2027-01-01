@@ -102,7 +102,7 @@ const coreRoutes = [
   [
     "/pokreni-meetup/",
     "Pokreni meetup | DvadesetJedan",
-    "Praktični vodič kako pokrenuti Bitcoin kavu u svom gradu: 5 koraka, pravila zajednice, predložak najave i stolna kartica za ispis.",
+    "Pokreni Bitcoin-only meetup u svom gradu: sastavi najavu za Telegram, preuzmi .ics kalendar i objavi susret na stranici.",
   ],
   [
     "/zajednica/",

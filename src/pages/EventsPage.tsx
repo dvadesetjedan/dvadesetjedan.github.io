@@ -2,6 +2,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
+  Coffee,
   Compass,
   Images,
   MapPinned,
@@ -27,6 +28,7 @@ import {
 import {
   CITIES_URL,
   MEETUPS_TELEGRAM_URL,
+  START_MEETUP_URL,
 } from "@/data/site"
 import { eventHref, formatEventDate } from "@/lib/content"
 import { usePageMeta } from "@/lib/usePageMeta"
@@ -186,6 +188,10 @@ export function EventsPage({
   const featuredUpcoming =
     upcomingEvents.length === 1 ? upcomingEvents[0] : undefined
 
+  const activeCity = activeCitySlug
+    ? cities.find((c) => c.slug === activeCitySlug)
+    : undefined
+
   return (
     <Layout>
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
@@ -193,12 +199,15 @@ export function EventsPage({
           actions={
             <>
               <ActionButton
-                external
-                href={MEETUPS_TELEGRAM_URL}
-                icon={<Send className="size-4" />}
+                href={
+                  activeCity
+                    ? `${START_MEETUP_URL}?grad=${encodeURIComponent(activeCity.name)}`
+                    : START_MEETUP_URL
+                }
+                icon={<Coffee className="size-4" />}
                 primary
               >
-                Telegram za susrete
+                Pokreni meetup
               </ActionButton>
               <a
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
@@ -279,10 +288,20 @@ export function EventsPage({
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <ActionButton
+                  href={
+                    activeCity
+                      ? `${START_MEETUP_URL}?grad=${encodeURIComponent(activeCity.name)}`
+                      : START_MEETUP_URL
+                  }
+                  icon={<Coffee className="size-4" />}
+                  primary
+                >
+                  Pokreni meetup
+                </ActionButton>
+                <ActionButton
                   external
                   href={MEETUPS_TELEGRAM_URL}
                   icon={<Send className="size-4" />}
-                  primary
                 >
                   Telegram za susrete
                 </ActionButton>
@@ -561,10 +580,16 @@ export function EventsPage({
           </div>
           <div className="flex shrink-0 flex-wrap gap-2.5">
             <ActionButton
+              href={START_MEETUP_URL}
+              icon={<Coffee className="size-4" />}
+              primary
+            >
+              Pokreni meetup
+            </ActionButton>
+            <ActionButton
               external
               href={MEETUPS_TELEGRAM_URL}
               icon={<Send className="size-4" />}
-              primary
             >
               Telegram za susrete
             </ActionButton>

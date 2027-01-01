@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPinned, Send } from "lucide-react"
+import { ArrowUpRight, Coffee, MapPinned, Send } from "lucide-react"
 
 import type { CityEntry } from "@/data/cities"
 import { eventSortTime, getEventStatus, type EventEntry } from "@/data/events"
@@ -11,6 +11,7 @@ import {
   CITIES_URL,
   CITY_MEETUP_ISSUE_URL,
   MEETUPS_TELEGRAM_URL,
+  START_MEETUP_URL,
 } from "@/data/site"
 import { usePageMeta } from "@/lib/usePageMeta"
 
@@ -163,10 +164,16 @@ export function CityPage({
 
             <div className="flex flex-wrap gap-2.5 pt-1">
               <ActionButton
+                href={`${START_MEETUP_URL}?grad=${encodeURIComponent(city.name)}`}
+                icon={<Coffee className="size-4" />}
+                primary
+              >
+                Pokreni meetup
+              </ActionButton>
+              <ActionButton
                 external
                 href={MEETUPS_TELEGRAM_URL}
                 icon={<Send className="size-4" />}
-                primary
               >
                 Telegram za susrete
               </ActionButton>
