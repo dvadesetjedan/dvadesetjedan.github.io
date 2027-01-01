@@ -229,7 +229,7 @@ export function EventsPage({
                 icon={<Coffee className="size-4" />}
                 primary
               >
-                Pokreni meetup
+                Pokreni susret
               </ActionButton>
               <a
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
@@ -238,7 +238,7 @@ export function EventsPage({
                 type="text/calendar"
               >
                 <CalendarDays className="size-4" />
-                Svi susreti (.ics)
+                Kalendar (.ics)
               </a>
             </>
           }
@@ -247,8 +247,10 @@ export function EventsPage({
           title="Susreti"
         />
 
+        {/* Wrapper lets mobile put next meetup above city filters */}
+        <div className="flex flex-col">
         {/* City filter bar + emerging cities quick links */}
-        <div className="mt-5 space-y-3">
+        <div className="order-2 mt-5 space-y-3 md:order-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -284,7 +286,7 @@ export function EventsPage({
               rel="noopener noreferrer"
               target="_blank"
             >
-              Najave: {eventMeta.primarySourceName}
+              Najave na Telegramu
               <ArrowUpRight className="size-3.5" />
             </a>
           </div>
@@ -292,7 +294,7 @@ export function EventsPage({
           {emergingCities.length > 0 ? (
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted-foreground">
               <span className="font-medium text-foreground/80">
-                Čeka prvu kavu:
+                Još nema susreta:
               </span>
               {emergingCities.map((city) => (
                 <a
@@ -307,8 +309,8 @@ export function EventsPage({
           ) : null}
         </div>
 
-        {/* 1. Upcoming events — immediately above the fold */}
-        <section className="mt-6">
+        {/* 1. Upcoming events — immediately above the fold on mobile and desktop */}
+        <section className="order-1 mt-6 md:order-2">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
               Sljedeći susret
@@ -333,7 +335,7 @@ export function EventsPage({
                   icon={<Coffee className="size-4" />}
                   primary
                 >
-                  Pokreni meetup
+                  Pokreni susret
                 </ActionButton>
                 <ActionButton
                   external
@@ -382,9 +384,12 @@ export function EventsPage({
                 </div>
                 <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8">
                   <div>
-                    <span className="inline-flex rounded-full border border-primary/35 bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-strong">
-                      Svake treće srijede
-                    </span>
+                    {"recurrence" in featuredUpcoming &&
+                    featuredUpcoming.recurrence ? (
+                      <span className="inline-flex rounded-full border border-primary/35 bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-strong">
+                        Treće srede u mesecu
+                      </span>
+                    ) : null}
                     <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5 tabular-nums">
                         <CalendarDays className="size-3.5 text-primary-strong" />
@@ -434,6 +439,7 @@ export function EventsPage({
             </div>
           )}
         </section>
+        </div>
 
         {cancelledEvents.length ? (
           <section className="mt-10">
@@ -503,7 +509,7 @@ export function EventsPage({
                     </div>
 
                     {milestones.length > 0 ? (
-                      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                         {milestones.map((event) => (
                           <div
                             className="min-w-0 scroll-mt-24"
@@ -521,7 +527,7 @@ export function EventsPage({
                     ) : null}
 
                     {compactEntries.length > 0 ? (
-                      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
                         {compactEntries.map((event) => (
                           <div
                             className="min-w-0 scroll-mt-24"
@@ -630,7 +636,7 @@ export function EventsPage({
               icon={<Coffee className="size-4" />}
               primary
             >
-              Pokreni meetup
+              Pokreni susret
             </ActionButton>
             <ActionButton
               external

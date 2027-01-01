@@ -78,7 +78,6 @@ export function ContributePage() {
               external
               href={communityHref()}
               icon={<Send className="size-4" />}
-              primary
             >
               Javi se u Telegramu
             </ActionButton>
@@ -115,7 +114,6 @@ export function ContributePage() {
               external
               href={GITHUB_ISSUES_URL}
               icon={<ArrowUpRight className="size-4" />}
-              primary
             >
               Otvori issue
             </ActionButton>
@@ -144,9 +142,8 @@ export function ContributePage() {
               <ActionButton
                 href={START_MEETUP_URL}
                 icon={<Coffee className="size-4" />}
-                primary
               >
-                Pokreni druženje
+                Pokreni susret
               </ActionButton>
               <ActionButton
                 external
@@ -172,7 +169,6 @@ export function ContributePage() {
                 external
                 href={COMMUNITY_PROJECT_ISSUE_URL}
                 icon={<ArrowUpRight className="size-4" />}
-                primary
               >
                 Predloži projekt
               </ActionButton>

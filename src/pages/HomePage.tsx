@@ -52,7 +52,16 @@ import {
 } from "@/lib/freshness"
 import { getYoutubeThumbnail } from "@/lib/images"
 import { withBasePath } from "@/lib/routes"
+import { splitEpisodeTitle } from "@/lib/search"
 import { usePageMeta } from "@/lib/usePageMeta"
+
+function languageBadge(variant?: string) {
+  if (variant === "sr-latn") return "SR"
+  if (variant === "bs") return "BS"
+  if (variant === "me") return "ME"
+  if (variant === "hr") return "HR"
+  return null
+}
 
 function eventCityName(event: EventEntry) {
   return event.citySlug
@@ -67,6 +76,7 @@ function RecentEpisodeThumb({
 }) {
   const thumbs = getYoutubeThumbnail(episode.youtubeUrl, "card")
   const [failedPrimary, setFailedPrimary] = useState(false)
+  const parsed = splitEpisodeTitle(episode.title)
   const src = failedPrimary
     ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
     : (thumbs?.jpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
@@ -74,12 +84,12 @@ function RecentEpisodeThumb({
 
   return (
     <a
-      className="group flex min-w-0 flex-col overflow-hidden rounded-[1.15rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.15rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
       href={episodeHref(episode.slug)}
     >
       <div className="relative aspect-video w-full overflow-hidden bg-muted/50">
         <SafeImage
-          alt={episode.title}
+          alt={parsed.title}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
           fallbackClassName="h-full w-full object-cover"
           height={360}
@@ -92,14 +102,15 @@ function RecentEpisodeThumb({
           width={640}
         />
       </div>
-      <div className="p-3">
-        {episode.publishedAt ? (
+      <div className="flex flex-1 flex-col p-3">
+        {episode.publishedAt || parsed.number ? (
           <p className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
-            {formatEpisodeDate(episode.publishedAt)}
+            {parsed.number ? `${parsed.number} · ` : ""}
+            {episode.publishedAt ? formatEpisodeDate(episode.publishedAt) : ""}
           </p>
         ) : null}
         <p className="mt-1 line-clamp-2 text-xs font-semibold leading-5 text-foreground group-hover:text-primary-strong sm:text-sm">
-          {episode.title}
+          {parsed.title}
         </p>
       </div>
     </a>
@@ -151,69 +162,75 @@ export function HomePage() {
     ? latestEpisodeThumbs?.fallbackWebp
     : latestEpisodeThumbs?.webp
 
+  const featuredParsedTitle = splitEpisodeTitle(
+    featuredEpisode?.title ?? latestEpisode.title,
+  )
+
   return (
     <Layout>
       <main>
-        {/* Compact Atmospheric Hero */}
-        <section className="relative isolate overflow-hidden bg-background">
-          <OptimizedImage
-            alt="DvadesetJedan Bitcoin zajednica"
-            className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-[filter] duration-200 dark:brightness-[0.68] dark:saturate-[0.85] motion-reduce:transition-none sm:object-[64%_center] lg:object-right"
-            decoding="async"
-            fetchPriority="high"
-            height={1080}
-            loading="eager"
-            pictureClassName="absolute inset-0 block"
-            sizes="100vw"
-            src="/events/docker-brewery-belgrade.png"
-            width={1920}
-          />
-          <div
-            aria-hidden="true"
-            className="hero-light-fade absolute inset-0"
-          />
+        {/* Framed Atmospheric Hero aligned to max-w-7xl container */}
+        <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-8 sm:pt-6">
+          <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-card shadow-[var(--shadow-border)]">
+            <OptimizedImage
+              alt="DvadesetJedan Bitcoin zajednica"
+              className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-[filter] duration-200 dark:brightness-[0.68] dark:saturate-[0.85] motion-reduce:transition-none sm:object-[64%_center] lg:object-right"
+              decoding="async"
+              fetchPriority="high"
+              height={1080}
+              loading="eager"
+              pictureClassName="absolute inset-0 block"
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              src="/events/docker-brewery-belgrade.png"
+              width={1920}
+            />
+            <div
+              aria-hidden="true"
+              className="hero-light-fade absolute inset-0"
+            />
 
-          <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pb-12 sm:pt-14 lg:pb-14 lg:pt-16">
-            <div className="hero-copy max-w-2xl">
-              <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                <span className="size-2 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.13)]" />
-                Bitcoin-only · Balkan
-              </p>
-              <h1 className="safe-heading mt-5 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.042em] text-foreground sm:text-5xl lg:text-[4rem]">
-                Bitcoin zajednica na našim jezicima.
-              </h1>
-              <p className="mt-4 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-                DvadesetJedan Podcast nedjeljom uživo, susreti u regiji i
-                otvorena Telegram grupa.
-              </p>
+            <div className="relative px-6 pb-10 pt-10 sm:px-10 sm:pb-12 sm:pt-12 lg:px-12 lg:pb-14 lg:pt-14">
+              <div className="hero-copy max-w-2xl">
+                <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  <span className="size-2 shrink-0 rounded-full bg-primary shadow-[0_0_0_5px_rgba(247,147,26,0.13)]" />
+                  Bitcoin-only · Balkan
+                </p>
+                <h1 className="safe-heading mt-5 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.042em] text-foreground sm:text-5xl lg:text-[4rem]">
+                  Bitcoin zajednica na našim jezicima.
+                </h1>
+                <p className="mt-4 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+                  DvadesetJedan Podcast nedjeljom uživo, susreti u regiji i
+                  otvorena Telegram grupa.
+                </p>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <ActionButton
-                  className="w-full sm:w-fit"
-                  href={BEGINNERS_URL}
-                  icon={<Compass className="size-4" />}
-                  primary
-                >
-                  Bitcoin za početnike
-                </ActionButton>
-                <a
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-card/90 px-5 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] backdrop-blur-sm transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-card hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none sm:w-fit"
-                  href={withBasePath(LIVESTREAM_URL)}
-                >
-                  <PlayCircle className="size-4" />
-                  DvadesetJedan Podcast
-                </a>
-                <a
-                  className="inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary"
-                  href={withBasePath(EVENTS_URL)}
-                >
-                  Susreti uživo
-                  <ArrowRight className="size-4" />
-                </a>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                  <ActionButton
+                    className="w-full sm:w-fit"
+                    href={BEGINNERS_URL}
+                    icon={<Compass className="size-4" />}
+                    primary
+                  >
+                    Bitcoin za početnike
+                  </ActionButton>
+                  <a
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-card/90 px-5 py-2.5 text-sm font-medium text-foreground shadow-[var(--shadow-border)] backdrop-blur-sm transition-[translate,scale,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-card hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96] motion-reduce:transition-none sm:w-fit"
+                    href={withBasePath(LIVESTREAM_URL)}
+                  >
+                    <PlayCircle className="size-4" />
+                    DvadesetJedan Podcast
+                  </a>
+                  <a
+                    className="inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary"
+                    href={withBasePath(EVENTS_URL)}
+                  >
+                    Susreti uživo
+                    <ArrowRight className="size-4" />
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         {/* Option 1: High-visibility slim Novo strip (auto-hides after 45 days) */}
         {freshItems.length > 0 ? (
@@ -258,16 +275,16 @@ export function HomePage() {
           </section>
         ) : null}
 
-        {/* Latest Podcast + Upcoming Meetup (separate per-column headers) */}
+        {/* Latest Podcast + Upcoming Meetup (balanced symmetric row) */}
         <section
           aria-labelledby="sada-heading"
           className="mx-auto max-w-7xl scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12"
           id="signal"
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 lg:grid-cols-12">
             {/* Left: Latest episode + 3 recent */}
-            <div className="min-w-0 lg:col-span-7">
-              <div className="mb-4 flex items-end justify-between gap-4">
+            <div className="flex min-w-0 flex-col lg:col-span-7">
+              <div className="mb-4 flex min-h-11 items-end justify-between gap-4">
                 <h2
                   className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl"
                   id="sada-heading"
@@ -282,15 +299,15 @@ export function HomePage() {
                   <ArrowRight className="size-4" />
                 </a>
               </div>
-              <div className="space-y-4">
+              <div className="flex flex-1 flex-col gap-4">
               {latestEpisode ? (
                 <a
-                  className="group block overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                  className="group flex flex-1 flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
                   href={episodeHref(latestEpisode.slug)}
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-muted/50">
                     <SafeImage
-                      alt={latestEpisode.title}
+                      alt={featuredParsedTitle.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
                       fallbackClassName="h-full w-full object-cover"
                       height={720}
@@ -303,22 +320,28 @@ export function HomePage() {
                       width={1280}
                     />
                     <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                      <PlayCircle className="size-3.5 text-[#ff9f2e]" />
+                      <PlayCircle className="size-3.5 text-[#f7931a]" />
                       Nedjeljom uživo
                     </span>
                   </div>
-                  <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6">
+                  <div className="flex flex-1 flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6">
                     <div className="min-w-0">
-                      {featuredEpisode?.publishedAt ? (
+                      {featuredEpisode?.publishedAt ||
+                      featuredParsedTitle.number ? (
                         <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
-                          {formatEpisodeDate(featuredEpisode.publishedAt)}
+                          {featuredParsedTitle.number
+                            ? `${featuredParsedTitle.number} · `
+                            : ""}
+                          {featuredEpisode?.publishedAt
+                            ? formatEpisodeDate(featuredEpisode.publishedAt)
+                            : ""}
                           {featuredEpisode.chapterCount
                             ? ` · ${featuredEpisode.chapterCount} poglavlja`
                             : ""}
                         </p>
                       ) : null}
-                      <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
-                        {featuredEpisode?.title ?? latestEpisode.title}
+                      <h3 className="mt-1.5 line-clamp-2 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+                        {featuredParsedTitle.title}
                       </h3>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary-strong">
@@ -330,7 +353,7 @@ export function HomePage() {
               ) : null}
 
               {recentEpisodes.length ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-3">
                   {recentEpisodes.map((episode) => (
                     <RecentEpisodeThumb episode={episode} key={episode.slug} />
                   ))}
@@ -339,9 +362,9 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Right: Arrival-focused Meetup Invitation Card */}
-            <div className="min-w-0 lg:col-span-5">
-              <div className="mb-4 flex items-end justify-between gap-4">
+            {/* Right: Arrival-focused Meetup Invitation + Start Meetup Companion Card */}
+            <div className="flex min-w-0 flex-col lg:col-span-5">
+              <div className="mb-4 flex min-h-11 items-end justify-between gap-4">
                 <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
                   Sljedeći susret
                 </h2>
@@ -353,162 +376,179 @@ export function HomePage() {
                   <ArrowRight className="size-4" />
                 </a>
               </div>
-              <div className="flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)]">
-              {nextEvent ? (
-                <>
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40">
-                    {nextEvent.coverImage ? (
-                      <SafeImage
-                        alt={`${nextEvent.title} — ${nextEvent.venue}`}
-                        className="h-full w-full object-cover object-center"
-                        height={540}
-                        loading="lazy"
-                        pictureClassName="block h-full w-full"
-                        sizes="(min-width: 1024px) 480px, 95vw"
-                        src={nextEvent.coverImage}
-                        width={960}
-                      />
-                    ) : (
-                      <EventMapGraphic
-                        className="h-full w-full"
-                        event={nextEvent}
-                        variant="card"
-                      />
-                    )}
-                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
-                      <span className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--cta-fg)]">
-                        Svake treće srijede
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-4 p-5 sm:p-6">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
-                        {formatEventDate(nextEvent)}
-                      </p>
-
-                      <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
-                        {nextEvent.title}
-                      </h3>
-
-                      <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
-                        <MapPin className="mt-0.5 size-4 shrink-0 text-primary-strong" />
-                        <span>
-                          {eventCityName(nextEvent)} · {nextEvent.venue}
-                        </span>
-                      </p>
-
-                      <p className="mt-3 border-t border-border/60 pt-3.5 text-sm text-muted-foreground">
-                        Srpski i engleski · broj stola objavljujemo u Telegramu.
-                      </p>
+              <div className="flex flex-1 flex-col gap-4">
+                <div className="flex flex-1 flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-[var(--shadow-border)]">
+                {nextEvent ? (
+                  <>
+                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40">
+                      {nextEvent.coverImage ? (
+                        <SafeImage
+                          alt={`${nextEvent.title} — ${nextEvent.venue}`}
+                          className="h-full w-full object-cover object-center"
+                          height={540}
+                          loading="lazy"
+                          pictureClassName="block h-full w-full"
+                          sizes="(min-width: 1024px) 480px, 95vw"
+                          src={nextEvent.coverImage}
+                          width={960}
+                        />
+                      ) : (
+                        <EventMapGraphic
+                          className="h-full w-full"
+                          event={nextEvent}
+                          variant="card"
+                        />
+                      )}
+                      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      {nextEvent.recurrence ? (
+                        <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
+                          <span className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--cta-fg)]">
+                            Treće srede u mesecu
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
 
-                    <div className="space-y-3 border-t border-border/60 pt-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <ActionButton
-                          className="px-4 py-2.5 text-xs sm:text-sm"
-                          href={eventHref(nextEvent.slug)}
-                          icon={<ArrowRight className="size-4" />}
-                          primary
-                        >
-                          Detalji susreta
-                        </ActionButton>
-                        <a
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-2 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
-                          download={`${nextEvent.slug}-${nextEvent.start.slice(0, 10)}.ics`}
-                          href={withBasePath(makeIcsUrl(nextEvent))}
-                          type="text/calendar"
-                        >
-                          <CalendarDays className="size-3.5" />
-                          .ics
-                        </a>
-                        {nextEvent.mapUrl ? (
+                    <div className="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-strong tabular-nums">
+                          {formatEventDate(nextEvent)}
+                        </p>
+
+                        <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">
+                          {nextEvent.title}
+                        </h3>
+
+                        <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+                          <MapPin className="mt-0.5 size-4 shrink-0 text-primary-strong" />
+                          <span>
+                            {eventCityName(nextEvent)} · {nextEvent.venue}
+                          </span>
+                        </p>
+
+                        <p className="mt-3 border-t border-border/60 pt-3.5 text-sm text-muted-foreground">
+                          Srpski i engleski · broj stola objavljujemo u Telegramu.
+                        </p>
+                      </div>
+
+                      <div className="space-y-3 border-t border-border/60 pt-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <ActionButton
+                            className="px-4 py-2.5 text-xs sm:text-sm"
+                            href={eventHref(nextEvent.slug)}
+                            primary
+                          >
+                            Detalji susreta
+                            <ArrowRight className="ml-0.5 size-4" />
+                          </ActionButton>
                           <a
                             className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-2 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
-                            href={nextEvent.mapUrl}
-                            rel="noopener noreferrer"
-                            target="_blank"
+                            download={`${nextEvent.slug}-${nextEvent.start.slice(0, 10)}.ics`}
+                            href={withBasePath(makeIcsUrl(nextEvent))}
+                            type="text/calendar"
                           >
-                            <MapPinned className="size-3.5" />
-                            Mapa
+                            <CalendarDays className="size-3.5" />
+                            Kalendar
+                          </a>
+                          {nextEvent.mapUrl ? (
+                            <a
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/85 px-3.5 py-2 text-xs font-medium text-foreground shadow-[var(--shadow-border)] transition-colors hover:text-primary-strong hover:shadow-[var(--shadow-border-hover)]"
+                              href={nextEvent.mapUrl}
+                              rel="noopener noreferrer"
+                              target="_blank"
+                            >
+                              <MapPinned className="size-3.5" />
+                              Google Maps
+                            </a>
+                          ) : null}
+                        </div>
+
+                        {secondEvent ? (
+                          <a
+                            className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-foreground/85 hover:text-primary-strong"
+                            href={eventHref(secondEvent.slug)}
+                          >
+                            <CalendarDays className="size-3.5 shrink-0 text-primary-strong" />
+                            <span>
+                              Iduće i: {secondEvent.title} (
+                              {formatEventDate(secondEvent)}) →
+                            </span>
                           </a>
                         ) : null}
                       </div>
-
-                      {secondEvent ? (
-                        <a
-                          className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-foreground/85 hover:text-primary-strong"
-                          href={eventHref(secondEvent.slug)}
-                        >
-                          <CalendarDays className="size-3.5 shrink-0 text-primary-strong" />
-                          <span>
-                            Iduće i: {secondEvent.title} (
-                            {formatEventDate(secondEvent)}) →
-                          </span>
-                        </a>
-                      ) : null}
-
-                      <a
-                        className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-strong"
-                        href={withBasePath(START_MEETUP_URL)}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                        Druženja uživo
+                      </p>
+                      <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground">
+                        Trenutno nema najavljenog susreta.
+                      </h3>
+                      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                        Najave prvo idu u Telegram grupu. Možeš i sam pokrenuti
+                        prvi Bitcoin susret u svom gradu.
+                      </p>
+                    </div>
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      <ActionButton
+                        href={START_MEETUP_URL}
+                        icon={<Coffee className="size-4" />}
+                        primary
                       >
-                        <Coffee className="size-3.5 text-primary-strong" />
-                        Nema susreta u tvom gradu? Pokreni kavu →
-                      </a>
+                        Pokreni susret
+                      </ActionButton>
+                      <ActionButton
+                        href={EVENTS_URL}
+                        icon={<CalendarDays className="size-4" />}
+                      >
+                        Arhiva
+                      </ActionButton>
                     </div>
                   </div>
-                </>
-              ) : (
-                <div className="flex flex-col justify-between p-6 sm:p-7">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
-                      Druženja uživo
-                    </p>
-                    <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground">
-                      Trenutno nema najavljenog susreta.
-                    </h3>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                      Najave prvo idu u Telegram grupu. Možeš i sam pokrenuti
-                      prvu Bitcoin kavu u svom gradu.
-                    </p>
-                  </div>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <ActionButton
-                      href={START_MEETUP_URL}
-                      icon={<Coffee className="size-4" />}
-                      primary
-                    >
-                      Pokreni meetup
-                    </ActionButton>
-                    <ActionButton
-                      href={EVENTS_URL}
-                      icon={<CalendarDays className="size-4" />}
-                    >
-                      Arhiva
-                    </ActionButton>
-                  </div>
+                )}
                 </div>
-              )}
+
+                {/* Companion card locks Row 1 bottom alignment cleanly across breakpoints */}
+                <a
+                  className="group flex items-center justify-between gap-4 rounded-[1.25rem] bg-card px-5 py-4 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                  href={withBasePath(START_MEETUP_URL)}
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="inline-grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary-strong">
+                      <Coffee className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground group-hover:text-primary-strong">
+                        Pokreni susret u svom gradu
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        Sastavi najavu za Telegram i kalendar (.ics) u minuti.
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong motion-reduce:transition-none" />
+                </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Learning Ladder: Beginners + Core Articles + Advanced Course */}
+        {/* Learning Ladder: Beginners + Core Articles + Advanced Course (symmetric 50/50 row) */}
         <section
           aria-labelledby="ucenje-heading"
           className="mx-auto max-w-7xl px-5 pb-12 pt-4 sm:px-8 sm:pb-16"
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col justify-between rounded-[1.5rem] bg-card px-5 py-7 shadow-[var(--shadow-border)] sm:px-8">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                   Učenje
                 </p>
                 <h2
-                  className="mt-2.5 text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl"
+                  className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground"
                   id="ucenje-heading"
                 >
                   Bitcoin za početnike i čuvanje bitcoina
@@ -535,9 +575,9 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* Dynamic Tečaj card driven by PUBLISHED_MAX_WEEK (NOVO appears once in top strip) */}
+              {/* Dynamic Tečaj card driven by PUBLISHED_MAX_WEEK */}
               <a
-                className="group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
+                className="group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-4 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
                 href={withBasePath(BITCOIN_CORE_COURSE_URL)}
               >
                 <div className="min-w-0">
@@ -546,7 +586,7 @@ export function HomePage() {
                     {courseState.week.totalDurationLabel}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-foreground group-hover:text-primary-strong">
-                    Bitcoin Core Self-Custody Tečaj
+                    Bitcoin Core Tečaj
                   </p>
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     {courseState.week.shortLabel}
@@ -556,15 +596,15 @@ export function HomePage() {
               </a>
             </div>
 
-            <div className="min-w-0 rounded-[1.5rem] bg-card px-5 py-7 shadow-[var(--shadow-border)] sm:px-8">
+            <div className="flex min-w-0 flex-col rounded-[1.5rem] bg-card px-5 py-7 shadow-[var(--shadow-border)] sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                     Članci
                   </p>
-                  <h3 className="mt-1.5 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                  <h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
                     3 temeljna teksta
-                  </h3>
+                  </h2>
                 </div>
                 <a
                   className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary-strong hover:text-foreground"
@@ -575,16 +615,17 @@ export function HomePage() {
                 </a>
               </div>
 
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-5 grid flex-1 auto-rows-fr gap-3">
                 {canonicalArticles.map((article) => {
                   const curation = getArticleCuration(article.slug)
+                  const lang = languageBadge(article.languageVariant)
                   const hasCover =
                     Boolean(article.image) &&
                     !article.image.endsWith("/social-preview.svg")
 
                   return (
                     <a
-                      className="group flex min-w-0 items-center gap-3.5 rounded-[1.125rem] bg-background/75 p-2.5 pr-4 shadow-[var(--shadow-border)] transition-[translate,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
+                      className="group flex h-full min-w-0 items-center gap-3.5 rounded-[1.125rem] bg-background/75 p-2.5 pr-4 shadow-[var(--shadow-border)] transition-[translate,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-background hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none"
                       href={articleHref(article.slug)}
                       key={article.slug}
                     >
@@ -599,19 +640,24 @@ export function HomePage() {
                         </div>
                       ) : null}
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 text-[0.7rem] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-2 text-[0.7rem] text-muted-foreground">
                           <span className="font-semibold uppercase tracking-[0.16em] text-primary-strong">
                             {curation?.topic ?? "Članak"}
                           </span>
+                          {lang ? (
+                            <span className="rounded bg-secondary px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-[0.06em] text-foreground">
+                              {lang}
+                            </span>
+                          ) : null}
                           {article.readingTimeMinutes ? (
                             <span className="tabular-nums">
                               · {article.readingTimeMinutes} min
                             </span>
                           ) : null}
                         </div>
-                        <h4 className="mt-0.5 truncate text-sm font-semibold tracking-[-0.025em] text-foreground group-hover:text-primary-strong sm:text-base">
+                        <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold tracking-[-0.025em] text-foreground group-hover:text-primary-strong sm:text-base">
                           {article.title}
-                        </h4>
+                        </h3>
                       </div>
                       <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-strong motion-reduce:transition-none" />
                     </a>

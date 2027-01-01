@@ -69,7 +69,7 @@ export function FaqPage() {
           </h2>
           <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground">
             Najbolja pitanja često postanu tema za razgovor, članak ili
-            livestream.
+            epizodu podcasta.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <ActionButton

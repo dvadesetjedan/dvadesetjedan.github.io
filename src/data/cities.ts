@@ -24,7 +24,7 @@ export const cities: CityEntry[] = [
     name: "Beograd",
     country: "Srbija",
     summary:
-      "Mjesečni Bitcoin meetup svake treće srijede u Docker Breweryju.",
+      "Mjesečni Bitcoin susret treće srede u mesecu u Docker Breweryju.",
     status: "active",
     image: {
       src: "/images/cities/beograd.jpg",
@@ -147,7 +147,7 @@ export const cities: CityEntry[] = [
     name: "Novi Sad",
     country: "Srbija",
     summary:
-      "Najbliže mjesečno druženje je u Beogradu, svake treće srijede. Za lokalnu kavu u Novom Sadu javi se u Telegram.",
+      "Najbliži stalni susret je u Beogradu, treće srede u mesecu. Za lokalni susret u Novom Sadu javi se u Telegram.",
     status: "emerging",
     image: {
       src: "/images/cities/novi-sad.jpg",
@@ -303,7 +303,7 @@ export const cities: CityEntry[] = [
     name: "Kragujevac",
     country: "Srbija",
     summary:
-      "Najbliži stalni meetup je u Beogradu, svake treće srijede. Za lokalnu kavu u Kragujevcu javi se u Telegram.",
+      "Najbliži stalni susret je u Beogradu, treće srede u mesecu. Za lokalni susret u Kragujevcu javi se u Telegram.",
     status: "emerging",
     image: {
       src: "/images/cities/kragujevac.jpg",

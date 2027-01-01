@@ -103,8 +103,8 @@ export function CommunityPage() {
                 Telegram kanal — Samo najave
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Ako želiš pratiti samo obavijesti o novim livestreamovima,
-                člancima i potvrđenim druženjima bez praćenja grupnog chata.
+                Ako želiš pratiti samo obavijesti o novim epizodama podcasta,
+                člancima i potvrđenim susretima bez praćenja grupnog chata.
               </p>
             </div>
             <div className="mt-6">
@@ -124,7 +124,7 @@ export function CommunityPage() {
                 Video i arhiva
               </p>
               <h2 className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                YouTube livestream i arhiva
+                YouTube podcast i arhiva
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 Redovni razgovori o Bitcoinu, vijestima tjedna i pitanjima iz
@@ -157,7 +157,7 @@ export function CommunityPage() {
                 X (@dvadesetjedan21)
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Kratke objave, podsjetnici za livestream, najave lokalnih
+                Kratke objave, podsjetnici za podcast, najave lokalnih
                 okupljanja i dijeljenje tekstova na našem jeziku.
               </p>
             </div>
@@ -199,7 +199,7 @@ export function CommunityPage() {
                 href={START_MEETUP_URL}
                 icon={<Coffee className="size-4" />}
               >
-                Pokreni meetup
+                Pokreni susret
               </ActionButton>
             </div>
           </div>

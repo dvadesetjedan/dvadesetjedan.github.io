@@ -12,19 +12,21 @@ import { usePageMeta } from "@/lib/usePageMeta"
 
 function statusLabel(status: CityEntry["status"]) {
   if (status === "active") return "Aktivno"
-  if (status === "emerging") return "Čeka prvu kavu"
+  if (status === "emerging") return "Još nema susreta"
   return "Arhiva"
 }
 
 function sectionTitle(status: CityEntry["status"]) {
   if (status === "active") return "Aktivni gradovi"
-  if (status === "emerging") return "Čeka prvu kavu"
+  if (status === "emerging") return "Još nema susreta"
   return "Arhiva"
 }
 
 function relatedEventCountLabel(count: number) {
-  if (count === 0) return "Čeka prvu kavu"
-  if (count % 10 === 1 && count % 100 !== 11) return `${count} susret`
+  if (count === 0) return "Još nema susreta"
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11) return `${count} susret`
   return `${count} susreta`
 }
 
@@ -58,7 +60,7 @@ export function CitiesPage({
                 icon={<Coffee className="size-4" />}
                 primary
               >
-                Pokreni meetup
+                Pokreni susret
               </ActionButton>
               <ActionButton
                 external
@@ -70,7 +72,7 @@ export function CitiesPage({
             </>
           }
           compact
-          intro="Gradovi s prošlim i nadolazećim susretima u regiji. Dvoje ljudi na kavi već je meetup."
+          intro="Gradovi s prošlim i nadolazećim susretima u regiji."
           title="Gradovi"
         />
 
@@ -106,7 +108,7 @@ export function CitiesPage({
                       <p className="mt-1 text-sm text-muted-foreground">
                         {city.country}
                       </p>
-                      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                      <p className="mb-4 mt-3 text-sm leading-6 text-muted-foreground">
                         {city.summary}
                       </p>
                       <p className="mt-auto border-t border-border/50 pt-3.5 text-xs font-semibold text-primary-strong tabular-nums">
@@ -125,7 +127,7 @@ export function CitiesPage({
             Pokreni susret u svom gradu
           </h2>
           <p className="mt-2.5 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-            Dvoje ljudi na kavi već je meetup.
+            Sastavi najavu za Telegram i kalendar (.ics) u minuti.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <ActionButton
@@ -133,7 +135,7 @@ export function CitiesPage({
               icon={<Coffee className="size-4" />}
               primary
             >
-              Pokreni meetup
+              Pokreni susret
             </ActionButton>
             <ActionButton
               href={CONTRIBUTE_URL}

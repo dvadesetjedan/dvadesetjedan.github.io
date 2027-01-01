@@ -181,9 +181,9 @@ export const eventDefinitions: EventEntry[] = [
     slug: "bitcoin-only-meetup-belgrade",
     title: "Bitcoin-only meetup u Beogradu",
     summary:
-      "Redovno DvadesetJedan druženje u Docker Brewery & Beer Gardenu u Beogradu, svake treće srijede u mjesecu.",
+      "Redovno DvadesetJedan druženje u Docker Brewery & Beer Gardenu u Beogradu, treće srede u mesecu.",
     description: [
-      "Beogradska Bitcoin zajednica okuplja se svake treće srijede u mjesecu od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
+      "Beogradska Bitcoin zajednica okuplja se treće srede u mesecu od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
       "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
       "Govori se srpski i engleski. Broj stola objavljujemo u Telegramu.",
     ],
@@ -237,8 +237,8 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Otvoreno DvadesetJedan druženje u Docker Brewery & Beer Garden u Beogradu za razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i zajednici.",
     description: [
-      "DvadesetJedan meetup u Beogradu održava se u srijedu, 19. 8. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Garden.",
-      "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
+      "DvadesetJedan susret u Beogradu održan je u sredu, 19. 8. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
+      "Otvoreno Bitcoin-only druženje uz razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
     ],
     start: "2026-08-19T19:00:00+02:00",
     end: "2026-08-19T22:00:00+02:00",
@@ -275,13 +275,13 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Dvodnevni glazbeno-edukacijski događaj na Zappa Barki u Beogradu: koncertna večer, paneli, razgovori i value-for-value model uz Bitcoin Lightning.",
     description: [
-      "Revolution.Rocks je dvodnevni događaj u Beogradu, 19. i 20. 6. 2026., na Zappa Barki, plutajućem klubu na Dunavu kod Nebojšine kule.",
-      "Prva večer je glazbena: nastupaju The Higher Low, Joe Martin, Longy, Scardust, Roger 9000 i još jedan izvođač koji će biti potvrđen naknadno, uz DJ after-party nakon ponoći.",
-      "Drugi dan donosi panele, razgovore i networking o budućnosti glazbe, neovisnosti kreatora i tehnologiji koja umjetnicima može dati izravniji odnos s publikom.",
-      "Brief događaja: ovo nije klasična tehnološka konferencija s glazbom u pozadini, nego glazbeni događaj s idejama o tome kako publika, umjetnici i platforme mogu graditi drukčiji model vrijednosti.",
-      "Središnja tema je value-for-value: sadržaj se može pratiti besplatno, a publika dobrovoljno šalje vrijednost izravno autorima. Bitcoin Lightning omogućuje instant mikroplaćanja u satoshijima, globalno i uz vrlo male troškove.",
-      "Ako ne možeš doći u Beograd, oba dana najavljena su za livestream na Tunestru i drugim platformama, uz mogućnost podrške izvođačima u stvarnom vremenu.",
-      "Full Festival Pass pokriva Music Night, Education Day i oba after-partyja. Službena stranica navodi plaćanje Bitcoinom preko Lightninga ili karticom.",
+      "Revolution.Rocks je održan u Beogradu 19. i 20. 6. 2026. na Zappa Barki, plutajućem klubu na Dunavu kod Nebojšine kule.",
+      "Prva večer bila je glazbena uz najavljeni line-up (The Higher Low, Joe Martin, Longy, Scardust, Roger 9000) i DJ after-party nakon ponoći.",
+      "Drugi dan donio je panele, razgovore i networking o budućnosti glazbe, neovisnosti kreatora i tehnologiji koja umjetnicima daje izravniji odnos s publikom.",
+      "Događaj je spojio glazbeni program s idejama o tome kako publika, umjetnici i platforme mogu graditi drukčiji model vrijednosti.",
+      "Središnja tema bila je value-for-value: sadržaj se može pratiti besplatno, a publika dobrovoljno šalje vrijednost izravno autorima putem Bitcoin Lightning mikroplaćanja.",
+      "Program je bio najavljen i za prijenos uživo na Tunestru i drugim platformama.",
+      "Full Festival Pass pokrivao je Music Night, Education Day i oba after-partyja, uz plaćanje Bitcoinom preko Lightninga ili karticom.",
     ],
     coverImage: "/images/events/revolution rocks belgrade june 2026 3.jpeg",
     start: "2026-06-19T18:00:00+02:00",
@@ -306,8 +306,8 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Otvoreno DvadesetJedan druženje u Docker Brewery & Beer Garden u Beogradu za razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i zajednici.",
     description: [
-      "DvadesetJedan meetup u Beogradu održava se u srijedu, 17. 6. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Garden.",
-      "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
+      "DvadesetJedan susret u Beogradu održan je u sredu, 17. 6. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Gardenu.",
+      "Otvoreno Bitcoin-only druženje uz razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
     ],
     start: "2026-06-17T19:00:00+02:00",
     end: "2026-06-17T22:00:00+02:00",
@@ -332,10 +332,10 @@ export const eventDefinitions: EventEntry[] = [
     summary:
       "Bitcoin iskustvo u srcu Mediterana: ograničen privatni događaj u Splitu s druženjem, predavanjima, izletima i prostorom za povezivanje bitcoinera.",
     description: [
-      "Villa BTC je Bitcoin događaj u srcu Mediterana, od 5. do 7. 6. 2026. u Splitu.",
-      "Događaj je privatnog karaktera i ima ograničen broj sudionika. Fokus je na kvalitetnom umrežavanju, razgovorima i iskustvima s ljudima koji ozbiljno pristupaju Bitcoinu.",
-      "Program uključuje pristup vili tijekom događaja, panel rasprave, radionice i dodatna iskustva poput izleta brodom, ovisno o odabranoj ulaznici.",
-      "Dostupne su Networking, Experience i Villa ulaznice. Broj mjesta je ograničen, a detalji i kupnja ulaznica dostupni su na službenoj Villa BTC stranici.",
+      "Villa BTC održana je u Splitu od 5. do 7. 6. 2026.",
+      "Događaj je bio privatnog karaktera s ograničenim brojem sudionika, uz fokus na umrežavanje, razgovore i druženje ljudi koji se ozbiljno bave Bitcoinom.",
+      "Program je uključivao boravak u vili, panel rasprave, radionice i dodatna iskustva poput izleta brodom.",
+      "Arhivski pregled događaja dostupan je u aftermovie videu i na službenoj Villa BTC stranici.",
     ],
     coverImage: "/events/villa-btc-split-podstrana.jpg",
     start: "2026-06-05T00:00:00+02:00",
@@ -359,11 +359,11 @@ export const eventDefinitions: EventEntry[] = [
     slug: "bitcoin-only-meetup-belgrade-2026-05-30",
     title: "Bitcoin-only događaj u Beogradu",
     summary:
-      "Dvadeset Jedan događaj u Beogradu na posebnoj lokaciji na Adi Ciganliji. Otvoreno druženje za bitcoinere, početnike i sve koji žele razgovarati o Bitcoinu, ekonomiji, tehnologiji i zajednici.",
+      "DvadesetJedan događaj održan u Beogradu 30. 5. 2026. na Adi Ciganliji uz razgovor o Bitcoinu, ekonomiji, tehnologiji i zajednici.",
     description: [
-      "Ovog mjeseca događaj se održava na posebnoj novoj lokaciji na Adi Ciganliji.",
-      "Dvadeset Jedan je grupa Bitcoin maksimalista s ex-yu prostora. Okupljamo se kako bismo razgovarali o Bitcoinu, ekonomiji, tehnologiji, filozofiji i povezanim temama. Ponekad predstavljamo projekte, organiziramo radionice i snimamo podcast.",
-      "Druženje se održava 30. 5. u 16:00 u restoranu Druga Kuća na Adi Ciganliji u Beogradu.",
+      "Ovaj susret održan je na posebnoj lokaciji na Adi Ciganliji.",
+      "DvadesetJedan okuplja Bitcoin zajednicu iz regije kroz razgovore o Bitcoinu, ekonomiji, tehnologiji, filozofiji i povezanim projektima.",
+      "Druženje je održano 30. 5. 2026. od 16:00 u restoranu Druga Kuća na Adi Ciganliji u Beogradu.",
     ],
     start: "2026-05-30T16:00:00+02:00",
     end: "2026-05-30T19:00:00+02:00",
@@ -388,13 +388,11 @@ export const eventDefinitions: EventEntry[] = [
     slug: "meetup-rab",
     title: "Druženje na Rabu",
     summary:
-      "Pozivamo sve bitcoinere na neformalno druženje na otoku Rabu! Dio ekipe stiže već 13. 8. i ostaje do 15. 8. – planiramo kupanje, druženje, možda ribolov, kajak... sve ovisi o vremenu i raspoloženju. Pridruži se kad možeš i koliko možeš.",
+      "Neformalno ljetno druženje bitcoinera na otoku Rabu održano od 13. do 15. 8. 2025.",
     description: [
-      "Bitcoin druženje na Rabu u organizaciji DvadesetJedan i Bull Bitcoin.",
-      "Pridruži se DvadesetJedan događaju na Rabu uz opušten razgovor o Bitcoinu, zajednici i lokalnom povezivanju.",
-      "Dio ekipe stiže već 13. 8. i ostaje do 15. 8., pa su planirani kupanje, druženje i spontana okupljanja ovisno o vremenu i raspoloženju.",
-      "Glavno druženje održava se 14. 8. u 19:30.",
-      "Telegram grupa za koordinaciju: https://t.me/+EFNsWuB8lV1mODlk",
+      "Bitcoin druženje na Rabu održano u organizaciji DvadesetJedan i Bull Bitcoina.",
+      "Opušteno ljetno okupljanje uz razgovore o Bitcoinu, zajednici i lokalnom povezivanju.",
+      "Glavno druženje održano je 14. 8. 2025. u 19:30 u Žal Beach Baru na Frkanju.",
     ],
     coverImage: "/images/events/rab meetup august 2025.jpeg",
     start: "2025-08-14T19:30:00+02:00",

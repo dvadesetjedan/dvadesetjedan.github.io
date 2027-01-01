@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react"
-import { ArrowUpRight, Check, CheckCircle2, Copy } from "lucide-react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+} from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
@@ -35,7 +43,7 @@ const helpBySlug: Record<string, string[]> = {
   ],
   "villa-btc": [
     "otvori službenu Villa BTC stranicu",
-    "pogledaj DvadesetJedan event page",
+    "pogledaj stranicu susreta iz 2026. na DvadesetJedan",
     "podijeli događaj s bitcoinerima kojima bi mogao biti koristan",
   ],
   "bitcoin-drustvo-slovenije": ["otvori službenu stranicu"],
@@ -43,7 +51,7 @@ const helpBySlug: Record<string, string[]> = {
     "pogledaj playlistu ako te zanima filozofski sloj Bitcoina",
     "koristi epizode kao ulaz u teme poput slobode, odgovornosti, privatnosti, energije i duga",
     "podijeli serijal s ljudima kojima više odgovaraju dugi razgovori nego kratki uvodi",
-    "predloži u zajednici koje bi teme vrijedilo ponovno otvoriti u novim livestreamovima",
+    "predloži u zajednici koje bi teme vrijedilo ponovno otvoriti u novim epizodama podcasta",
   ],
 }
 
@@ -129,12 +137,22 @@ function LinkList({
       <div className="mt-5 grid gap-3">
         {links.map((link) => {
           if (isNavigableHref(link.href)) {
+            const isPdf = link.type === "pdf"
+            const isExternal = link.href.startsWith("http")
             return (
               <ActionButton
                 download={downloadName(link)}
-                external={link.href.startsWith("http")}
+                external={isExternal}
                 href={link.href}
-                icon={<ArrowUpRight className="size-4" />}
+                icon={
+                  isPdf ? (
+                    <Download className="size-4" />
+                  ) : isExternal ? (
+                    <ArrowUpRight className="size-4" />
+                  ) : (
+                    <ArrowRight className="size-4" />
+                  )
+                }
                 key={`${link.label}-${link.href}`}
               >
                 {link.label}
@@ -263,7 +281,11 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
           </section>
         ) : null}
 
-        <div className="mt-8 grid items-start gap-5 lg:grid-cols-2">
+        <div
+          className={`mt-8 grid items-start gap-5 ${
+            regularLinks.length && donationLinks.length ? "lg:grid-cols-2" : ""
+          }`}
+        >
           <LinkList links={regularLinks} title="Linkovi projekta" />
           <LinkList links={donationLinks} title="Podrži projekt" />
         </div>
@@ -271,17 +293,16 @@ function CommunityProjectView({ project }: { project: CommunityProject }) {
         <div className="mt-10 flex flex-wrap gap-3">
           <ActionButton
             href={COMMUNITY_PROJECTS_URL}
-            icon={<ArrowUpRight className="size-4" />}
-            primary
+            icon={<ArrowLeft className="size-4" />}
           >
             Natrag na Iz zajednice
           </ActionButton>
           {project.status === "archive" ? (
             <ActionButton
               href={LIVESTREAM_URL}
-              icon={<ArrowUpRight className="size-4" />}
+              icon={<ArrowRight className="size-4" />}
             >
-              Otvori livestream arhivu
+              Otvori arhivu podcasta
             </ActionButton>
           ) : null}
         </div>

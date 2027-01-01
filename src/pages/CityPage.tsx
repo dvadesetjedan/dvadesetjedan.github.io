@@ -57,7 +57,7 @@ export function CityPage({
           icon={<Coffee className="size-4" />}
           primary
         >
-          Pokreni meetup
+          Pokreni susret
         </ActionButton>
         <ActionButton
           external
@@ -102,7 +102,7 @@ export function CityPage({
               <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-strong">
                 <span className="size-1.5 rounded-full bg-primary" />
                 <span>
-                  {city.status === "emerging" ? "Čeka prvu kavu" : "Gradovi"}
+                  {city.status === "emerging" ? "Još nema susreta" : "Gradovi"}
                 </span>
               </p>
               <h1 className="safe-heading mt-4 flex items-center gap-3 text-4xl font-semibold leading-[1.05] tracking-[-0.038em] text-foreground sm:text-5xl">
@@ -119,15 +119,15 @@ export function CityPage({
             </div>
 
             {city.image ? (
-              <figure className="relative min-h-full overflow-hidden bg-muted/50">
+              <figure className="relative h-60 overflow-hidden bg-muted/50 sm:h-72 lg:h-[24rem]">
                 <OptimizedImage
                   alt={city.image.alt}
-                  className="h-full min-h-[14rem] w-full object-cover lg:min-h-[24rem]"
+                  className="h-full w-full object-cover"
                   decoding="async"
                   fetchPriority="high"
                   height={1080}
                   loading="eager"
-                  pictureClassName="block h-full"
+                  pictureClassName="block h-full w-full"
                   sizes="(min-width: 1280px) 608px, (min-width: 1024px) 50vw, 100vw"
                   src={city.image.src}
                   width={1920}
@@ -155,70 +155,91 @@ export function CityPage({
         </section>
 
         {hasAnyEvents ? (
-          <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-            <div className="min-w-0">
-              {upcomingEvents.length ? (
-                <>
+          <div className="mt-10 space-y-10">
+            {upcomingEvents.length ? (
+              <section className="city-upcoming city-upcoming--split">
+                <div className="min-w-0">
                   <h2 className="text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
                     Nadolazeći susreti
                   </h2>
-                  <div className="mt-5 grid gap-5 md:grid-cols-2">
+                  <div
+                    className={`mt-5 grid gap-5 ${
+                      upcomingEvents.length > 1 ? "md:grid-cols-2" : ""
+                    }`}
+                  >
                     {upcomingEvents.map((event) => (
                       <EventCard event={event} key={event.slug} />
                     ))}
                   </div>
-                </>
-              ) : null}
-
-              {pastEvents.length ? (
-                <>
-                  <h2
-                    className={`${upcomingEvents.length ? "mt-10" : ""} text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl`}
-                  >
-                    Arhiva
-                  </h2>
-                  <div className="mt-5 grid gap-5 md:grid-cols-2">
-                    {pastEvents.map((event) => (
-                      <EventCard event={event} key={event.slug} />
-                    ))}
-                  </div>
-                </>
-              ) : null}
-
-              {isSloveniaCity ? (
-                <div className="mt-8 rounded-[1.25rem] border-l-2 border-primary bg-card px-6 py-5 shadow-[var(--shadow-border)]">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
-                    Regionalna poveznica u Sloveniji
-                  </p>
-                  <p className="mt-2 text-sm leading-7 text-foreground">
-                    Uz DvadesetJedan susrete, pogledaj i lokalni unos za{" "}
-                    <a
-                      className="font-semibold underline underline-offset-4 hover:text-primary-strong"
-                      href={withBasePath(
-                        "/iz-zajednice/bitcoin-drustvo-slovenije/",
-                      )}
-                    >
-                      Bitcoin Društvo Slovenije
-                    </a>
-                    .
-                  </p>
                 </div>
-              ) : null}
-            </div>
+                {inviteCard}
+              </section>
+            ) : (
+              <section className="grid gap-6 lg:max-w-3xl">{inviteCard}</section>
+            )}
 
-            {inviteCard}
-          </section>
+            {pastEvents.length ? (
+              <section>
+                <h2 className="text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
+                  Arhiva
+                </h2>
+                <div className="city-archive mt-5">
+                  {pastEvents.map((event) => (
+                    <EventCard event={event} key={event.slug} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {isSloveniaCity ? (
+              <div className="callout-accent rounded-[1.25rem] bg-card px-6 py-5 shadow-[var(--shadow-border)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+                  Regionalna poveznica u Sloveniji
+                </p>
+                <p className="mt-2 text-sm leading-7 text-foreground">
+                  Uz DvadesetJedan susrete, pogledaj i{" "}
+                  <a
+                    className="font-semibold underline underline-offset-4 hover:text-primary-strong"
+                    href="https://bitcoin.si/"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    bitcoin.si
+                  </a>{" "}
+                  i lokalni unos za{" "}
+                  <a
+                    className="font-semibold underline underline-offset-4 hover:text-primary-strong"
+                    href={withBasePath(
+                      "/iz-zajednice/bitcoin-drustvo-slovenije/",
+                    )}
+                  >
+                    Bitcoin Društvo Slovenije
+                  </a>
+                  .
+                </p>
+              </div>
+            ) : null}
+          </div>
         ) : (
           <section className="mt-8 grid gap-6 lg:max-w-3xl">
             {inviteCard}
 
             {isSloveniaCity ? (
-              <div className="rounded-[1.25rem] border-l-2 border-primary bg-card px-6 py-5 shadow-[var(--shadow-border)]">
+              <div className="callout-accent rounded-[1.25rem] bg-card px-6 py-5 shadow-[var(--shadow-border)]">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
                   Regionalna poveznica u Sloveniji
                 </p>
                 <p className="mt-2 text-sm leading-7 text-foreground">
-                  Pogledaj i lokalni unos za{" "}
+                  Pogledaj{" "}
+                  <a
+                    className="font-semibold underline underline-offset-4 hover:text-primary-strong"
+                    href="https://bitcoin.si/"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    bitcoin.si
+                  </a>{" "}
+                  i lokalni unos za{" "}
                   <a
                     className="font-semibold underline underline-offset-4 hover:text-primary-strong"
                     href={withBasePath(

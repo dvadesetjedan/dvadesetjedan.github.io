@@ -1,4 +1,4 @@
-import { ArrowUpRight, Send } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Download, Send } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
@@ -106,22 +106,33 @@ function ProjectCard({ project }: { project: CommunityProject }) {
       <div className="mt-6 flex flex-wrap gap-2.5">
         <ActionButton
           href={communityProjectHref(project.slug)}
-          icon={<ArrowUpRight className="size-4" />}
-          primary
+          icon={<ArrowRight className="size-4" />}
         >
           Pogledaj projekt
         </ActionButton>
-        {publicLinks.map((link) => (
-          <ActionButton
-            download={downloadName(link)}
-            external={link.href.startsWith("http")}
-            href={link.href}
-            icon={<ArrowUpRight className="size-4" />}
-            key={link.label}
-          >
-            {link.label}
-          </ActionButton>
-        ))}
+        {publicLinks.map((link) => {
+          const isPdf = link.type === "pdf"
+          const isExternal = link.href.startsWith("http")
+          return (
+            <ActionButton
+              download={downloadName(link)}
+              external={isExternal}
+              href={link.href}
+              icon={
+                isPdf ? (
+                  <Download className="size-4" />
+                ) : isExternal ? (
+                  <ArrowUpRight className="size-4" />
+                ) : (
+                  <ArrowRight className="size-4" />
+                )
+              }
+              key={link.label}
+            >
+              {link.label}
+            </ActionButton>
+          )
+        })}
       </div>
     </article>
   )
@@ -209,7 +220,10 @@ export function CommunityProjectsPage() {
                 )
               })}
             </div>
-            <p className="text-xs font-medium text-muted-foreground tabular-nums">
+            <p
+              aria-live="polite"
+              className="text-xs font-medium text-muted-foreground tabular-nums"
+            >
               Prikazano {filteredProjects.length} od {orderedProjects.length}
             </p>
           </div>
@@ -250,7 +264,6 @@ export function CommunityProjectsPage() {
             external
             href={COMMUNITY_PROJECT_ISSUE_URL}
             icon={<Send className="size-4" />}
-            primary
           >
             Predloži projekt
           </ActionButton>

@@ -106,7 +106,7 @@ export const communityProjects: CommunityProject[] = [
     category: "environment",
     secondaryCategories: ["video", "education", "audio"],
     summary:
-      "Čiste rijeke, izvlače staro gvožđe i pretvaraju prikupljenu vrijednost u Bitcoin.",
+      "Čiste rijeke, izvlače staro željezo i pretvaraju prikupljenu vrijednost u Bitcoin.",
     description: [
       "BitChamler je projekt iz Srbije koji spaja lokalnu akciju, ekologiju, Bitcoin edukaciju i stvarni rad na terenu.",
       "Kroz video serijale dokumentiraju čišćenje rijeka, magnet fishing, praktičnu uporabu Bitcoina i kratka objašnjenja Bitcoin pojmova.",
@@ -182,10 +182,10 @@ export const communityProjects: CommunityProject[] = [
     personName: "Marin",
     category: "education",
     secondaryCategories: ["video"],
-    summary: "Edukativni Bitcoin video sadržaj na hrvatskom jeziku.",
+    summary: "Edukativni Bitcoin videosadržaj na hrvatskom jeziku.",
     description: [
       "CroatianHODL je edukativni YouTube kanal koji vodi Marin, član DvadesetJedan zajednice.",
-      "Kanal je namijenjen ljudima koji žele razumjeti Bitcoin kroz video sadržaj na hrvatskom jeziku.",
+      "Kanal je namijenjen ljudima koji žele razumjeti Bitcoin kroz videosadržaj na hrvatskom jeziku.",
     ],
     status: "active",
     relationship: "member-project",
@@ -237,23 +237,23 @@ export const communityProjects: CommunityProject[] = [
   {
     slug: "bitcoin-diploma-na-nasem-jeziku",
     title: "Bitcoin Diploma na našem jeziku",
-    displayName: "Bitcoin Diploma prevod",
+    displayName: "Bitcoin Diploma prijevod",
     personName: "Dalibor",
     category: "translation",
     secondaryCategories: ["education"],
     summary:
-      "Prevod Bitcoin Diploma edukativnog programa za ljude koji žele da uče o Bitcoinu na našem jeziku.",
+      "Prijevod Bitcoin Diploma edukativnog programa za ljude koji žele učiti o Bitcoinu na našem jeziku.",
     description: [
       "Bitcoin Diploma je edukativni program inicijative My First Bitcoin.",
       "Dalibor, član DvadesetJedan zajednice, radi na tome da materijali Bitcoin Diploma programa budu dostupni na našem jeziku.",
-      "Cilj je da strukturirano Bitcoin obrazovanje približi ljudima iz regiona i olakša buduće radionice, škole ili lokalne edukativne susrete.",
+      "Cilj je strukturirano Bitcoin obrazovanje približiti ljudima iz regije i olakšati buduće radionice, škole ili lokalne edukativne susrete.",
     ],
     status: "active",
     relationship: "member-project",
     tags: [
       "Bitcoin-only",
       "Edukacija",
-      "Prevod",
+      "Prijevod",
       "Bitcoin Diploma",
       "My First Bitcoin",
     ],

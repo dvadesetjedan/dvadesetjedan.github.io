@@ -70,9 +70,18 @@ export function EventCard({ event }: { event: EventEntry }) {
             {event.videoLabel ? "Aftermovie" : "Video zapis"}
           </span>
         ) : gallery?.photos.length ? (
-          <span className="absolute bottom-3.5 right-3.5 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
+          <span className="absolute bottom-3.5 right-3.5 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur tabular-nums">
             <Images className="size-3.5" />
-            Fotografije · {gallery.photos.length}
+            {(() => {
+              const count = gallery.photos.length
+              const mod10 = count % 10
+              const mod100 = count % 100
+              if (mod10 === 1 && mod100 !== 11) return `${count} fotografija`
+              if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+                return `${count} fotografije`
+              }
+              return `${count} fotografija`
+            })()}
           </span>
         ) : null}
       </div>
@@ -91,7 +100,7 @@ export function EventCard({ event }: { event: EventEntry }) {
         <h3 className="mt-3.5 text-2xl font-semibold tracking-[-0.035em] text-foreground">
           {event.title}
         </h3>
-        <p className="mt-2.5 text-sm leading-7 text-muted-foreground">
+        <p className="mb-4 mt-2.5 text-sm leading-7 text-muted-foreground">
           {event.summary}
         </p>
 

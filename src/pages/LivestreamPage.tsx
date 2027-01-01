@@ -9,7 +9,7 @@ import { episodes, type EpisodeEntry } from "@/data/episodes"
 import { YOUTUBE_URL } from "@/data/site"
 import { communityHref, episodeHref, formatEpisodeDate } from "@/lib/content"
 import { getYoutubeThumbnail } from "@/lib/images"
-import { normalizeSearchText } from "@/lib/text"
+import { matchSearchQuery, splitEpisodeTitle } from "@/lib/search"
 import { usePageMeta } from "@/lib/usePageMeta"
 
 const topicFilters: ReadonlyArray<{
@@ -20,53 +20,75 @@ const topicFilters: ReadonlyArray<{
   {
     label: "Čuvanje bitcoina",
     keywords: [
-      "samostaln",
-      "skrbništv",
-      "novčanik",
-      "wallet",
-      "ključ",
+      "samostalno čuvanje",
+      "samostalnog skrbništva",
       "multisig",
-      "backup",
-      "custody",
       "seed",
       "24 riječi",
       "hardversk",
       "trezor",
       "ledger",
       "coldcard",
-      "signir",
+      "gpg",
+      "passphrase",
+      "backup",
+      "novčanik",
     ],
   },
   {
     label: "Novac, dug i štednja",
-    keywords: ["novac", "štednj", "inflacij", "dug", "kredit", "fiat", "cijena", "zlato", "dolar", "standard"],
+    keywords: [
+      "novac",
+      "štednj",
+      "inflacij",
+      "dug",
+      "kredit",
+      "fiat",
+      "zlato",
+      "dolar",
+      "standard",
+    ],
   },
   {
     label: "Kako radi Bitcoin",
-    keywords: ["nod", "mining", "rudar", "blok", "lightning", "sloj", "entropij", "adrese", "potpis", "linux", "mrež"],
+    keywords: [
+      "nod",
+      "mining",
+      "rudar",
+      "blok",
+      "lightning",
+      "sloj",
+      "entropij",
+      "adrese",
+      "potpis",
+      "linux",
+      "mrež",
+    ],
   },
   {
     label: "Zajednica i susreti",
-    keywords: ["meetup", "beograd", "konferencij", "druženj", "zajednic", "rođendan", "gost"],
+    keywords: [
+      "meetup",
+      "beograd",
+      "konferencij",
+      "druženj",
+      "zajednic",
+      "rođendan",
+      "gost",
+    ],
   },
 ]
 
 const PAGE_SIZE = 12
 
-function splitEpisodeTitle(rawTitle: string) {
-  const match = rawTitle.match(/^(.*?)\s*\|\s*DvadesetJedan\s+Uživo\s*(#\d+)\s*$/i)
-  if (!match) return { title: rawTitle, number: undefined }
-  return { title: match[1].trim(), number: match[2] }
-}
-
 function episodeCountLabel(count: number) {
   const mod10 = count % 10
   const mod100 = count % 100
-  if (mod10 === 1 && mod100 !== 11) return `${count} emisija`
+  if (mod10 === 1 && mod100 !== 11) return `${count} epizoda`
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return `${count} emisije`
+    return `${count} epizode`
   }
-  return `${count} emisija`
+  return `${count} epizoda`
 }
 
 function EpisodeCard({
@@ -76,7 +98,10 @@ function EpisodeCard({
   episode: EpisodeEntry
   featured?: boolean
 }) {
-  const thumbs = getYoutubeThumbnail(episode.youtubeUrl)
+  const thumbs = getYoutubeThumbnail(
+    episode.youtubeUrl,
+    featured ? "hero" : "card",
+  )
   const [failedPrimary, setFailedPrimary] = useState(false)
   const imageSrc = failedPrimary
     ? (thumbs?.fallbackJpg ?? "/images/livestream/dvadesetjedan-signal-uzivo.png")
@@ -117,8 +142,8 @@ function EpisodeCard({
         />
         {featured ? (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
-            <PlayCircle className="size-3.5 text-[#f7a53c]" />
-            Najnovija emisija
+            <PlayCircle className="size-3.5 text-[#f7931a]" />
+            Najnovija epizoda
           </span>
         ) : null}
       </div>
@@ -135,8 +160,10 @@ function EpisodeCard({
           </p>
         ) : null}
         <h3
-          className={`safe-heading mt-2 font-semibold tracking-[-0.03em] text-foreground group-hover:text-primary-strong ${
-            featured ? "text-xl sm:text-2xl lg:text-[1.75rem]" : "line-clamp-2 text-base sm:text-lg"
+          className={`mt-2 font-semibold leading-snug tracking-[-0.03em] text-foreground group-hover:text-primary-strong ${
+            featured
+              ? "text-xl sm:text-2xl lg:text-[1.75rem]"
+              : "text-base sm:line-clamp-2 sm:text-lg"
           }`}
         >
           {parsedTitle.title}
@@ -180,27 +207,24 @@ export function LivestreamPage() {
   const isFiltered = selectedTopic !== "Sve" || query.trim().length > 0
 
   const filteredEpisodes = useMemo(() => {
-    const normalizedQuery = normalizeSearchText(query)
     const activeFilter = topicFilters.find((f) => f.label === selectedTopic)
     const pool = isFiltered ? episodes : allArchive
 
     return pool.filter((episode) => {
-      const haystack = normalizeSearchText(
-        [
-          episode.title,
-          episode.summary,
-          ...(episode.chapters?.map((c) => c.title) ?? []),
-        ].join(" "),
-      )
+      const topicHaystack = `${episode.title} ${episode.summary}`
+      const searchHaystack = [
+        topicHaystack,
+        ...(episode.chapters?.map((c) => c.title) ?? []),
+      ].join(" ")
 
       if (activeFilter && activeFilter.keywords.length > 0) {
         const matchesTopic = activeFilter.keywords.some((kw) =>
-          haystack.includes(normalizeSearchText(kw)),
+          matchSearchQuery(topicHaystack, kw),
         )
         if (!matchesTopic) return false
       }
 
-      if (normalizedQuery && !haystack.includes(normalizedQuery)) {
+      if (query.trim() && !matchSearchQuery(searchHaystack, query)) {
         return false
       }
 
@@ -241,7 +265,7 @@ export function LivestreamPage() {
             </>
           }
           compact
-          intro={`Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo · ${episodes.length} emisija.`}
+          intro={`Bitcoin podcast: novosti, rasprave i poneka digresija. Nedjeljom uživo · ${episodeCountLabel(episodes.length)}.`}
           title="DvadesetJedan Podcast"
         />
 
@@ -313,7 +337,7 @@ export function LivestreamPage() {
                 ? query.trim()
                   ? "Rezultati pretrage"
                   : selectedTopic
-                : "Ranije emisije"}
+                : "Ranije epizode"}
             </h2>
             <p className="text-xs text-muted-foreground tabular-nums">
               {episodeCountLabel(filteredEpisodes.length)}
@@ -339,11 +363,17 @@ export function LivestreamPage() {
                   </button>
                 </div>
               ) : null}
+
+              {!isFiltered ? (
+                <p className="mt-8 text-center text-xs text-muted-foreground">
+                  U arhivskom nizu nedostaju #209 i #228.
+                </p>
+              ) : null}
             </>
           ) : (
             <div className="mt-6 rounded-[1.35rem] bg-card px-6 py-10 text-center shadow-[var(--shadow-border)]">
               <p className="text-base font-semibold text-foreground">
-                Nema emisija za ovaj upit.
+                Nema epizoda za ovaj upit.
               </p>
               <button
                 className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)]"

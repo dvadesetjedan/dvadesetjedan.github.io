@@ -46,7 +46,7 @@ function isRegionalFocusCountry(code: string) {
 }
 
 function eventCountLabel(allCount: number, upcomingCount: number) {
-  if (allCount === 0) return "Čeka prvu kavu"
+  if (allCount === 0) return "Još nema susreta"
   const base = allCount === 1 ? "1 susret" : `${allCount} susreta`
 
   if (upcomingCount > 0 && allCount > upcomingCount) {
@@ -129,10 +129,10 @@ export function CommunityMap({
         className,
       )}
     >
-      <div className="absolute right-3 top-3 z-10 flex gap-2 rounded-full border border-white/10 bg-black/70 p-1.5 backdrop-blur">
+      <div className="absolute right-2.5 top-2.5 z-10 flex gap-1 rounded-full border border-white/10 bg-black/75 p-1 backdrop-blur sm:right-3 sm:top-3 sm:gap-2 sm:p-1.5">
         <button
           aria-label="Povećaj kartu"
-          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e] disabled:opacity-40"
+          className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] disabled:opacity-40 sm:size-11"
           disabled={zoom >= 1.75}
           onClick={() => setZoom((value) => Math.min(1.75, value + 0.25))}
           type="button"
@@ -141,7 +141,7 @@ export function CommunityMap({
         </button>
         <button
           aria-label="Smanji kartu"
-          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e] disabled:opacity-40"
+          className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] disabled:opacity-40 sm:size-11"
           disabled={zoom <= 1}
           onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
           type="button"
@@ -150,7 +150,7 @@ export function CommunityMap({
         </button>
         <button
           aria-label="Vrati početni prikaz karte"
-          className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f2e]"
+          className="inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7931a] sm:size-11"
           onClick={() => setZoom(1)}
           type="button"
         >
@@ -220,11 +220,7 @@ export function CommunityMap({
             const cityMetrics = metrics.get(city.slug)
             const hasUpcoming = Boolean(cityMetrics?.nextEvent)
             const hasHistory = (cityMetrics?.pastCount ?? 0) > 0
-            const highlighted =
-              hasUpcoming ||
-              hasHistory ||
-              city.slug === "zagreb" ||
-              city.slug === "beograd"
+            const highlighted = hasUpcoming || hasHistory
             const isSelected = activeSlug === city.slug
             const accessibleStatus = hasUpcoming
               ? "ima nadolazeći događaj"
@@ -233,7 +229,7 @@ export function CommunityMap({
                     cityMetrics?.allCount ?? 0,
                     cityMetrics?.upcomingCount ?? 0,
                   )
-                : "čeka prvu kavu"
+                : "još nema susreta"
             const isDenseKvarner =
               city.slug === "rijeka" ||
               city.slug === "kraljevica" ||
@@ -328,17 +324,17 @@ export function CommunityMap({
       </svg>
 
       <div className="border-t border-white/10 px-5 py-5 sm:px-6">
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/65">
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/75">
           <span className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[#ffffff] ring-2 ring-white" />
+            <span className="size-2.5 rounded-full bg-[#ffffff]" />
             Nadolazeće
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[#ffffff] ring-2 ring-[#f7931a]" />
+            <span className="size-2.5 rounded-full bg-[#e5e7eb] ring-2 ring-[#f7931a]" />
             Prošli susreti
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[#f7931a]/60" />
+            <span className="size-2.5 rounded-full bg-[#f7931a]" />
             Grad u mreži
           </span>
         </div>
@@ -368,8 +364,8 @@ export function CommunityMap({
                   {activeMetrics.nextEvent.title}
                 </a>
               ) : (
-                <p className="mt-3 text-sm text-white/55">
-                  Nema najavljenog termina — pokreni kavu.
+                <p className="mt-3 text-sm text-white/65">
+                  Još nema najavljenog termina — pokreni susret.
                 </p>
               )}
             </div>
