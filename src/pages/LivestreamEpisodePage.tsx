@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, PlayCircle } from "lucide-react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { episodes, type EpisodeEntry } from "@/data/episodes"
 import { articleMetas } from "@/data/articlesIndex"
@@ -125,9 +125,18 @@ function LivestreamEpisodeView({ episode }: { episode: EpisodeEntry }) {
     ogType: "video.other",
   })
 
-  const initialSeek = getInitialStartSeconds()
-  const [isPlaying, setIsPlaying] = useState(initialSeek > 0)
-  const [startSeconds, setStartSeconds] = useState(initialSeek)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [startSeconds, setStartSeconds] = useState(0)
+
+  useEffect(() => {
+    const initialSeek = getInitialStartSeconds()
+    if (initialSeek <= 0) return
+    const timer = window.setTimeout(() => {
+      setStartSeconds(initialSeek)
+      setIsPlaying(true)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
   const [failedPrimaryThumb, setFailedPrimaryThumb] = useState(false)
   const playerRef = useRef<HTMLDivElement>(null)
   const embedUrl = youtubeEmbedUrl(episode.youtubeUrl, true, startSeconds)
