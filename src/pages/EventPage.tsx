@@ -11,15 +11,12 @@ import { useState, type ReactNode } from "react"
 
 import { ActionButton } from "@/components/ActionButton"
 import { BackLink } from "@/components/BackLink"
+import { EventMapGraphic } from "@/components/EventMapGraphic"
 import { EventPhotoGallery } from "@/components/EventPhotoGallery"
 import { InfoTile } from "@/components/InfoTile"
 import { Layout } from "@/components/Layout"
 import { SafeImage } from "@/components/SafeImage"
-import {
-  eventGalleries,
-  getEventGallery,
-  type EventGallery,
-} from "@/data/eventGalleries"
+import { getEventGallery } from "@/data/eventGalleries"
 import {
   getEventStatus,
   isArchiveEvent,
@@ -72,38 +69,10 @@ function renderDescriptionParagraph(paragraph: string) {
   )
 }
 
-const PAST_BELGRADE_GALLERY_SLUGS = [
-  "beograd-bitcoin-meetup-2024",
-  "beograd-meetup-svibanj-2023",
-  "bitcoin-van-beograd-2023",
-  "halving-meetup-beograd-2024",
-  "bitcoin-knjige-beograd-2023",
-  "bridging-bitcoin-beograd-2024",
-] as const
-
-function buildPastBelgradeGallery(): EventGallery | undefined {
-  const photos = PAST_BELGRADE_GALLERY_SLUGS.map((slug) => {
-    const g = eventGalleries[slug]
-    if (!g?.photos.length) return null
-    return g.photos.find((p) => p.featured) ?? g.photos[0]
-  }).filter((p): p is EventGallery["photos"][number] => Boolean(p))
-
-  if (!photos.length) return undefined
-  return {
-    eventSlug: "bitcoin-only-meetup-belgrade",
-    photos,
-  }
-}
-
 export function EventPage({ event }: { event: EventEntry }) {
   usePageMeta(`${event.title} | DvadesetJedan`, truncateText(event.summary))
 
-  const ownGallery = getEventGallery(event.slug)
-  const pastBelgradeGallery =
-    !ownGallery && event.slug === "bitcoin-only-meetup-belgrade"
-      ? buildPastBelgradeGallery()
-      : undefined
-  const gallery = ownGallery
+  const gallery = getEventGallery(event.slug)
   const status = getEventStatus(event)
   const isCancelled = status === "cancelled"
   const youtubeId = getYoutubeId(event.videoUrl)
@@ -186,7 +155,7 @@ export function EventPage({ event }: { event: EventEntry }) {
                   {event.videoLabel ?? `${event.title} · video zapis`}
                 </span>
               </a>
-            ) : (
+            ) : event.coverImage ? (
               <SafeImage
                 alt={`${event.title} — ${location}`}
                 className={`h-52 w-full object-cover sm:h-[26rem] ${event.coverObjectPosition ?? "object-center"}`}
@@ -197,6 +166,12 @@ export function EventPage({ event }: { event: EventEntry }) {
                 sizes="(min-width: 1024px) 1024px, 100vw"
                 src={event.coverImage}
                 width={1600}
+              />
+            ) : (
+              <EventMapGraphic
+                className="h-52 w-full sm:h-[22rem]"
+                event={event}
+                variant="hero"
               />
             )}
             {gallery?.photos.length ? (
@@ -362,18 +337,6 @@ export function EventPage({ event }: { event: EventEntry }) {
 
         {gallery?.photos.length ? (
           <EventPhotoGallery gallery={gallery} />
-        ) : null}
-
-        {pastBelgradeGallery?.photos.length ? (
-          <section className="mt-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
-              S prijašnjih druženja u Beogradu
-            </p>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Fotografije s ranijih susreta u Beogradu na različitim lokacijama.
-            </p>
-            <EventPhotoGallery gallery={pastBelgradeGallery} />
-          </section>
         ) : null}
       </main>
     </Layout>

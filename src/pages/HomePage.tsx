@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { ActionButton } from "@/components/ActionButton"
+import { EventMapGraphic } from "@/components/EventMapGraphic"
 import { HomepageCommunityProof } from "@/components/HomepageCommunityProof"
 import { Layout } from "@/components/Layout"
 import { OptimizedImage } from "@/components/OptimizedImage"
@@ -20,13 +21,7 @@ import { TwentyOneWorldNetwork } from "@/components/TwentyOneWorldNetwork"
 import { articleMetas } from "@/data/articlesIndex"
 import { cities } from "@/data/cities"
 import { episodes } from "@/data/episodes"
-import {
-  eventSortTime,
-  events,
-  getEventStatus,
-  isScheduledEvent,
-  type EventEntry,
-} from "@/data/events"
+import type { EventEntry } from "@/data/events"
 import { latestEpisode } from "@/data/latestEpisode"
 import {
   ARTICLES_URL,
@@ -47,6 +42,11 @@ import {
   getArticleCuration,
 } from "@/lib/content"
 import { makeIcsUrl } from "@/lib/event-calendar"
+import {
+  getHomepageFreshItems,
+  getLatestCourseState,
+  getUpcomingScheduledEvents,
+} from "@/lib/freshness"
 import { getYoutubeThumbnail } from "@/lib/images"
 import { withBasePath } from "@/lib/routes"
 import { usePageMeta } from "@/lib/usePageMeta"
@@ -118,11 +118,11 @@ export function HomePage() {
     .filter((ep) => ep.slug !== featuredEpisode?.slug)
     .slice(0, 3)
 
-  const upcomingEvents = events
-    .filter(isScheduledEvent)
-    .filter((event) => getEventStatus(event, now) === "upcoming")
-    .sort((left, right) => eventSortTime(left) - eventSortTime(right))
+  const upcomingEvents = getUpcomingScheduledEvents(now)
   const nextEvent = upcomingEvents[0]
+  const secondEvent = upcomingEvents[1]
+  const freshItems = getHomepageFreshItems(now)
+  const courseState = getLatestCourseState(now)
 
   const canonicalSlugs = [
     "zasto-je-vazna-decentralizacija-bitcoina",
@@ -150,11 +150,7 @@ export function HomePage() {
         {/* Compact Atmospheric Hero */}
         <section className="relative isolate overflow-hidden bg-background">
           <OptimizedImage
-            alt={
-              nextEvent
-                ? `Druženje u ${nextEvent.venue}`
-                : "DvadesetJedan Bitcoin druženje"
-            }
+            alt="DvadesetJedan Bitcoin zajednica"
             className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-[filter] duration-200 dark:brightness-[0.68] dark:saturate-[0.85] motion-reduce:transition-none sm:object-[64%_center] lg:object-right"
             decoding="async"
             fetchPriority="high"
@@ -162,7 +158,7 @@ export function HomePage() {
             loading="eager"
             pictureClassName="absolute inset-0 block"
             sizes="100vw"
-            src={nextEvent?.coverImage ?? media.heroUrl}
+            src="/events/docker-brewery-belgrade.png"
             width={1920}
           />
           <div
@@ -211,6 +207,49 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Option 1: High-visibility slim Novo strip (auto-hides after 45 days) */}
+        {freshItems.length > 0 ? (
+          <section
+            aria-label="Novo na stranici"
+            className="mx-auto max-w-7xl px-5 pt-6 sm:px-8"
+          >
+            <div
+              className={`grid gap-3 ${
+                freshItems.length > 1 ? "md:grid-cols-2" : ""
+              }`}
+            >
+              {freshItems.map((item) => (
+                <a
+                  className="group flex flex-col gap-2 rounded-[1.15rem] border border-primary/30 bg-card px-4 py-3 shadow-[var(--shadow-border)] transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-border-hover)] motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+                  href={withBasePath(item.href)}
+                  key={item.id}
+                >
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--cta-bg)] px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--cta-fg)]">
+                      {item.badge}
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-strong">
+                      {item.category}
+                    </span>
+                    <span className="min-w-0 text-sm font-semibold text-foreground group-hover:text-primary-strong">
+                      {item.title}
+                    </span>
+                    {item.meta ? (
+                      <span className="hidden text-xs text-muted-foreground lg:inline">
+                        · {item.meta}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-strong">
+                    {item.cta}
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Latest Podcast + Upcoming Meetup (single source, zero duplication) */}
         <section
@@ -297,17 +336,25 @@ export function HomePage() {
               {nextEvent ? (
                 <>
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/40">
-                    <SafeImage
-                      alt="Bitcoin meetup u Beogradu — ekipa za stolom"
-                      className="h-full w-full object-cover object-[center_65%]"
-                      height={540}
-                      loading="lazy"
-                      pictureClassName="block h-full w-full"
-                      sizes="(min-width: 1024px) 480px, 95vw"
-                      src="/images/events/belgrade bitcoin meetup 2024.jpeg"
-                      width={960}
-                    />
-                    <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    {nextEvent.coverImage ? (
+                      <SafeImage
+                        alt={`${nextEvent.title} — ${nextEvent.venue}`}
+                        className="h-full w-full object-cover object-center"
+                        height={540}
+                        loading="lazy"
+                        pictureClassName="block h-full w-full"
+                        sizes="(min-width: 1024px) 480px, 95vw"
+                        src={nextEvent.coverImage}
+                        width={960}
+                      />
+                    ) : (
+                      <EventMapGraphic
+                        className="h-full w-full"
+                        event={nextEvent}
+                        variant="card"
+                      />
+                    )}
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                     <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
                       <span className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--cta-fg)]">
                         Svake treće srijede
@@ -376,6 +423,19 @@ export function HomePage() {
                           </a>
                         ) : null}
                       </div>
+
+                      {secondEvent ? (
+                        <a
+                          className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-foreground/85 hover:text-primary-strong"
+                          href={eventHref(secondEvent.slug)}
+                        >
+                          <CalendarDays className="size-3.5 shrink-0 text-primary-strong" />
+                          <span>
+                            Iduće i: {secondEvent.title} (
+                            {formatEventDate(secondEvent)}) →
+                          </span>
+                        </a>
+                      ) : null}
 
                       <a
                         className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-strong"
@@ -461,16 +521,30 @@ export function HomePage() {
                 </div>
               </div>
 
+              {/* Option 2: Subtle dynamic Tečaj card driven by PUBLISHED_MAX_WEEK */}
               <a
-                className="group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)]"
+                className={`group mt-7 flex items-center justify-between gap-3 rounded-[1.125rem] bg-background/80 px-4 py-3.5 shadow-[var(--shadow-border)] transition-colors hover:bg-background hover:shadow-[var(--shadow-border-hover)] ${
+                  courseState.isFresh ? "border border-primary/30" : ""
+                }`}
                 href={withBasePath(BITCOIN_CORE_COURSE_URL)}
               >
                 <div className="min-w-0">
-                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-primary-strong">
-                    Za naprednije · Linux i Bitcoin Core
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold text-foreground">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {courseState.isFresh ? (
+                      <span className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[var(--cta-fg)]">
+                        Novo
+                      </span>
+                    ) : null}
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-primary-strong tabular-nums">
+                      Tjedan {courseState.week.week} ·{" "}
+                      {courseState.week.totalDurationLabel}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold text-foreground group-hover:text-primary-strong">
                     Bitcoin Core Self-Custody Tečaj
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {courseState.week.shortLabel}
                   </p>
                 </div>
                 <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary-strong" />

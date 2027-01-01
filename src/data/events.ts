@@ -4,7 +4,7 @@ export type ScheduledEventEntry = {
   title: string
   summary: string
   description: string[]
-  coverImage: string
+  coverImage?: string
   coverObjectPosition?: string
   start: string
   end: string
@@ -187,7 +187,6 @@ export const eventDefinitions: EventEntry[] = [
       "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
       "Govori se srpski i engleski. Broj stola objavljujemo u Telegramu.",
     ],
-    coverImage: "/events/docker-brewery-belgrade.png",
     start: "2026-11-21T19:00:00+01:00",
     end: "2026-11-21T22:00:00+01:00",
     venue: "Docker Brewery & Beer Garden",
@@ -241,7 +240,6 @@ export const eventDefinitions: EventEntry[] = [
       "DvadesetJedan meetup u Beogradu održava se u srijedu, 19. 8. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Garden.",
       "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
     ],
-    coverImage: "/events/docker-brewery-belgrade.png",
     start: "2026-08-19T19:00:00+02:00",
     end: "2026-08-19T22:00:00+02:00",
     venue: "Docker Brewery & Beer Garden",
@@ -311,7 +309,6 @@ export const eventDefinitions: EventEntry[] = [
       "DvadesetJedan meetup u Beogradu održava se u srijedu, 17. 6. 2026. od 19:00 do 22:00 u Docker Brewery & Beer Garden.",
       "Otvoreno Bitcoin-only druženje: razgovor o Bitcoinu, ekonomiji, tehnologiji, filozofiji i projektima.",
     ],
-    coverImage: "/events/docker-brewery-belgrade.png",
     start: "2026-06-17T19:00:00+02:00",
     end: "2026-06-17T22:00:00+02:00",
     venue: "Docker Brewery & Beer Garden",
@@ -368,7 +365,6 @@ export const eventDefinitions: EventEntry[] = [
       "Dvadeset Jedan je grupa Bitcoin maksimalista s ex-yu prostora. Okupljamo se kako bismo razgovarali o Bitcoinu, ekonomiji, tehnologiji, filozofiji i povezanim temama. Ponekad predstavljamo projekte, organiziramo radionice i snimamo podcast.",
       "Druženje se održava 30. 5. u 16:00 u restoranu Druga Kuća na Adi Ciganliji u Beogradu.",
     ],
-    coverImage: "/images/events/belgrade bitcoin meetup 2024.jpeg",
     start: "2026-05-30T16:00:00+02:00",
     end: "2026-05-30T19:00:00+02:00",
     venue: "Restaurant Druga Kuća - Ada Ciganlija",

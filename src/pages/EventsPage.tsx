@@ -13,6 +13,7 @@ import { useState } from "react"
 import { ActionButton } from "@/components/ActionButton"
 import { CommunityMap } from "@/components/CommunityMap"
 import { EventCard } from "@/components/EventCard"
+import { EventMapGraphic } from "@/components/EventMapGraphic"
 import { Layout } from "@/components/Layout"
 import { PageHero } from "@/components/PageHero"
 import { SafeImage } from "@/components/SafeImage"
@@ -99,17 +100,25 @@ function CompactArchiveRow({ event }: { event: EventEntry }) {
       href={eventHref(event.slug)}
     >
       <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[0.8rem] bg-muted/50 sm:h-18 sm:w-28">
-        <SafeImage
-          alt={`${event.title} — ${event.city}`}
-          className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none ${event.coverObjectPosition ?? "object-center"}`}
-          fallbackClassName="h-full w-full object-cover"
-          height={240}
-          loading="lazy"
-          pictureClassName="block h-full w-full"
-          sizes="112px"
-          src={event.coverImage}
-          width={360}
-        />
+        {event.coverImage ? (
+          <SafeImage
+            alt={`${event.title} — ${event.city}`}
+            className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none ${event.coverObjectPosition ?? "object-center"}`}
+            fallbackClassName="h-full w-full object-cover"
+            height={240}
+            loading="lazy"
+            pictureClassName="block h-full w-full"
+            sizes="112px"
+            src={event.coverImage}
+            width={360}
+          />
+        ) : (
+          <EventMapGraphic
+            className="h-full w-full"
+            event={event}
+            variant="thumb"
+          />
+        )}
       </div>
 
       <div className="min-w-0 flex-1">
@@ -356,17 +365,25 @@ export function EventsPage({
                 href={eventHref(featuredUpcoming.slug)}
               >
                 <div className="relative min-h-[14rem] overflow-hidden bg-muted/50 md:min-h-[19rem]">
-                  <SafeImage
-                    alt={`${featuredUpcoming.title} — ${featuredUpcoming.venue}`}
-                    className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none ${featuredUpcoming.coverObjectPosition ?? "object-center"}`}
-                    fallbackClassName="h-full w-full object-cover"
-                    height={900}
-                    loading="eager"
-                    pictureClassName="block h-full w-full"
-                    sizes="(min-width: 1280px) 640px, (min-width: 768px) 52vw, 95vw"
-                    src={featuredUpcoming.coverImage}
-                    width={1440}
-                  />
+                  {featuredUpcoming.coverImage ? (
+                    <SafeImage
+                      alt={`${featuredUpcoming.title} — ${featuredUpcoming.venue}`}
+                      className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none ${featuredUpcoming.coverObjectPosition ?? "object-center"}`}
+                      fallbackClassName="h-full w-full object-cover"
+                      height={900}
+                      loading="eager"
+                      pictureClassName="block h-full w-full"
+                      sizes="(min-width: 1280px) 640px, (min-width: 768px) 52vw, 95vw"
+                      src={featuredUpcoming.coverImage}
+                      width={1440}
+                    />
+                  ) : (
+                    <EventMapGraphic
+                      className="h-full min-h-[14rem] w-full md:min-h-[19rem]"
+                      event={featuredUpcoming}
+                      variant="card"
+                    />
+                  )}
                 </div>
                 <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8">
                   <div>

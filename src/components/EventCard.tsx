@@ -7,6 +7,7 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
+import { EventMapGraphic } from "@/components/EventMapGraphic"
 import { SafeImage } from "@/components/SafeImage"
 import { getEventGallery } from "@/data/eventGalleries"
 import type { EventEntry } from "@/data/events"
@@ -38,23 +39,31 @@ export function EventCard({ event }: { event: EventEntry }) {
       href={eventHref(event.slug)}
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/50">
-        <SafeImage
-          key={coverImage ?? "fallback"}
-          alt={`${event.title} — ${locationLabel ?? event.city}`}
-          className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${event.coverObjectPosition ?? "object-center"}`}
-          fallbackClassName={`h-full w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
-          height={900}
-          onError={() => {
-            if (youtubeThumb && !useFallbackThumb) {
-              setFailedThumbSrc(youtubeThumb.jpg)
-            }
-          }}
-          pictureClassName="block h-full w-full"
-          sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 95vw"
-          src={coverImage}
-          webpSrc={coverWebp}
-          width={1440}
-        />
+        {coverImage ? (
+          <SafeImage
+            key={coverImage}
+            alt={`${event.title} — ${locationLabel ?? event.city}`}
+            className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${event.coverObjectPosition ?? "object-center"}`}
+            fallbackClassName={`h-full w-full object-cover ${event.coverObjectPosition ?? "object-center"}`}
+            height={900}
+            onError={() => {
+              if (youtubeThumb && !useFallbackThumb) {
+                setFailedThumbSrc(youtubeThumb.jpg)
+              }
+            }}
+            pictureClassName="block h-full w-full"
+            sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 95vw"
+            src={coverImage}
+            webpSrc={coverWebp}
+            width={1440}
+          />
+        ) : (
+          <EventMapGraphic
+            className="h-full w-full"
+            event={event}
+            variant="card"
+          />
+        )}
         {youtubeId ? (
           <span className="absolute bottom-3.5 right-3.5 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-semibold text-white backdrop-blur">
             <PlayCircle className="size-3.5" />
